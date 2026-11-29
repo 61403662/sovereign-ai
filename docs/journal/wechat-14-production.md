@@ -22,9 +22,21 @@
 - [ ] health 实拍：bom_db_external / bom_read_only
 - [x] 正文 `014-wechat-body.txt` 已写满；AUTO 仅附录
 
-## 封面（拟）
+## 配图（已生成）
 
-主标题 **主权 AI-14**，副标题 **接入外部 DB**；画面：09 灌库 vs 只读指路径，26.7/27.4。
+| 图 | 文件 | 正文位置 | 说明 |
+|----|------|----------|------|
+| 封面 | `assets/sovereign-ai-14-cover-v1.jpg` | 推文头图 | 主副标题 + 灌库 vs 外链只读 |
+| 图1 | `assets/sovereign-ai-14-fig1.jpg` | §一 | 09 灌库 vs 14 指库 |
+| 图2 | `assets/sovereign-ai-14-fig2.jpg` | §二 | health + 引用（**可换你 Deploy health 实拍**） |
+| 图3 | `assets/sovereign-ai-14-fig3.jpg` | §三 | eval/27.4（**可换终端实拍**） |
+| 图5 | `assets/sovereign-ai-14-fig5.jpg` | §四边界 | ODBC/只读边界示意 |
+
+本地路径：`E:\sovereign-ai-repo\assets\` 或 `git pull` 后同级目录。
+
+## 封面
+
+主标题 **主权 AI-14**，副标题 **接入外部 DB**；已用 `sovereign-ai-14-cover-v1.jpg`。
 
 ## 跟做最短路径
 
