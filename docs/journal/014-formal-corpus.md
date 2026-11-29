@@ -51,7 +51,7 @@ $env:SOVEREIGN_AUTO_COMPOUND="1"
 # → compound，26.7 + 两段标题
 
 .\scripts\auto-compound-eval.cmd
-.\scripts\clarify-eval.cmd
+.\scripts\clarify-eval.cmd   # 脚本内强制 AUTO_COMPOUND=0，不受你刚开 14 的会话环境影响
 .\scripts\eval-all.cmd
 .\scripts\compound-eval.cmd
 ```

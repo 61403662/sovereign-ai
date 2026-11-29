@@ -1,7 +1,10 @@
 from pathlib import Path
 
 from sovereign_ai.eval.grading import QaCase, grade_case
-from sovereign_ai.eval.qa_runner import _disable_clarify_for_eval
+from sovereign_ai.eval.qa_runner import (
+    _disable_clarify_for_eval,
+    _force_auto_compound_off_for_eval,
+)
 
 
 def _case(**kwargs) -> QaCase:
@@ -19,6 +22,12 @@ def _case(**kwargs) -> QaCase:
 def test_disable_clarify_for_regression_not_clarify_eval():
     assert _disable_clarify_for_eval([Path("eval/fan_qa.example.jsonl")])
     assert not _disable_clarify_for_eval([Path("eval/clarify_trigger.example.jsonl")])
+
+
+def test_force_auto_compound_off_for_clarify_and_regression():
+    assert _force_auto_compound_off_for_eval([Path("eval/clarify_trigger.example.jsonl")])
+    assert _force_auto_compound_off_for_eval([Path("eval/fan_qa.example.jsonl")])
+    assert not _force_auto_compound_off_for_eval([Path("eval/auto_compound_qa.example.jsonl")])
 
 
 def test_grade_passes_contains_and_source():

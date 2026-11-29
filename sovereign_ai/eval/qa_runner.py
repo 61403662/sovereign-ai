@@ -33,6 +33,15 @@ def _enable_auto_compound_for_eval(paths: list[Path]) -> bool:
     return any("auto_compound" in p.name for p in paths)
 
 
+def _force_auto_compound_off_for_eval(paths: list[Path]) -> bool:
+    """clarify_trigger / regression must not inherit AUTO_COMPOUND=1 from the shell."""
+    if _enable_auto_compound_for_eval(paths):
+        return False
+    if any("clarify_trigger" in p.name for p in paths):
+        return True
+    return _disable_clarify_for_eval(paths)
+
+
 def _run_paths(paths: list[Path], quiet: bool) -> int:
     # Stable keyword checks: SQL uses template answers even when sql_nl_format: true
     # or SOVEREIGN_SQL_NL_FORMAT=1 is set in the shell.
@@ -44,6 +53,8 @@ def _run_paths(paths: list[Path], quiet: bool) -> int:
     prev_auto = os.environ.get("SOVEREIGN_AUTO_COMPOUND")
     if _enable_auto_compound_for_eval(paths):
         os.environ["SOVEREIGN_AUTO_COMPOUND"] = "1"
+    elif _force_auto_compound_off_for_eval(paths):
+        os.environ["SOVEREIGN_AUTO_COMPOUND"] = "0"
     total_passed = 0
     total_cases = 0
     exit_code = 0
