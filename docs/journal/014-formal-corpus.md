@@ -1,4 +1,4 @@
-# 主权 AI-14：价钱的数据主权——只读接进来（支柱 H · POC）
+# 主权 AI-14：材料费在盘上的 .db，本机只读问（支柱 H · POC）
 
 > 系列编辑原则见 **`docs/journal/SERIES-EDITORIAL.md`**。本篇是 **「数从哪来、谁说了算」** 的续篇，不是新路由科普。  
 > **代码**：`SOVEREIGN_BOM_DB` 只读 SQLite。**附录**：`014-supplement-auto-compound.txt`（一句带过即可）。
@@ -55,7 +55,7 @@ Invoke-RestMethod http://127.0.0.1:8787/health
 
 | 项 | 建议 |
 |----|------|
-| **标题（拟）** | 主权 AI-14：价钱只读接进来 |
+| **标题** | 主权 AI-14：材料费在盘上的 .db，本机只读问 |
 | **代码** | `sovereign_ai/bom/db.py` · `bom_citation_text()` |
 | **eval** | `external_bom_qa.example.jsonl` |
 | **公众号正文** | `014-wechat-body.txt`（待发，Deploy 验收后定稿） |
