@@ -33,6 +33,13 @@ def _enable_auto_compound_for_eval(paths: list[Path]) -> bool:
     return any("auto_compound" in p.name for p in paths)
 
 
+def _external_bom_db_for_eval(root: Path, paths: list[Path]) -> str | None:
+    if not any("external_bom" in p.name for p in paths):
+        return None
+    db = root / "data" / "samples" / "fan" / "fan_bom.external.example.db"
+    return str(db.resolve()) if db.is_file() else None
+
+
 def _force_auto_compound_off_for_eval(paths: list[Path]) -> bool:
     """clarify_trigger / regression must not inherit AUTO_COMPOUND=1 from the shell."""
     if _enable_auto_compound_for_eval(paths):
@@ -55,6 +62,10 @@ def _run_paths(paths: list[Path], quiet: bool) -> int:
         os.environ["SOVEREIGN_AUTO_COMPOUND"] = "1"
     elif _force_auto_compound_off_for_eval(paths):
         os.environ["SOVEREIGN_AUTO_COMPOUND"] = "0"
+    prev_bom_db = os.environ.get("SOVEREIGN_BOM_DB")
+    ext_db = _external_bom_db_for_eval(repo_root(), paths)
+    if ext_db:
+        os.environ["SOVEREIGN_BOM_DB"] = ext_db
     total_passed = 0
     total_cases = 0
     exit_code = 0
@@ -92,6 +103,10 @@ def _run_paths(paths: list[Path], quiet: bool) -> int:
             os.environ.pop("SOVEREIGN_AUTO_COMPOUND", None)
         else:
             os.environ["SOVEREIGN_AUTO_COMPOUND"] = prev_auto
+        if prev_bom_db is None:
+            os.environ.pop("SOVEREIGN_BOM_DB", None)
+        else:
+            os.environ["SOVEREIGN_BOM_DB"] = prev_bom_db
     return exit_code
 
 

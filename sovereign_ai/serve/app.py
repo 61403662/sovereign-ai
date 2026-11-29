@@ -67,11 +67,19 @@ def api_ask(body: AskRequest) -> dict:
 
 @app.get("/health")
 def health() -> dict:
-    from sovereign_ai.bom.db import database_ready
+    from sovereign_ai.bom.db import (
+        bom_db_is_external,
+        bom_read_only_enforced,
+        database_ready,
+        db_path,
+    )
     from sovereign_ai.bom.nl_format import sql_nl_format_enabled
 
     return {
         "ok": True,
         "bom_db": database_ready(),
+        "bom_db_path": str(db_path()),
+        "bom_db_external": bom_db_is_external(),
+        "bom_read_only": bom_read_only_enforced(),
         "sql_nl_format": sql_nl_format_enabled(),
     }

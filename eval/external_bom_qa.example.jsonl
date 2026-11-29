@@ -1,0 +1,1 @@
+{"question": "做一台 XF-120 材料费多少钱？", "route": "sql", "expected_contains": ["27.4"]}

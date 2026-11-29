@@ -13,7 +13,7 @@ Phase 2 is **not** “CSV support”. CSV is one **ingest** path into the same S
 | **E. Regression** | done | `eval-all` 7+6 (13 total), `expected_route`, `expected_contains_any` |
 | **F. Local UI** | partial | `serve` shows `route`; SQL returns `intent` + `data` in JSON |
 | **G. Multi-model / queries** | in progress | list models, XF-200 in eval; more intents as needed |
-| **H. Enterprise connectors** | planned | read-only ODBC/API, no write-back; still single ask |
+| **H. Enterprise connectors** | POC | `SOVEREIGN_BOM_DB` read-only SQLite path (**WeChat 14**); ODBC/API later |
 | **I. Hybrid / compound answers** | POC | `route: compound` when 同时+doc+price keywords (**WeChat 12**) |
 
 ## What we explicitly do *not* do in Phase 2 (yet)
@@ -46,5 +46,6 @@ git pull
 | 11 | Local UI/API: `serve`, `intent` + `data` on SQL (pillar F) |
 | 12 | Compound answer (pillar I, POC) |
 | 13 | Clarify-then-answer when dual-intent ambiguous (WeChat 13) |
-| 14 | Auto compound when dual-intent + punctuation split (`SOVEREIGN_AUTO_COMPOUND`, default off) |
-| 15+ | Read-only external connectors (pillar H) |
+| 14 | External read-only BOM SQLite (`SOVEREIGN_BOM_DB`, pillar H POC) |
+| 14 supp | Auto compound on `?` split (`SOVEREIGN_AUTO_COMPOUND`, doc only) |
+| 15+ | ODBC/API connectors, richer ingest |

@@ -1,44 +1,39 @@
 # 主权 AI-14 公众号制作清单（内部）
 
-母稿：`014-formal-corpus.md` · 可粘贴正文：`014-wechat-body.txt`
+母稿：`014-formal-corpus.md` · 正文草案：`014-wechat-body.txt`（Deploy 验收后写满）
 
-## 系列决策
+## 系列决策（已拍板）
 
-- **14 先做**：少点一轮的两段答（`SOVEREIGN_AUTO_COMPOUND`）
-- **15+**：只读连外部 BOM/报价（支柱 H）
+| 层级 | 内容 |
+|------|------|
+| **AI-14 正文** | 外部只读 BOM：`SOVEREIGN_BOM_DB`、health、27.4 vs 26.7 |
+| **非主文** | `014-supplement-auto-compound.txt`（问号 AUTO compound，文末提一句） |
 
 ## 元信息（拟）
 
 | 项 | 建议 |
 |----|------|
-| **标题** | 主权 AI-14：问号分两句，少点一轮 |
-| **摘要** | 双意图 + 问号拆两半时可直接 compound；默认仍 13；开关 + auto-compound-eval |
-
-## 封面文案（拟）
-
-| 必显 | 文案 |
-|------|------|
-| 主标题 | **主权 AI-14** |
-| 副标题 | **问号分两句，少点一轮** |
-| 画面 | 一句两问（？）→ [route: compound]；勿用 13 三按钮当主视觉 |
-| 底标 | **系列手记·自动两段答** |
+| **标题** | 主权 AI-14：价钱只读接进来 |
+| **摘要** | 一条 ask，SQL 只读打开外部 fan_bom.sqlite；不进 Git 的真实路径由 Deploy 配置 |
 
 ## 发文前
 
-- [x] Deploy：`AUTO_COMPOUND=1` compound；`AUTO=0` clarify（用户已测）
-- [x] auto-compound-eval 1/1；clarify-eval（会话 AUTO=1）1/1；eval-all 13/13
-- [ ] 封面 · 配图 · 粘贴 `014-wechat-body.txt`
-- [ ] 正文写清：默认关开关，13 文不失效
+- [ ] Deploy：build-external-bom-demo、external-bom-eval 1/1、eval-all 13/13
+- [ ] health 实拍：bom_db_external / bom_read_only
+- [ ] 正文写满 `014-wechat-body.txt`；AUTO 仅附录
+
+## 封面（拟）
+
+主标题 **主权 AI-14**，副标题 **价钱只读接进来**；画面：CSV→storage 与 **外链 .db mode=ro** 对比，勿把问号三岔路当主视觉。
 
 ## 跟做最短路径
 
 ```powershell
 git pull
-.\scripts\auto-compound-eval.cmd
-$env:SOVEREIGN_AUTO_COMPOUND="1"
-.\scripts\ask.cmd "扇叶划痕能否让步接收？做一台 XF-120 材料费多少钱？"
-$env:SOVEREIGN_AUTO_COMPOUND="0"
-.\scripts\ask.cmd "扇叶划痕能否让步接收？做一台 XF-120 材料费多少钱？"
-.\scripts\clarify-eval.cmd
+.\scripts\build-external-bom-demo.cmd
+.\scripts\external-bom-eval.cmd
+$env:SOVEREIGN_BOM_DB = "E:\sovereign-ai-repo\data\samples\fan\fan_bom.external.example.db"
+.\scripts\ask.cmd "做一台 XF-120 材料费多少钱？"
+Remove-Item Env:SOVEREIGN_BOM_DB -ErrorAction SilentlyContinue
 .\scripts\eval-all.cmd
 ```

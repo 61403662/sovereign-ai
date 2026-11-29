@@ -1,68 +1,52 @@
-# 主权 AI-14：不问「同时」，也能两段答（规划）
+# 主权 AI-14：价钱只读接进来（支柱 H · POC）
 
-> Phase 2 见 **`docs/PHASE2-ROADMAP.md`**。系列 **14 先做本篇**；「只读连外部库」顺延 **15+**（支柱 H）。
->
-> **实现状态**：Deploy 已验收；公众号正文 `014-wechat-body.txt`。
+> Phase 2 见 **`docs/PHASE2-ROADMAP.md`**。**正文主攻**：`SOVEREIGN_BOM_DB` 指向**外部只读 SQLite**，`ask` 仍一条入口、仍 `route: sql`，数仍模板/SQL，不经云端编。**附录**：`014-supplement-auto-compound.txt`（问号少点一轮，非 14 主标题）。
 
 ## 开篇
 
-**AI-12**：用户说「同时」→ **compound**。**AI-13**：没说「同时」、又像两样都要 → **clarify**，用户点「两个都要」再 compound。
+**AI-09**：CSV **灌进**本库 `fan_bom.db`。运维天天问：**数在 ERP 导出盘 / 共享盘上，不想每次 copy 进 storage，能不能只读指过去？**
 
-现场吐槽：「我都用问号分两句了，还要我多点一次？」
-
-**AI-14**：在 **能靠标点拆成两半** 且仍是 **13 那种双意图含糊** 时，**直接 compound**，少一轮澄清。拆不开或你关开关 → 仍走 13。
+**AI-14**：环境变量 **`SOVEREIGN_BOM_DB=绝对路径`**；打开后连接 **`mode=ro`**，引用行带真实路径；**`/health`** 显示 `bom_db_external` / `bom_read_only`。仍是同一套 schema 与 SQL 意图，不是第三路由。
 
 ---
 
-## 一、什么时候自动两段答？
+## 一、与 09 的分工
 
-同时满足（与 12/13 不打架）：
+| | 09 私有 CSV | 14 外部只读库 |
+|--|-------------|----------------|
+| 数据从哪来 | 本机 CSV 导入 | 已有 `.db` 或 IT 下发的 SQLite 快照 |
+| 谁写库 | `bom-import` 写 storage | **不写**；只读打开 |
+| 适用 | 你有 CSV 管线 | 你已有 SQLite 文件/夜间导出 |
+| 问法 | 同左 | 同左 `[route: sql]` |
 
-| 条件 | 说明 |
-|------|------|
-| 双意图 | 文档词 + 询价词，非 10 价赢，无 12 连接词 |
-| 可拆句 | `？` `?` `；` `;` 分成两段非空 |
-| 开关 | `SOVEREIGN_AUTO_COMPOUND=1`（默认 0，保留 13 行为） |
-
-**仍 clarify**：双意图但 **一整句没有标点可拆**（eval：`clarify_trigger` 可换此类句）。
-
-**仍 12**：有「同时」等 → 不经过 14 规则，原 compound。
+**不做**：ODBC 在线连 ERP、双向同步、云端估价（仍 Phase 2 禁区）。
 
 ---
 
-## 二、和 13 的关系
-
-- **13 不删**：澄清 + `--choice` + serve 三按钮仍在；默认配置下 13 公众号跟做不变。
-- **14 是可选加速**：Deploy 设 `SOVEREIGN_AUTO_COMPOUND=1` 后，典型两问句 **一句直达 compound**。
-- 将来若默认改 1：在 14 文中写明，并保留 `=0` 回退。
-
----
-
-## 三、验收
+## 二、跟做
 
 ```powershell
 git pull
-# 13 行为（默认）
-.\scripts\ask.cmd "扇叶划痕能否让步接收？做一台 XF-120 材料费多少钱？"
-# → clarify
+.\scripts\bom-init.cmd                    # 默认库仍在，eval-all 用默认
+.\scripts\build-external-bom-demo.cmd     # 生成样例 external 库（27.4 ≠ 26.7）
+$env:SOVEREIGN_BOM_DB = "E:\sovereign-ai-repo\data\samples\fan\fan_bom.external.example.db"
+.\scripts\ask.cmd "做一台 XF-120 材料费多少钱？"
+# → 合计 27.4，引用外部路径
 
-$env:SOVEREIGN_AUTO_COMPOUND="1"
-.\scripts\ask.cmd "扇叶划痕能否让步接收？做一台 XF-120 材料费多少钱？"
-# → compound，26.7 + 两段标题
+Invoke-RestMethod http://127.0.0.1:8787/health
+# bom_db_external: true, bom_read_only: true
 
-.\scripts\auto-compound-eval.cmd
-.\scripts\clarify-eval.cmd   # 脚本内强制 AUTO_COMPOUND=0，不受你刚开 14 的会话环境影响
-.\scripts\eval-all.cmd
-.\scripts\compound-eval.cmd
+.\scripts\external-bom-eval.cmd
+.\scripts\eval-all.cmd                    # 不设 SOVEREIGN_BOM_DB 时仍 26.7 / 13/13
 ```
+
+生产常用：IT 把 `fan_bom.db` 落到固定盘符，终端或 serve 启动脚本里设 `SOVEREIGN_BOM_DB`。
 
 ---
 
-## 四、边界
+## 三、附录（不讲为主文）
 
-- 只认 **标点拆句**，不是 NLU 随意切。
-- 拆完仍用 12 同一套 `split_compound_parts` / `_ask_compound`。
-- **外部库** 留 15+，本篇不讲。
+见 **`014-supplement-auto-compound.txt`**：`SOVEREIGN_AUTO_COMPOUND=1` 时问号拆句少一轮 clarify。代码已合入，适合写在 14 文末一小节或 13 增补。
 
 ---
 
@@ -70,8 +54,8 @@ $env:SOVEREIGN_AUTO_COMPOUND="1"
 
 | 项 | 建议 |
 |----|------|
-| **标题（拟）** | 主权 AI-14：问号分两句，少点一轮 |
-| **代码** | `compound.should_auto_compound`, `SOVEREIGN_AUTO_COMPOUND` |
-| **eval** | `eval/auto_compound_qa.example.jsonl` |
-| **公众号正文** | `docs/journal/014-wechat-body.txt` |
-| **制作清单** | `docs/journal/wechat-14-production.md` |
+| **标题（拟）** | 主权 AI-14：价钱只读接进来 |
+| **代码** | `sovereign_ai/bom/db.py` · `bom_citation_text()` |
+| **eval** | `external_bom_qa.example.jsonl` |
+| **公众号正文** | `014-wechat-body.txt`（待发，Deploy 验收后定稿） |
+| **补充** | `014-supplement-auto-compound.txt` |

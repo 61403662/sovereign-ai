@@ -1,139 +1,21 @@
-标题：主权 AI-14：问号分两句，少点一轮
+标题：主权 AI-14：价钱只读接进来
 
-摘要：双意图问句用问号/分号拆成两半时，打开开关可直接 compound 两段答；默认仍走 13 澄清；auto-compound-eval + 原回归不退化。
-
----
-
-发表前脱敏：截图可保留 [route: compound]、26.7、SOVEREIGN_AUTO_COMPOUND、127.0.0.1；勿露厂内主机名与真实报价。
-
-开篇
-
-AI-12 教会读者：句子里带上「同时」，又是「规程 + 价钱」双意图，可以一次拿到【文档与规程】+【BOM 与价钱】两段答，[route: compound]。
-
-AI-13 又补了一层：没写「同时」、但一看就是两样都要时，别硬猜——先 [route: clarify]，你选「只要文档 / 只要价钱 / 两个都要」，第二轮再用同一句去问。
-
-读者上手后常见一句吐槽：**「我都用问号写成两问了，为什么还要多点一次『两个都要』？」**
-
-AI-14 回应的就是这个：**问句已经能用问号或分号拆成前后两半，并且仍然是 13 那种双意图含糊时**——在 Deploy 打开 **`SOVEREIGN_AUTO_COMPOUND=1`** 后，**首问直达 compound**，少一轮澄清。关掉开关（默认）时，行为和 13 完全一样，上一篇跟做不必作废。
-
-说明：仍靠 **标点拆句 + 关键词**，不是「大模型随便切句都对」。日常 13 题仍是 eval-all 13/13；14 另跑 `auto-compound-eval`；13 的 clarify-eval 在脚本里会强制关掉 14 开关，避免你试完 14 后误报红。
+摘要：材料费仍走 SQL、仍不问云端编数；用 SOVEREIGN_BOM_DB 只读打开外部 SQLite，引用带真实路径；eval-all 默认库不变，另跑 external-bom-eval。
 
 ---
 
-一、打开开关后，多出来什么？
+（待发：请在 Deploy 跑通 build-external-bom-demo + external-bom-eval + health 后，按 013 体例补全开篇/配图/跟做全文。）
 
-【图1：同一句左 clarify、右 compound 对比实拍更佳】
+主线大纲：
 
-默认没有新路由名，还是 **compound**，和 12 同形态：
+一、为什么 09 不够？——数已在 .db 快照里，不想每次 import 进 storage。
 
-[route: compound]
-【文档与规程】
-……
-【BOM 与价钱】
-……合计 26.7 CNY……
+二、SOVEREIGN_BOM_DB 怎么用？只读、health 字段、引用行变化。
 
-差别在于 **少一轮 clarify**：不必先看到三个选项，不必 `--choice compound`，一句问完就拆成两半各跑 RAG 与 SQL。
+三、跟做：26.7 → 27.4 对照、external-bom-eval、eval-all 仍 13/13。
 
-拆法与 12 共用同一套逻辑：优先看「同时」等连接词（有则仍走 12，不依赖 14）；没有连接词时，按 **`？` `?` `；` `;`** 把前半当文档向、后半当价钱向。后半仍走 SQLite 模板数字，不对整句做 sql_nl_format 润色，和 12 一样。
+四、边界：不接 ODBC、不回写、schema 须与 fan_bom 一致。
 
----
+附录（一小段，不单独成篇）：
 
-二、自动 compound 的触发
-
-【图2 条件示意】
-
-**14 不会替代 10 / 12 / 13**，只在「你愿意开开关」且下面几条齐活时，插在 clarify **之前**：
-
-· **开关**：`SOVEREIGN_AUTO_COMPOUND=1`（环境变量；默认 **0**）；
-
-· **双意图**：与 13 相同——既有规程类词（让步、检验、工艺…），又有询价类词（材料费、多少钱、BOM…）；不是 10 那种「检验 + 材料费价赢只答 sql」；
-
-· **没有 12 连接词**：写了「同时 / 并且 / 还要…」仍直接 compound（12 路径），不问也不看 14；
-
-· **能标点拆两半**：问号或分号两侧都有内容；一整句黏在一起、拆不开 → **仍 clarify**（13 保留）。
-
-代码入口：`sovereign_ai/ask/compound.py` 里的 `should_auto_compound`；在 `ask_question()` 里排在 clarify 判断前面。
-
----
-
-三、和 12、13 怎么记
-
-【图3 小表】
-
-| 你怎么问 | 开关 | 首屏 |
-|----------|------|------|
-| …**同时**…材料费… | 随意 | compound（12） |
-| 前半？后半价钱… | AUTO=0 | clarify（13） |
-| 前半？后半价钱… | AUTO=1 | compound（14） |
-| 双意图但拆不开一句 | 随意 | clarify（13） |
-| 只要价钱 / 只要文档 | 随意 | sql 或 rag（07～11） |
-
-13 的 `--choice`、serve 三按钮 **都还在**；你只是给「已经用标点分两问、又确定要两段答」的同事多一个少点一轮的选项。
-
----
-
-四、跟做（Deploy 已验收写法）
-
-【图4：AUTO=1 compound + auto-compound-eval 1/1 + clarify-eval 1/1 终端】
-
-cd E:\sovereign-ai-repo
-git pull
-
-# 13 默认行为
-.\scripts\ask.cmd "扇叶划痕能否让步接收？做一台 XF-120 材料费多少钱？"
-→ [route: clarify]
-
-# 14
-$env:SOVEREIGN_AUTO_COMPOUND="1"
-.\scripts\ask.cmd "扇叶划痕能否让步接收？做一台 XF-120 材料费多少钱？"
-→ [route: compound]，BOM 含 26.7
-
-.\scripts\auto-compound-eval.cmd
-→ total 1/1 passed
-
-# 即使会话里还留着 AUTO=1，也应通过
-.\scripts\clarify-eval.cmd
-→ total 1/1 passed（脚本内强制 AUTO=0）
-
-.\scripts\eval-all.cmd
-.\scripts\compound-eval.cmd
-→ 仍为 13/13 与 1/1
-
-试完 14 若想回到纯 13 手测，可：
-Remove-Item Env:SOVEREIGN_AUTO_COMPOUND -ErrorAction SilentlyContinue
-
-可选：开 serve，同句在 AUTO=1 时应一次出现两段答，不再弹三按钮。
-
----
-
-五、边界（心里有数）
-
-【图5】
-
-· **只认标点，不认「心里拆了两句」**：逗号、顿号不算；没问号/分号就还得 clarify 或单路。
-
-· **规程段仍看语料**：样例 md 没有划痕/让步条款时，可能「未包含」或据现有外观条款作答；**价钱段以库为准**，和 13 选 compound 时一样。
-
-· **默认关开关**：仓库拉下来仍是 13 首问；线上要 14 体验，需自己设 `SOVEREIGN_AUTO_COMPOUND=1`（将来若改默认，会单独在文里说明）。
-
-· **不是万能拆句**，也不是省掉 12：愿意写「同时」的，照旧 12。
-
----
-
-六、下一篇预告
-
-**《主权 AI-15》及以后：价钱不只读演示库。**
-
-14 解决的是「同一句里已经能拆开、又想两段答」时的少点一轮。下一段会写：**材料费若不在 fan_bom.db，而在别的系统里，只读接进同一个本机 ask**——不回写、不把数交给云端编。具体接口与跟做步骤下篇再展开。
-
-你从 07 跟到现在：本篇把 AUTO=1 跑一遍、auto-compound-eval 绿了即可；**15 见。**
-
----
-
-文末
-
-跟做：https://github.com/61403662/sovereign-ai
-
-开关与拆句：sovereign_ai/ask/compound.py · 环境变量 SOVEREIGN_AUTO_COMPOUND
-
-回归：.\scripts\auto-compound-eval.cmd · .\scripts\clarify-eval.cmd · .\scripts\eval-all.cmd
+读者若跟过 13：可选 SOVEREIGN_AUTO_COMPOUND=1，问号分两问时少点一轮 clarify；见仓库 014-supplement-auto-compound.txt。

@@ -136,7 +136,9 @@ def _ask_compound(question: str) -> dict[str, Any]:
         f"{sql_text}"
     )
     cites = rag.get("citations_text") or format_citations(rag.get("citations") or [])
-    bom_line = "引用来源: storage/sqlite/fan_bom.db（样例 BOM，非模型臆测）"
+    from sovereign_ai.bom.db import bom_citation_text
+
+    bom_line = bom_citation_text()
     citations_text = f"{cites}\n{bom_line}".strip() if cites else bom_line
 
     return {
@@ -161,6 +163,7 @@ def _ask_with_clarify_choice(question: str, choice: str) -> dict[str, Any]:
     if choice == "compound":
         return _ask_compound(question)
     if choice == "sql":
+        from sovereign_ai.bom.db import bom_citation_text
         from sovereign_ai.bom.runner import answer_bom_question
         from sovereign_ai.bom.nl_format import maybe_naturalize_sql_answer
 
@@ -183,7 +186,7 @@ def _ask_with_clarify_choice(question: str, choice: str) -> dict[str, Any]:
             "answer": answer,
             "data": bom.get("data"),
             "citations": [],
-            "citations_text": "引用来源: storage/sqlite/fan_bom.db（样例 BOM，非模型臆测）",
+            "citations_text": bom_citation_text(),
         }
     return {
         "ok": False,
@@ -231,6 +234,7 @@ def ask_question(
     if should_use_bom(question):
         bom = answer_bom_question(question)
         if bom.get("ok"):
+            from sovereign_ai.bom.db import bom_citation_text
             from sovereign_ai.bom.nl_format import maybe_naturalize_sql_answer
 
             answer = maybe_naturalize_sql_answer(question, bom)
@@ -242,7 +246,7 @@ def ask_question(
                 "answer": answer,
                 "data": bom.get("data"),
                 "citations": [],
-                "citations_text": "引用来源: storage/sqlite/fan_bom.db（样例 BOM，非模型臆测）",
+                "citations_text": bom_citation_text(),
             }
         return {
             "ok": False,

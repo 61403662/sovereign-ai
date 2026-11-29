@@ -1,0 +1,87 @@
+五、换正式语料当天遇到的问题：代码怎么修、你怎么验收
+
+【此处插入图5；图下为正文】
+
+这一节是我把 03 的虚构样例换成正式 plan 之后，真实踩过的坑。结论先说：多数「答偏了、说未包含、引用不对」，不是 md 少写了字，而是 ask 流水线里检索和重排的规则没跟上长文档。流水线可以记成五步——向量检索 → 按问法补充检索 → 合并 → 重排（谁进上下文）→ 7B 生成与脚注。我在 GitHub 开源仓库里改的是 sovereign_ai/ask 下的逻辑；跟做的人不用自己改 Python，git pull 到最新 main 即可。语料仍在 E:\sovereign-ai-repo\data\raw，pull 不会删掉你的 plan。
+
+建议当天按这个顺序验收一遍：先 cd 到仓库并 git pull；若改过 raw 里的 md（增删、换了一批 plan），再执行 ingest --reset；最后用下面几类典型问法各 ask 一次，都过了再截图写文。
+
+————————————————
+一、代码上分别修了什么（读懂即可，不必 fork）
+————————————————
+
+【1】问「目标与原则一节」，答「未包含」，引用却是「子计划导航」
+
+原因：旧代码只有「总体目标」等问法才走「目标」检索；「目标与原则」没触发。长 plan 里导航表又大，向量上容易排在「目标与原则」前面。
+
+代码处理：问句出现「目标与原则」时标记 goals 意图，多打几条专门找该节的补充检索；重排时抬高「目标与原则」、压低「子计划导航」；系统提示要求上下文已有该节时不得说「未直接提及」。
+
+【2】问「两个 plan 分别管什么」，只讲清一个，另一个被猜成「子计划」
+
+原因：「分别管」曾被当成「讲总目标」，上下文挤满总 plan；另一份 plan 的范围在 Scope，排不进前排。
+
+代码处理：「管什么 / 分别管 / 对比」单独做成 scope_compare 意图，不再和「总体目标」混用；重排优先 Scope、Plan 管理约束；一问里有两个工单号时加宽检索、缺哪个 plan 再补查，并保证每个 plan 至少几段排在上下文前面。
+
+【3】答案对了，引用来源只有一个文件
+
+原因：旧逻辑 cite 只跟排名第一的那份 plan。
+
+代码处理：问句里有两个 COOP（或两篇 plan）时，脚注改为每个 plan 各取一节，正文末尾通常应有两行「引用来源」。
+
+【4】删了样例 md，引用还在
+
+这不是 ask 代码问题，是 Chroma 没清干净。换语料要 ingest --reset，与 pull 无关。
+
+想对着看实现：仓库里 test_ask_rerank、test_ask_citations 有最小用例。
+
+————————————————
+二、你在 Deploy 上具体怎么做（命令照抄）
+————————————————
+
+问题 1（目标与原则）
+
+cd E:\sovereign-ai-repo
+git pull
+.\.venv\Scripts\python.exe -m sovereign_ai.ask "某总 plan 目标与原则一节说了什么？"
+
+仍不对：确认 data\raw 里总 plan 的 md 存在且文内有「目标与原则」小节；再执行
+.\.venv\Scripts\python.exe -m sovereign_ai.ingest --reset
+用同一句话再问。期望：答案有要点，引用含「目标与原则」，不要只剩「子计划导航」。
+
+问题 2（两个 plan 分别管什么）
+
+git pull
+dir E:\sovereign-ai-repo\data\raw\*.md
+确认两个 plan 文件都在，然后
+.\.venv\Scripts\python.exe -m sovereign_ai.ask "Plan-A 和 Plan-B 分别管什么？"
+（自测可用真实工单号；发表稿可用 Plan-A/B。）若刚换过 raw，先 ingest --reset。期望：A 讲 Scope 一类边界，B 讲总 plan 入口；引用里两个不同 md 的章节。
+
+问题 3（引用只有一行）
+
+git pull 后重问同一道对比题。看文末「引用来源」是否两行。仍只有一行说明代码未更新成功，继续 pull 或按仓库 runbook 改 SSH，不要动 raw。
+
+问题 4（脚注章节和肉眼不完全一致）
+
+Phase 1 可接受：模型看多段，脚注只列一两段。以答案为准，在本机 md 里搜章节名核对即可，不必为这一条改代码。
+
+问题 5（旧样例仍被引用）
+
+.\.venv\Scripts\python.exe -m sovereign_ai.ingest --reset
+再 ask。
+
+问题 6（问题很长，PowerShell 引号乱）
+
+用 here-string，例如：
+cd E:\sovereign-ai-repo
+$q = @'
+Plan-A 和 Plan-B 分别管什么？
+'@
+.\.venv\Scripts\python.exe -m sovereign_ai.ask $q
+
+————————————————
+三、顺手一提：git pull 与脚本（与问答代码无关）
+————————————————
+
+443 能通但 git pull 超时：多试一两次；仍失败运行 .\scripts\deploy-git-doctor.cmd，需要时加 -ApplyFixes。若提示禁止运行 .ps1，用 .cmd 或 powershell -ExecutionPolicy Bypass -File 调用同目录 ps1。pull 成功才能用上最新 ask；data\raw 和 storage 不会被覆盖。
+
+跟做一句：代码只靠 git pull，语料靠 raw 和该 reset 就 reset。公开仓库 61403662/sovereign-ai，说明见 docs/runbook.md。
