@@ -1,38 +1,115 @@
-# 主权 AI · 技术要点（实践清单）
+# 主权 AI · 技术要点（实践清单 + 后续规划）
 
-**原则**（见 `docs/journal/SERIES-EDITORIAL.md`）：练 **本事**（数据/规矩谁说了算、本机可验），不逐个路由开公众号。
+**原则**（见 `docs/journal/SERIES-EDITORIAL.md`）：
 
-## 已实践（代码 + Deploy 可跟做）
+- 练 **本事**：数据/规矩谁说了算、本机可验、可审计、不瞎编。
+- **不** 按路由分支堆公众号；能力可多篇合并讲。
+- **已发 07–13 不返工**；新工作只补「尚未实践」项。
 
-| 要点 | 能力含义 | 主要落点 |
-|------|----------|----------|
-| 算数只信库 | BOM 不经云端估 | `bom/queries`, eval fan 6 题 |
-| 规矩只信语料 | RAG + 引用 | ingest, ask citations |
-| 一口径一问 | 单 `ask` | `runner.ask_question` |
-| 本机可回归 | 行为可重复验收 | `eval-all`, route 字段 |
-| 私有数据不进 Git | 数据主权边界 | `data/private`, gitignore |
-| 私有 BOM 灌库 | 你得先导入 | `bom-import-private` |
-| 外部 BOM 只读指读 | 数在盘上也只读 SQL | `SOVEREIGN_BOM_DB` |
-| 双意图不瞎猜 | 人可选路 / 复合答 | clarify, compound（路由细节不单开系列） |
-| SQL 只展示不篡改 | nl_format 不改 data | 08 |
-| 语料与索引一致 | 删稿后向量不悬空 | `ingest --prune` |
-| 本机问答留痕 | 路由可审计、不落答案正文 | `SOVEREIGN_ASK_AUDIT` → `storage/audit/ask.jsonl` |
+---
 
-## 尚未实践（按优先级排队）
+## 一、已实践（代码 + 可跟做）
 
-| 优先级 | 要点 | 能力含义 | 状态 |
-|--------|------|----------|------|
-| P2 | **模型与推理边界** | 仅本机 Ollama；health 暴露模型与 base_url | 规划中 |
-| P2 | **语料 ingest 清单** | 何时、哪些文件入索引；可审计 | manifest 后续 |
-| P3 | **只读 API 拉 BOM 快照** | 定时 HTTP 拉 `.db` 到本地再 `SOVEREIGN_BOM_DB` | H 柱延伸 |
-| P3 | **检索置信拒答** | 距离过差则明确拒答，不编造 | RAG 阈值 |
-| — | ODBC / 实时 ERP | 仍 Phase 2 外或 15+ | 未做 |
+| ID | 要点 | 能力含义 | 主要落点 | 验收 |
+|----|------|----------|----------|------|
+| S1 | 算数只信库 | BOM 不经云端估 | `bom/queries`, template | fan eval / 26.7 |
+| S2 | 规矩只信语料 | RAG + 引用 | ingest, citations | eval 7 题 |
+| S3 | 一口径一问 | 单 `ask` | `ask_question` | eval-all |
+| S4 | 本机可回归 | 行为可重复 | `expected_route` 等 | 13/13 |
+| S5 | 私有数据不进 Git | 数据主权边界 | gitignore, private | 操作纪律 |
+| S6 | 私有 BOM 灌库 | 你先导入再问答 | `bom-import-private` | fan eval |
+| S7 | 外部 BOM 只读指读 | 数在盘上也只读 SQL | `SOVEREIGN_BOM_DB` | external-bom-eval |
+| S8 | 双意图不瞎猜 | 人可选路 / 复合 | clarify, compound | clarify/compound eval |
+| S9 | SQL 展示不篡改口径 | 润色不改 data | `sql_nl_format` | compare / eval 强制模板 |
+| S10 | 语料与索引一致 | 删稿不悬空 | `ingest --prune` | 手测删 md 再 prune |
+| S11 | 本机问答留痕 | 审计 route，不存答案 | `SOVEREIGN_ASK_AUDIT` | jsonl + health |
 
-## 与公众号
+**公众号**：07–13 已发；**14 主文**对应 S7（Deploy 待你定稿 `014-wechat-body`）。S8 路由细节不单篇；AUTO compound 见 `014-supplement-auto-compound.txt`。
 
-- **14 主文**：P0 已做「外部只读 BOM」（数从哪来）。
-- 上表 P1～P3 适合写成 **能力篇**（一篇可含多项），不按 env 拆篇。
+---
 
-## 本文件维护
+## 二、后续要实践的技术要点（请你过目）
 
-完成一项 → 移到「已实践」；新想法先进「尚未实践」并标优先级，再写代码/ runbook。
+每项含：**练什么**、**建议实现**、**怎么算练成**、**是否值得单独成篇**。
+
+### 波次 A — 收口 Phase 2「本机可管」（建议先做）
+
+| ID | 要点 | 练什么（主权含义） | 建议实现 | 练成标准 | 公众号 |
+|----|------|-------------------|----------|----------|--------|
+| **A1** | **14 外部 BOM 定稿** | 数从哪来：灌库 vs 指外链 | 已有 S7；补 runbook 一段 | Deploy：build-external + eval + 14 正文 | **是（14 主文）** |
+| **A2** | **推理边界可见** | 推理也留在本机、可核对 | `/health`：`ollama_base_url`、chat/embed 模型名；可选 `SOVEREIGN_OLLAMA_LOCAL_ONLY=1` 拒非 loopback | health 截图 + 单测 misconfig 报错 | 并进「本机边界」章 |
+| **A3** | **ingest 清单（manifest）** | 规矩语料「何时、哪些进索引」可核对 | ingest 结束写 `storage/ingest_manifest.json`（文件路径、mtime、chunk 数）；`ingest --status` 只读打印 | 改 raw 后 manifest 变；文档不写 manifest 不臆测 | 与 S10 合并讲 |
+| **A4** | **检索诚实拒答** | 规矩不够就明说，不编造 | `SOVEREIGN_RAG_MAX_DISTANCE` 或 top1 分；超阈强制「未包含」模板 | eval 加 1～2 条「火星」类/超低相关 | 边界一节 |
+
+### 波次 B — 数据接入仍只读（H 柱，不接实时 ERP）
+
+| ID | 要点 | 练什么 | 建议实现 | 练成标准 | 公众号 |
+|----|------|--------|----------|----------|--------|
+| **B1** | **HTTP 拉 BOM 快照** | 数在 URL/共享盘，仍不进 Git | `scripts/fetch-bom-snapshot.ps1` → `storage/incoming/fan_bom.db` + `SOVEREIGN_BOM_DB` | 模拟 file:// 或内网静态 URL；eval 可选手测 | **15 能力篇主块** |
+| **B2** | **快照新鲜度** | 用的哪天的数，一眼可知 | manifest 记 `fetched_at`、`sha256`；SQL 答案或 health 显示 | 换快照后合计变且 manifest 变 | 与 B1 同篇 |
+| **B3** | **多快照切换（非多路由）** | A/B 库对比仍本机 | 两个 env 路径 + 文档；或 `bom-compare` 已有思路扩展 | 手测两路径问同一句 | 可选短文 |
+
+### 波次 C — 运维与可信（偏 Deploy，少炫技）
+
+| ID | 要点 | 练什么 | 建议实现 | 练成标准 | 公众号 |
+|----|------|--------|----------|----------|--------|
+| **C1** | **审计加深** | 谁、何时、走了哪路（仍无答案正文） | audit 加 `source: cli|serve`、可选用户 id 环境变量 | 合规演示 jsonl | 运维附录 |
+| **C2** | **一键体检** | 本机栈是否就绪 | `scripts/sovereign-preflight.cmd`：venv、chroma、fan_bom、ollama ping | 新机器 5 分钟定位缺啥 | runbook 为主 |
+| **C3** | **配置即边界** | 模型/集合从哪读一目了然 | `config/` 说明 + health 回显 rag collection | 与 A2 同屏 | 少写 |
+
+### 明确暂不实践（写在边界里即可）
+
+| 项 | 原因 |
+|----|------|
+| ODBC / 实时 ERP 双向同步 | 超 Phase 2；替换 COOP/Jenkins 库 |
+| 云端 LLM 算 BOM | 与 S1 矛盾 |
+| `0.0.0.0` 暴露 + 登录 | 06/11 已划界 |
+| 每路由一档 env 百科 | 违背 SERIES-EDITORIAL |
+| 通用 NLU 拆句 | 无本地 eval 把握不做 |
+
+---
+
+## 三、推荐实施顺序（默认）
+
+```text
+A1（你验收 14）→ A2 + A3（可并行）→ A4
+→ B1 + B2（一篇能力稿足）
+→ C1 / C2 按需
+```
+
+**下一刀代码**（若你不改顺序）：建议 **A2（health 推理边界）** 或 **A3（manifest）** —— 都强化「本机可验/可审计」，不增路由。
+
+---
+
+## 四、与 Phase 2 支柱对照
+
+| 柱 | 已实践 | 规划中 |
+|----|--------|--------|
+| A SQL | S1,S6,S7 | B1,B2 |
+| B 路由 | S3,S8（不单篇） | — |
+| C ingest | S5,S6,S10 | A3,B1 |
+| D NL 展示 | S9 | — |
+| E 回归 | S4 | A4 eval |
+| F UI | serve, intent | A2 health |
+| G 多型号 | eval XF-200 | 随 schema |
+| H 连接器 | S7 POC | B1,B2 |
+| I 复合/澄清 | S8 POC | AUTO 仅补充 |
+
+---
+
+## 五、文件维护
+
+- 做完一项：**ID 挪到第一节**，注明 commit / eval。
+- 你调整优先级：直接改 **第二节表格** 或在本节留言。
+- 公众号只从 **「是否成篇」列** 挑主文，其余进 runbook / 能力合并稿。
+
+---
+
+## 附录：当前仓库入口
+
+| 文档 | 用途 |
+|------|------|
+| `docs/journal/SERIES-EDITORIAL.md` | 写什么 / 不写什么 |
+| `docs/PHASE2-ROADMAP.md` | 柱 A–I |
+| `docs/runbook.md` | Deploy 跟做 |
+| `docs/journal/014-formal-corpus.md` | 14 主文（S7） |
