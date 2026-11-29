@@ -34,7 +34,9 @@ AI-14 回答这个问题：不必再灌进 Deploy 的存储。只要设一个参
 
 【图2：health 或 ask 引用行实拍】
 
-1. 生成演示用「外部」快照（扇叶报价略高于样例，合计 **27.4** 而非 **26.7**）：
+下面每条命令都对应一件事：造一份和默认库不一样的快照、用脚本验收它、手问一次、看服务是否真的指过去，最后关掉外链确认原来的 13 题没被改掉。演示库里扇叶报价略高，合计是 27.4，默认 storage 里仍是 26.7，所以一眼能分清读的是哪一份。
+
+先拉代码，并生成这份外部快照。build 脚本会按样例 schema 写出 fan_bom.external.example.db，它不进 Git，只留在本机。
 
 ```powershell
 cd E:\sovereign-ai-repo
@@ -42,45 +44,39 @@ git pull
 .\scripts\build-external-bom-demo.cmd
 ```
 
-2. 只读指向该文件：
+专用 eval 会自己把 SOVEREIGN_BOM_DB 指到这份文件再提问，用来锁「外链库必须算出 27.4」。通过时应是 1/1。
+
+```powershell
+.\scripts\external-bom-eval.cmd
+```
+
+手问时要在当前窗口设环境变量，再跑同一句材料费。预期 [route: sql]，答案含 27.4，引用写明「外部 BOM 只读 SQLite」和完整路径。
 
 ```powershell
 $env:SOVEREIGN_BOM_DB = "E:\sovereign-ai-repo\data\samples\fan\fan_bom.external.example.db"
 .\scripts\ask.cmd "做一台 XF-120 材料费多少钱？"
 ```
 
-预期：`[route: sql]`，答案含 **27.4**；引用类似「外部 BOM 只读 SQLite」+ 完整路径。
-
-3. 看 stack 是否知道在读外链库：
+若要在浏览器或 health 里看到同一件事：先在将要启动 serve 的那个窗口设好上面的变量，再 .\scripts\serve.cmd。serve 会占住窗口，另开一个 PowerShell 查健康检查。应看到 bom_db_external 与 bom_read_only 为 true，bom_db_path 指向 external 文件。在别的窗口设变量、却用早就开着的 serve，health 仍会显示默认库。
 
 ```powershell
 Invoke-RestMethod http://127.0.0.1:8787/health
 ```
 
-关注：`bom_db_external: true`、`bom_read_only: true`、`bom_db_path` 指向你设的路径（serve 开着时）。
-
-4. 关掉外链，回到 13 题回归基准：
+验完外链后删掉环境变量，再跑原来的 eval-all。这一步证明：不设 SOVEREIGN_BOM_DB 时，系统回到 storage 里的样例库，13/13 仍过，材料费仍是 26.7。
 
 ```powershell
 Remove-Item Env:SOVEREIGN_BOM_DB -ErrorAction SilentlyContinue
 .\scripts\eval-all.cmd
 ```
 
-仍应 **13/13**，默认 storage 里仍是 **26.7** 那套样例。
-
-专用 eval：
-
-```powershell
-.\scripts\external-bom-eval.cmd
-```
-
-应 **1/1**（27.4）。
-
 ---
 
 三、跟做清单（Deploy）
 
 【图3：27.4 ask + external-bom-eval 1/1 终端】
+
+上一节已说明每步用途。下面整段按同一顺序排好，方便一次复制。
 
 ```powershell
 git pull
