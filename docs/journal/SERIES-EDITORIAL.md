@@ -35,5 +35,9 @@
 
 ## 与代码的关系
 
-- 代码可以小步合并（env、规则）；**系列叙事** 要 **合并成能力章**。
-- `PHASE2-ROADMAP.md` 记 **柱（A–I）**；本文件记 **读者看到的章**。
+- 代码可以小步合并（env、规则）；**14 起** 按 `SERIES-ARTICLE-MAP.md`：**一项能力实践 = 一篇**（非一路由一篇）。
+- `PHASE2-ROADMAP.md` 记 **柱（A–I）**；`SERIES-ARTICLE-MAP.md` 记 **篇序与能力 ID**。
+
+## 14 起节奏（已定）
+
+顺序见 `docs/SOVEREIGN-CAPABILITIES.md` §三；每篇：实现 → Deploy 验收 → `wechat-body` → 发表。

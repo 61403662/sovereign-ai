@@ -1,21 +1,133 @@
 标题：主权 AI-14：价钱的数据主权——只读接进来
 
-摘要：材料费仍只信 SQL、不信模型估；外部 BOM 快照只读挂载，一条 ask 不变；本机 eval 可验。路由小开关见文末一句。
+摘要：材料费仍只信 SQL、不信模型估；外部 BOM 快照用 SOVEREIGN_BOM_DB 只读打开；一条 ask 不变，eval-all 默认库仍 13/13；另跑 external-bom-eval。
 
 ---
 
-写稿须对齐 SERIES-EDITORIAL.md：本篇讲 **本事**（数是谁的、在哪读），不讲「第十四种路由」。
+发表前脱敏：可保留 26.7 / 27.4、路径中的 samples、127.0.0.1；勿露真实厂内盘符、主机名、真实报价。
 
-（Deploy 验收后扩写；结构建议）
+开篇
 
-开篇：重申 07「数走库」+ 09「私有灌库」→ 14「数已在盘上用只读指过去」——同一条主权线。
+主权 AI 从 Phase 2 第一天就在练同一件事：**材料费谁说了算**——只能来自你放进来的结构化库，模型 **不许估**（07）。09 又练了第二件事：**私有 CSV 灌进本机 fan_bom.db**，数据可以不进 Git，但 **口径仍在你的 Deploy 上**。
 
-一、同一本事，两种进数方式（表：灌库 vs 只读外链）。
+现场还有第三句：**「数已经在 IT 夜里导好的 `.db` 里，我还要不要再 import 一份？」**  
+AI-14 的回答是：**不必再灌进 storage**，只要 **`SOVEREIGN_BOM_DB` 只读指向那份快照**——仍然同一条 `ask`、仍然 `[route: sql]`、仍然模板/SQL 算数；变的只是 **读哪份文件**，以及引用里 **写清真实路径**。这是 **价钱侧的数据主权**：外来快照 **只读、不回写、不进仓库**。
 
-二、实践：SOVEREIGN_BOM_DB、mode=ro、health、引用路径；26.7 与 27.4 对照。
+说明：外部文件须与样例 **同一套 schema**（`schema/fan_bom.sql`）。本篇不做 ODBC、不做实时 ERP、不把数交给云端。
 
-三、跟做 + external-bom-eval；unset 后 eval-all 13/13。
+---
 
-四、边界：schema 一致、不 ODBC、不回写；15+ 仍属「接入」大题。
+一、09 灌库和 14 指库，差在哪？
 
-附录（≤ 200 字）：SOVEREIGN_AUTO_COMPOUND 问号拆句少点一轮，见 014-supplement-auto-compound.txt，非本篇主线。
+【图1：表格式对比图】
+
+| | 09 私有 CSV 灌库 | 14 外部只读库 |
+|--|------------------|----------------|
+| 你手里是什么 | CSV 目录 | 已有 `fan_bom.db` 快照 |
+| 系统做什么 | import 写入 `storage\sqlite` | `mode=ro` 打开你给的路径 |
+| 问法 | 同左 | 同左，仍 `route: sql` |
+| 主权点 | 数据不进 Git | **数在盘上也只在本机 SQL 里过一遍** |
+
+两句话：**灌库 = 你把数据迁进来；指库 = 数据留原地，你只读指过去。**
+
+---
+
+二、实践：一条环境变量
+
+【图2：health 或 ask 引用行实拍】
+
+1. 生成演示用「外部」快照（扇叶报价略高于样例，合计 **27.4** 而非 **26.7**）：
+
+```powershell
+cd E:\sovereign-ai-repo
+git pull
+.\scripts\build-external-bom-demo.cmd
+```
+
+2. 只读指向该文件：
+
+```powershell
+$env:SOVEREIGN_BOM_DB = "E:\sovereign-ai-repo\data\samples\fan\fan_bom.external.example.db"
+.\scripts\ask.cmd "做一台 XF-120 材料费多少钱？"
+```
+
+预期：`[route: sql]`，答案含 **27.4**；引用类似「外部 BOM 只读 SQLite」+ 完整路径。
+
+3. 看 stack 是否知道在读外链库：
+
+```powershell
+Invoke-RestMethod http://127.0.0.1:8787/health
+```
+
+关注：`bom_db_external: true`、`bom_read_only: true`、`bom_db_path` 指向你设的路径（serve 开着时）。
+
+4. 关掉外链，回到 13 题回归基准：
+
+```powershell
+Remove-Item Env:SOVEREIGN_BOM_DB -ErrorAction SilentlyContinue
+.\scripts\eval-all.cmd
+```
+
+仍应 **13/13**，默认 storage 里仍是 **26.7** 那套样例。
+
+专用 eval：
+
+```powershell
+.\scripts\external-bom-eval.cmd
+```
+
+应 **1/1**（27.4）。
+
+---
+
+三、跟做清单（Deploy）
+
+【图3：27.4 ask + external-bom-eval 1/1 终端】
+
+```powershell
+git pull
+.\scripts\build-external-bom-demo.cmd
+.\scripts\external-bom-eval.cmd
+$env:SOVEREIGN_BOM_DB = "E:\sovereign-ai-repo\data\samples\fan\fan_bom.external.example.db"
+.\scripts\ask.cmd "做一台 XF-120 材料费多少钱？"
+Remove-Item Env:SOVEREIGN_BOM_DB -ErrorAction SilentlyContinue
+.\scripts\eval-all.cmd
+```
+
+生产常见做法：IT 把快照落在固定盘；在 serve 或运维脚本里 **只设 `SOVEREIGN_BOM_DB`**，不把 `.db` push 到 Git。
+
+---
+
+四、边界（心里有数）
+
+【图5】
+
+· schema 不一致会报错或查不出——不是自动适配 ERP 全表。
+
+· **只读**意味着 import/灌库不会写进外链文件；要更新数 = 换快照或改指路径。
+
+· RAG / clarify / compound 与 14 **无关**；本篇只谈 **价钱从哪份库来**。
+
+· 下一阶段（AI-18 规划）：HTTP 拉快照到本机再指读——仍只读，仍单 ask。
+
+---
+
+附录（≤200 字，非 14 主线）
+
+跟过 13 的读者：若问句已用问号拆成两半、又确定要两段答，可开 `SOVEREIGN_AUTO_COMPOUND=1` 少点一轮 clarify；详见仓库 `docs/journal/014-supplement-auto-compound.txt`。
+
+---
+
+六、下一篇预告
+
+**主权 AI-15**：**推理留在本机**——health 露出 Ollama 地址与模型，可选仅允许本机 loopback，避免「以为本地、其实走远端」。
+
+---
+
+文末
+
+跟做：https://github.com/61403662/sovereign-ai
+
+能力清单：docs/SOVEREIGN-CAPABILITIES.md（S7 / A1）
+
+回归：.\scripts\external-bom-eval.cmd · .\scripts\eval-all.cmd

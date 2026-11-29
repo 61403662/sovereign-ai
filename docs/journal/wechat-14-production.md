@@ -1,6 +1,6 @@
 # 主权 AI-14 公众号制作清单（内部）
 
-母稿：`014-formal-corpus.md` · 正文草案：`014-wechat-body.txt`（Deploy 验收后写满）
+母稿：`014-formal-corpus.md` · 正文：`014-wechat-body.txt` · 篇序：`SERIES-ARTICLE-MAP.md`（A1）
 
 ## 系列决策（已拍板）
 
@@ -13,14 +13,14 @@
 
 | 项 | 建议 |
 |----|------|
-| **标题** | 主权 AI-14：价钱只读接进来 |
+| **标题** | 主权 AI-14：价钱的数据主权——只读接进来 |
 | **摘要** | 一条 ask，SQL 只读打开外部 fan_bom.sqlite；不进 Git 的真实路径由 Deploy 配置 |
 
 ## 发文前
 
 - [ ] Deploy：build-external-bom-demo、external-bom-eval 1/1、eval-all 13/13
 - [ ] health 实拍：bom_db_external / bom_read_only
-- [ ] 正文写满 `014-wechat-body.txt`；AUTO 仅附录
+- [x] 正文 `014-wechat-body.txt` 已写满；AUTO 仅附录
 
 ## 封面（拟）
 
