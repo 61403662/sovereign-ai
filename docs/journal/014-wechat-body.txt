@@ -1,4 +1,4 @@
-标题：主权 AI-14：材料费在盘上的 .db，本机只读问
+标题：主权 AI-14：接入外部 DB
 
 摘要：IT 夜里导好的 BOM 不必再灌进 storage；设 SOVEREIGN_BOM_DB 只读打开快照，仍是 route sql、仍不信模型估；27.4 vs 26.7 一眼能验。
 
