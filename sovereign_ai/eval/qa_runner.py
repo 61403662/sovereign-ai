@@ -29,6 +29,10 @@ def _disable_clarify_for_eval(paths: list[Path]) -> bool:
     return not any("clarify_trigger" in p.name for p in paths)
 
 
+def _enable_auto_compound_for_eval(paths: list[Path]) -> bool:
+    return any("auto_compound" in p.name for p in paths)
+
+
 def _run_paths(paths: list[Path], quiet: bool) -> int:
     # Stable keyword checks: SQL uses template answers even when sql_nl_format: true
     # or SOVEREIGN_SQL_NL_FORMAT=1 is set in the shell.
@@ -37,6 +41,9 @@ def _run_paths(paths: list[Path], quiet: bool) -> int:
     prev_clarify = os.environ.get("SOVEREIGN_CLARIFY")
     if _disable_clarify_for_eval(paths):
         os.environ["SOVEREIGN_CLARIFY"] = "0"
+    prev_auto = os.environ.get("SOVEREIGN_AUTO_COMPOUND")
+    if _enable_auto_compound_for_eval(paths):
+        os.environ["SOVEREIGN_AUTO_COMPOUND"] = "1"
     total_passed = 0
     total_cases = 0
     exit_code = 0
@@ -70,6 +77,10 @@ def _run_paths(paths: list[Path], quiet: bool) -> int:
             os.environ.pop("SOVEREIGN_CLARIFY", None)
         else:
             os.environ["SOVEREIGN_CLARIFY"] = prev_clarify
+        if prev_auto is None:
+            os.environ.pop("SOVEREIGN_AUTO_COMPOUND", None)
+        else:
+            os.environ["SOVEREIGN_AUTO_COMPOUND"] = prev_auto
     return exit_code
 
 

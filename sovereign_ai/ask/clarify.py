@@ -26,9 +26,10 @@ def clarify_enabled() -> bool:
     return v not in ("0", "false", "no", "off")
 
 
-def should_clarify(question: str, root=None) -> bool:
+def has_dual_intent_disambiguation(question: str, root=None) -> bool:
+    """Doc + price cues, no 12 markers, not AI-10 price-win (no env gates)."""
     q = (question or "").strip()
-    if not clarify_enabled() or not q:
+    if not q:
         return False
     root = root or repo_root()
     if not database_ready(root):
@@ -51,6 +52,21 @@ def should_clarify(question: str, root=None) -> bool:
         )
         if priceish and doc_hits and all(d in _PRICE_WIN_DOC_ONLY for d in doc_hits):
             return False
+
+    return True
+
+
+def should_clarify(question: str, root=None) -> bool:
+    q = (question or "").strip()
+    if not clarify_enabled() or not q:
+        return False
+    if not has_dual_intent_disambiguation(q, root):
+        return False
+
+    from sovereign_ai.ask.compound import should_auto_compound
+
+    if should_auto_compound(q, root):
+        return False
 
     return True
 

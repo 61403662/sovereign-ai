@@ -214,10 +214,13 @@ def ask_question(
         return _ask_with_clarify_choice(question, str(clarify_choice).strip())
 
     from sovereign_ai.ask.clarify import build_clarify_response, should_clarify
-    from sovereign_ai.ask.compound import should_compound
+    from sovereign_ai.ask.compound import should_auto_compound, should_compound
     from sovereign_ai.ask.route import should_use_bom
     from sovereign_ai.bom.router import BomIntent, classify_bom_question
     from sovereign_ai.bom.runner import answer_bom_question
+
+    if should_auto_compound(question):
+        return _ask_compound(question)
 
     if should_clarify(question):
         return build_clarify_response(question)

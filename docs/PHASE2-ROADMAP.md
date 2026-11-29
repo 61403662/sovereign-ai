@@ -46,4 +46,5 @@ git pull
 | 11 | Local UI/API: `serve`, `intent` + `data` on SQL (pillar F) |
 | 12 | Compound answer (pillar I, POC) |
 | 13 | Clarify-then-answer when dual-intent ambiguous (WeChat 13) |
-| 14+ | Connectors (H), eval-all scope for compound |
+| 14 | Auto compound when dual-intent + punctuation split (`SOVEREIGN_AUTO_COMPOUND`, default off) |
+| 15+ | Read-only external connectors (pillar H) |
