@@ -2,7 +2,7 @@
 
 > Phase 2 见 **`docs/PHASE2-ROADMAP.md`**。系列 **14 先做本篇**；「只读连外部库」顺延 **15+**（支柱 H）。
 >
-> **实现状态**：代码已落地（`SOVEREIGN_AUTO_COMPOUND`，默认 **关**）；待发公众号。
+> **实现状态**：Deploy 已验收；公众号正文 `014-wechat-body.txt`。
 
 ## 开篇
 
@@ -73,3 +73,5 @@ $env:SOVEREIGN_AUTO_COMPOUND="1"
 | **标题（拟）** | 主权 AI-14：问号分两句，少点一轮 |
 | **代码** | `compound.should_auto_compound`, `SOVEREIGN_AUTO_COMPOUND` |
 | **eval** | `eval/auto_compound_qa.example.jsonl` |
+| **公众号正文** | `docs/journal/014-wechat-body.txt` |
+| **制作清单** | `docs/journal/wechat-14-production.md` |
