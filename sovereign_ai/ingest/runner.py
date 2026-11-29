@@ -8,7 +8,7 @@ from sovereign_ai.ollama_client import OllamaClient
 from sovereign_ai.paths import repo_root
 
 
-def run_ingest(*, reset: bool = False) -> int:
+def run_ingest(*, reset: bool = False, prune: bool = False) -> int:
     root = repo_root()
     rag = load_rag_config(root)
     models = load_models_config(root)
@@ -45,6 +45,14 @@ def run_ingest(*, reset: bool = False) -> int:
         store.upsert_chunks(batch, embeddings)
         print(f"Indexed {min(i + batch_size, len(all_chunks))}/{len(all_chunks)} chunks")
 
+    if prune and not reset:
+        keep = {c.chunk_id for c in all_chunks}
+        existing = set(store.list_chunk_ids())
+        stale = sorted(existing - keep)
+        removed = store.delete_ids(stale)
+        if removed:
+            print(f"Pruned {removed} stale chunk(s) (no longer in data/raw).")
+
     print(f"Done. Collection={collection!r}, chunks={len(all_chunks)}")
     return 0
 
@@ -56,5 +64,10 @@ def main(argv: list[str] | None = None) -> int:
         action="store_true",
         help="Clear the Chroma collection before ingest",
     )
+    parser.add_argument(
+        "--prune",
+        action="store_true",
+        help="After upsert, delete Chroma ids for removed/ changed files (sovereign corpus sync)",
+    )
     args = parser.parse_args(argv)
-    return run_ingest(reset=args.reset)
+    return run_ingest(reset=args.reset, prune=args.prune)

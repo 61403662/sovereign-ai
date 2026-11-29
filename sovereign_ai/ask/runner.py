@@ -197,6 +197,17 @@ def _ask_with_clarify_choice(question: str, choice: str) -> dict[str, Any]:
     }
 
 
+def _finalize_ask_result(
+    question: str,
+    result: dict[str, Any],
+    clarify_choice: str | None,
+) -> dict[str, Any]:
+    from sovereign_ai.ask.audit import append_ask_audit
+
+    append_ask_audit(question, result, clarify_choice=clarify_choice)
+    return result
+
+
 def ask_question(
     question: str,
     *,
@@ -205,16 +216,18 @@ def ask_question(
     """Unified ask: BOM/SQL when matched, else RAG."""
     question = (question or "").strip()
     if not question:
-        return {
+        out = {
             "ok": False,
             "route": "rag",
             "error": "question is required",
             "answer": "",
             "citations": [],
         }
+        return _finalize_ask_result(question, out, clarify_choice)
 
     if clarify_choice and str(clarify_choice).strip():
-        return _ask_with_clarify_choice(question, str(clarify_choice).strip())
+        out = _ask_with_clarify_choice(question, str(clarify_choice).strip())
+        return _finalize_ask_result(question, out, clarify_choice)
 
     from sovereign_ai.ask.clarify import build_clarify_response, should_clarify
     from sovereign_ai.ask.compound import should_auto_compound, should_compound
@@ -223,13 +236,13 @@ def ask_question(
     from sovereign_ai.bom.runner import answer_bom_question
 
     if should_auto_compound(question):
-        return _ask_compound(question)
+        return _finalize_ask_result(question, _ask_compound(question), clarify_choice)
 
     if should_clarify(question):
-        return build_clarify_response(question)
+        return _finalize_ask_result(question, build_clarify_response(question), clarify_choice)
 
     if should_compound(question):
-        return _ask_compound(question)
+        return _finalize_ask_result(question, _ask_compound(question), clarify_choice)
 
     if should_use_bom(question):
         bom = answer_bom_question(question)
@@ -238,41 +251,53 @@ def ask_question(
             from sovereign_ai.bom.nl_format import maybe_naturalize_sql_answer
 
             answer = maybe_naturalize_sql_answer(question, bom)
-            return {
-                "ok": True,
+            return _finalize_ask_result(
+                question,
+                {
+                    "ok": True,
+                    "route": "sql",
+                    "intent": bom.get("intent"),
+                    "error": None,
+                    "answer": answer,
+                    "data": bom.get("data"),
+                    "citations": [],
+                    "citations_text": bom_citation_text(),
+                },
+                clarify_choice,
+            )
+        return _finalize_ask_result(
+            question,
+            {
+                "ok": False,
                 "route": "sql",
-                "intent": bom.get("intent"),
-                "error": None,
-                "answer": answer,
-                "data": bom.get("data"),
+                "error": bom.get("error") or "BOM 查询失败",
+                "answer": "",
                 "citations": [],
-                "citations_text": bom_citation_text(),
-            }
-        return {
-            "ok": False,
-            "route": "sql",
-            "error": bom.get("error") or "BOM 查询失败",
-            "answer": "",
-            "citations": [],
-            "citations_text": "",
-        }
+                "citations_text": "",
+            },
+            clarify_choice,
+        )
 
     if classify_bom_question(question) != BomIntent.UNKNOWN:
         from sovereign_ai.bom.db import database_ready
         from sovereign_ai.paths import repo_root
 
         if not database_ready(repo_root()):
-            return {
-                "ok": False,
-                "route": "sql",
-                "error": "识别为 BOM 问题，但库未初始化。请运行: scripts\\bom-init.cmd",
-                "answer": "",
-                "citations": [],
-            }
+            return _finalize_ask_result(
+                question,
+                {
+                    "ok": False,
+                    "route": "sql",
+                    "error": "识别为 BOM 问题，但库未初始化。请运行: scripts\\bom-init.cmd",
+                    "answer": "",
+                    "citations": [],
+                },
+                clarify_choice,
+            )
 
     rag = ask_rag(question)
     rag["route"] = "rag"
-    return rag
+    return _finalize_ask_result(question, rag, clarify_choice)
 
 
 def run_ask(question: str, *, clarify_choice: str | None = None) -> int:

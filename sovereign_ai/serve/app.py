@@ -73,6 +73,7 @@ def health() -> dict:
         database_ready,
         db_path,
     )
+    from sovereign_ai.ask.audit import audit_enabled
     from sovereign_ai.bom.nl_format import sql_nl_format_enabled
 
     return {
@@ -82,4 +83,5 @@ def health() -> dict:
         "bom_db_external": bom_db_is_external(),
         "bom_read_only": bom_read_only_enforced(),
         "sql_nl_format": sql_nl_format_enabled(),
+        "ask_audit": audit_enabled(),
     }

@@ -37,6 +37,16 @@ class ChromaStore:
             ],
         )
 
+    def list_chunk_ids(self) -> list[str]:
+        res = self._collection.get(include=[])
+        return list(res.get("ids") or [])
+
+    def delete_ids(self, ids: list[str]) -> int:
+        if not ids:
+            return 0
+        self._collection.delete(ids=ids)
+        return len(ids)
+
     def query(self, query_embedding: list[float], top_k: int) -> list[dict[str, Any]]:
         res = self._collection.query(
             query_embeddings=[query_embedding],

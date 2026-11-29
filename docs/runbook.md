@@ -12,6 +12,10 @@ Operations on the **deploy** machine. Code syncs from GitHub only—never push p
 | `E:\sovereign-ai-repo\storage\chroma\` | Vector index (gitignored) |
 | `E:\sovereign-ai-repo\config\models.yaml` | Local config (copy from `models.example.yaml`) |
 
+## Sovereign capability backlog
+
+Unpracticed vs done: **`docs/SOVEREIGN-CAPABILITIES.md`**. Prefer capability chapters over one-off routing articles (`docs/journal/SERIES-EDITORIAL.md`).
+
 ## Update code (`deploy-pull`)
 
 PowerShell:
@@ -157,6 +161,21 @@ Ingest (build vectors; use `--reset` to rebuild collection):
 ```powershell
 .\scripts\ingest.cmd --reset
 ```
+
+After editing or removing files under `data\raw`, upsert alone leaves stale chunks. **Sovereign corpus sync:**
+
+```powershell
+.\scripts\ingest.cmd --prune
+```
+
+Optional **local ask audit** (append-only `storage\audit\ask.jsonl`, gitignored; no answers stored):
+
+```powershell
+$env:SOVEREIGN_ASK_AUDIT = "1"
+.\scripts\ask.cmd "做一台 XF-120 材料费多少钱？"
+```
+
+`/health` reports `ask_audit: true` when enabled.
 
 If ExecutionPolicy blocks `.ps1`, use `.cmd` wrappers (same as `deploy-pull.cmd`).
 
