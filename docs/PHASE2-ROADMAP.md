@@ -35,6 +35,10 @@ git pull
 .\scripts\ask.cmd "<one sql + one rag question>"
 ```
 
+## WeChat editorial (capability chapters, not one route per article)
+
+See **`docs/journal/SERIES-EDITORIAL.md`**. Summarize **data/rule sovereignty, single ask, local eval**; fold routing POCs (clarify, compound, auto-compound) into **interaction** chapters; **09 + 14** belong under **「价钱数据从哪来」**.
+
 ## Series mapping (WeChat)
 
 | Article | Phase 2 focus |

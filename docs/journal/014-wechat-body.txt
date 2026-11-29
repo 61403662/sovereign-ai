@@ -1,21 +1,21 @@
-标题：主权 AI-14：价钱只读接进来
+标题：主权 AI-14：价钱的数据主权——只读接进来
 
-摘要：材料费仍走 SQL、仍不问云端编数；用 SOVEREIGN_BOM_DB 只读打开外部 SQLite，引用带真实路径；eval-all 默认库不变，另跑 external-bom-eval。
+摘要：材料费仍只信 SQL、不信模型估；外部 BOM 快照只读挂载，一条 ask 不变；本机 eval 可验。路由小开关见文末一句。
 
 ---
 
-（待发：请在 Deploy 跑通 build-external-bom-demo + external-bom-eval + health 后，按 013 体例补全开篇/配图/跟做全文。）
+写稿须对齐 SERIES-EDITORIAL.md：本篇讲 **本事**（数是谁的、在哪读），不讲「第十四种路由」。
 
-主线大纲：
+（Deploy 验收后扩写；结构建议）
 
-一、为什么 09 不够？——数已在 .db 快照里，不想每次 import 进 storage。
+开篇：重申 07「数走库」+ 09「私有灌库」→ 14「数已在盘上用只读指过去」——同一条主权线。
 
-二、SOVEREIGN_BOM_DB 怎么用？只读、health 字段、引用行变化。
+一、同一本事，两种进数方式（表：灌库 vs 只读外链）。
 
-三、跟做：26.7 → 27.4 对照、external-bom-eval、eval-all 仍 13/13。
+二、实践：SOVEREIGN_BOM_DB、mode=ro、health、引用路径；26.7 与 27.4 对照。
 
-四、边界：不接 ODBC、不回写、schema 须与 fan_bom 一致。
+三、跟做 + external-bom-eval；unset 后 eval-all 13/13。
 
-附录（一小段，不单独成篇）：
+四、边界：schema 一致、不 ODBC、不回写；15+ 仍属「接入」大题。
 
-读者若跟过 13：可选 SOVEREIGN_AUTO_COMPOUND=1，问号分两问时少点一轮 clarify；见仓库 014-supplement-auto-compound.txt。
+附录（≤ 200 字）：SOVEREIGN_AUTO_COMPOUND 问号拆句少点一轮，见 014-supplement-auto-compound.txt，非本篇主线。

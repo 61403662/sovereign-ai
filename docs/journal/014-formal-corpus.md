@@ -1,12 +1,13 @@
-# 主权 AI-14：价钱只读接进来（支柱 H · POC）
+# 主权 AI-14：价钱的数据主权——只读接进来（支柱 H · POC）
 
-> Phase 2 见 **`docs/PHASE2-ROADMAP.md`**。**正文主攻**：`SOVEREIGN_BOM_DB` 指向**外部只读 SQLite**，`ask` 仍一条入口、仍 `route: sql`，数仍模板/SQL，不经云端编。**附录**：`014-supplement-auto-compound.txt`（问号少点一轮，非 14 主标题）。
+> 系列编辑原则见 **`docs/journal/SERIES-EDITORIAL.md`**。本篇是 **「数从哪来、谁说了算」** 的续篇，不是新路由科普。  
+> **代码**：`SOVEREIGN_BOM_DB` 只读 SQLite。**附录**：`014-supplement-auto-compound.txt`（一句带过即可）。
 
 ## 开篇
 
-**AI-09**：CSV **灌进**本库 `fan_bom.db`。运维天天问：**数在 ERP 导出盘 / 共享盘上，不想每次 copy 进 storage，能不能只读指过去？**
+**主权 AI 的一条规矩**：材料费 **只能来自你指定的结构化库**，模型 **不许估**。Phase 2 一直在练这件本事：07 分路、09 私有 CSV 灌库，都是在说 **口径留在本机**。
 
-**AI-14**：环境变量 **`SOVEREIGN_BOM_DB=绝对路径`**；打开后连接 **`mode=ro`**，引用行带真实路径；**`/health`** 显示 `bom_db_external` / `bom_read_only`。仍是同一套 schema 与 SQL 意图，不是第三路由。
+现场下一问往往是：**数已经在 IT 给的 `.db` 快照里**，还要不要再 import 一份进 `storage`？**AI-14** 的做法：**同一条 `ask`，用 `SOVEREIGN_BOM_DB` 只读打开外部 SQLite**——不改写、不回写、不把路径推进 Git；**`/health` 一眼看出当前读的是哪份库**。这是 **数据主权在 BOM 侧的延伸**，不是又多了一种 `[route: xxx]`。
 
 ---
 
