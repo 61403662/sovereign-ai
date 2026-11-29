@@ -72,11 +72,13 @@ Remove-Item Env:SOVEREIGN_BOM_DB -ErrorAction SilentlyContinue
 
 ---
 
-三、跟做清单（Deploy）
+三、Deploy 上实际验证
 
-【图3：27.4 ask + external-bom-eval 1/1 终端】
+【图3：建议用你机器上的终端实拍——external-bom-eval 1/1、ask 含 27.4；可选 eval-all 13/13 同屏或分图】
 
-上一节已说明每步用途。下面整段按同一顺序排好，方便一次复制。
+这一节是把你自己的 Deploy 走通一遍，用来确认第二节说的不是纸上谈兵。建议按顺序做三件事、各看一眼结果：脚本 eval 先绿，再问出 27.4，最后关掉外链变量后 eval-all 仍 13/13（说明没破坏默认样例库）。图3 优先贴你真实窗口；若没有截图，用仓库 assets 里的示意图也行，但最好至少有一张含 27.4 的 ask 或 1/1 的 eval。
+
+在 E:\sovereign-ai-repo（或你的克隆路径）打开 PowerShell，整段执行即可。路径里的盘符按本机改；external 文件名与第二节一致。
 
 ```powershell
 git pull
@@ -88,7 +90,9 @@ Remove-Item Env:SOVEREIGN_BOM_DB -ErrorAction SilentlyContinue
 .\scripts\eval-all.cmd
 ```
 
-生产常见做法：IT 把快照落在固定盘；在 serve 或运维脚本里 **只设 `SOVEREIGN_BOM_DB`**，不把 `.db` push 到 Git。
+通过标准简要记一下：external-bom-eval 为 total 1/1 passed；ask 合计 27.4 且引用带外部 db 路径；unset 后 eval-all 为 total 13/13 passed。若你平时用 serve，可另拍一张 health 里 bom_db_external 为 true 的截图（第二节已写怎么设变量再开 serve）。
+
+上线习惯：IT 把快照落在固定盘或共享目录；运维在计划任务或 serve 启动脚本里设 SOVEREIGN_BOM_DB，不把 .db 提交进 Git。数更新了，换快照或改路径，不必再跑一遍全量 import 进 storage。
 
 ---
 
