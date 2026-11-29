@@ -25,7 +25,7 @@
 | S10 | 语料与索引一致 | 删稿不悬空 | `ingest --prune` | 手测删 md 再 prune |
 | S11 | 本机问答留痕 | 审计 route，不存答案 | `SOVEREIGN_ASK_AUDIT` | jsonl + health |
 
-**公众号**：07–13 已发；**14 主文**对应 S7（Deploy 待你定稿 `014-wechat-body`）。S8 路由细节不单篇；AUTO compound 见 `014-supplement-auto-compound.txt`。
+**公众号**：07–14 已发（14 = S7 接入外部 DB / A1）。S8 路由细节不单篇；AUTO compound 见 `014-supplement-auto-compound.txt`。
 
 ---
 
@@ -80,8 +80,7 @@ A1 / AI-14 → A2 / AI-15 → A3 / AI-16 → A4 / AI-17
 → C1–C3 / AI-21–23
 ```
 
-**当前**：**A1** — 你在 Deploy 跑 external-bom 验收 → 发 **AI-14**。  
-**下一刀代码**：**A2**（Ollama 本机边界），验收后再写 **AI-15**。
+**当前**：**A2** — Ollama 本机边界（health / 可选 loopback 约束）→ 验收后发 **AI-15**。
 
 ---
 

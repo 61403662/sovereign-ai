@@ -1,5 +1,7 @@
 # 主权 AI-14 公众号制作清单（内部）
 
+**状态：已发布（2025-11-29）**
+
 母稿：`014-formal-corpus.md` · 正文：`014-wechat-body.txt` · 篇序：`SERIES-ARTICLE-MAP.md`（A1）
 
 ## 系列决策（已拍板）
@@ -18,9 +20,14 @@
 
 ## 发文前
 
-- [ ] Deploy：build-external-bom-demo、external-bom-eval 1/1、eval-all 13/13
-- [ ] health 实拍：bom_db_external / bom_read_only
-- [x] 正文 `014-wechat-body.txt` 已写满；AUTO 仅附录
+- [x] Deploy：build-external-bom-demo、external-bom-eval 1/1、eval-all 13/13
+- [x] health 实拍：bom_db_external / bom_read_only
+- [x] 正文发表；AUTO 附录按需
+
+## 发布后（可选）
+
+- [ ] 公众号链接记入本文件
+- [ ] 下一实践：**A2 / AI-15** 推理留在本机
 
 ## 配图（已生成）
 
