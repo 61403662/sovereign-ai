@@ -8,7 +8,7 @@
 
 开篇
 
-14 解决「材料费读哪份库」。价钱的数字仍只信 SQLite，但还有另一半问题：中文答句从哪来？07 起 RAG 要靠本机 Ollama 做向量和生成；08 可选让 Ollama 把 SQL 模板润成自然句——**推理流量也应在你的掌控之内**，而不是默认相信「 somewhere 有个 API」。
+14 解决「材料费读哪份库」。价钱的数字仍只信 SQLite，但还有另一半问题：中文答句从哪来？07 起 RAG 要靠本机 Ollama 做向量和生成；08 可选让 Ollama 把 SQL 模板润成自然句——**推理请求也应在你的掌控之内**，而不是默认「有个 API 就行」、从不核对连的是哪台机。
 
 出厂约定是 `config/models.yaml` 里的 `ollama_base_url`，常见是 `http://127.0.0.1:11434`。实际运维里有人会把 Ollama 绑到局域网另一台调试机，或者拷贝配置时忘了改地址。AI-15 做两件事：**`/health` 把 Ollama 地址和 chat/embed 模型名亮出来**；你若要更严，设 **`SOVEREIGN_OLLAMA_LOCAL_ONLY=1`**，非环回地址在发问/入库前直接拦下，health 也会标 `ok: false`。
 
@@ -40,13 +40,19 @@ git pull
 
 脚本只读 `models.yaml` 并打印 Ollama 相关字段；不 ping 模型也算数——Deploy 上先确认「连哪」再开 Ollama。
 
-浏览器或 API 体检（需先 `.\scripts\serve.cmd`）：
+浏览器或 API 体检。**`git pull` 之后须重启 `serve`**，否则 health 仍是旧版字段（没有 `ollama_*`）。新开窗口：
+
+```powershell
+.\scripts\serve.cmd
+```
+
+另开 PowerShell（参数写 `-Depth`，勿写成 `- Depth`）：
 
 ```powershell
 Invoke-RestMethod http://127.0.0.1:8787/health | ConvertTo-Json -Depth 4
 ```
 
-核对：`ollama_base_url` 是否 `127.0.0.1`（或你本机 deliberate 配置）、两个 model 名是否与 `ollama list` 一致、`ollama_local_only` 当前 false。
+核对：`ollama_base_url` 是否 `127.0.0.1`（或你刻意配置的本机地址）、`ollama_chat_model` / `ollama_embed_model` 是否与 `ollama list` 一致、`ollama_local_only` 为 false 时 `ollama_local_ok` 应为 true。
 
 若要 **强制只许本机环回**，在 **启动 serve 或跑 ask 的同一窗口** 设：
 
@@ -73,11 +79,25 @@ Remove-Item Env:SOVEREIGN_OLLAMA_LOCAL_ONLY -ErrorAction SilentlyContinue
 
 三、Deploy 上实际验证
 
-【图3：health JSON 或 ollama-boundary-check 终端实拍；可选同屏 eval-all 13/13】
+【图3：health JSON 实拍；图3 可选第二张 eval-all `=== total 13/13 passed ===`】
 
-建议顺序：boundary-check 一眼看清三项 → serve 下 health 全字段 → 关 LOCAL_ONLY 后 eval-all。图3 优先你的真实窗口；至少一张含 `ollama_base_url` 与两个 model 名。
+在 `E:\sovereign-ai-repo`（路径按本机改）建议顺序：
 
-通过标准：`ollama_local_ok: true`（默认未开 LOCAL_ONLY 时恒 true）；eval-all total 13/13；RAG 七题仍带引用、SQL 仍为 26.7（样例库）。
+```powershell
+git pull
+.\scripts\ollama-boundary-check.cmd
+# 重启 serve 后：
+Invoke-RestMethod http://127.0.0.1:8787/health | ConvertTo-Json -Depth 4
+.\scripts\eval-all.cmd
+```
+
+一篇合格验收应同时看见三件事：
+
+1. **boundary-check** 打印 `127.0.0.1:11434`、chat/embed 模型名、`ollama_local_only: False`。
+2. **health** 除 BOM 等原有字段外，多出 `ollama_base_url`、`ollama_chat_model`、`ollama_embed_model`、`ollama_local_ok: true`、`rag_collection: default`（未开外链库时 `bom_db_external` 为 false）。
+3. **eval-all** 末尾 `=== total 13/13 passed ===`，说明只加「可见边界」、没有改路由与模板算数。
+
+图3 优先贴你 Deploy 真实终端；health 那一屏就是「推理边界可核对」的证据，不必先跑一题 RAG 才明白连的是谁。
 
 ---
 

@@ -16,7 +16,17 @@
 - [x] Deploy：`ollama-boundary-check.cmd`、`eval-all` 13/13
 - [x] health 实拍：`ollama_*`、`rag_collection`（127.0.0.1:11434 · default · local_ok true）
 - [ ] （可选）LOCAL_ONLY misconfig 截图后恢复
-- [ ] 配图：图1 对称示意 · 图2 health JSON · 图3 boundary-check / eval-all 终端
+- [x] 配图初稿入仓：`assets/sovereign-ai-15-*.jpg`（**图3 建议换 Deploy health + eval-all 实拍**）
+
+## 配图
+
+| 图 | 文件 | 正文位置 | 说明 |
+|----|------|----------|------|
+| 封面 | `assets/sovereign-ai-15-cover-v1.jpg` | 推文头图 | 主副标题 + 数据/推理对称 |
+| 图1 | `assets/sovereign-ai-15-fig1.jpg` | §一 | 14 BOM vs 15 Ollama |
+| 图2 | `assets/sovereign-ai-15-fig2.jpg` | §二 | health 示意（**可换你 Invoke-RestMethod 实拍**） |
+| 图5 | `assets/sovereign-ai-15-fig5.jpg` | §四边界 | 不做项 |
+| 图3 | **自实拍** | §三 | health JSON 整屏 + 可选 eval-all 13/13 |
 
 ## 发布后
 
