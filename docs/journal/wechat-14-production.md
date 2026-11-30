@@ -24,9 +24,9 @@
 - [x] health 实拍：bom_db_external / bom_read_only
 - [x] 正文发表；AUTO 附录按需
 
-## 发布后（可选）
+## 发布后
 
-- [ ] 公众号链接记入本文件
+- [x] 公众号：https://mp.weixin.qq.com/s/saVzcbxkMrQzcoJRNo0bdA
 - [ ] 下一实践：**A2 / AI-15** 推理留在本机
 
 ## 配图（已生成）
