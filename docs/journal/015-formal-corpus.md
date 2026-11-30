@@ -76,4 +76,4 @@ Remove-Item Env:SOVEREIGN_OLLAMA_LOCAL_ONLY -ErrorAction SilentlyContinue
 - [x] health JSON 含 ollama_* 与 `rag_collection`
 - [x] `pytest tests/test_ollama_boundary.py` 绿
 - [x] eval-all 13/13（未改 RAG 行为）
-- [ ] 公众号 `015-wechat-body.txt` + 实拍 health
+- [x] 公众号已发（标题：问答连的是哪台 Ollama）

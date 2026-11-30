@@ -27,7 +27,7 @@
 ## 发布后
 
 - [x] 公众号：https://mp.weixin.qq.com/s/saVzcbxkMrQzcoJRNo0bdA
-- [ ] 下一实践：**A2 / AI-15** 推理留在本机
+- [x] 下一篇 **AI-15** 已发：https://mp.weixin.qq.com/s/0qXm1Va-3emtTrW_C0kOTA
 
 ## 配图（已生成）
 

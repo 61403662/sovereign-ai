@@ -1,6 +1,6 @@
 # 主权 AI-15 公众号制作清单（内部）
 
-**状态：Deploy 已验收（2025-11-30）· 待发公众号**
+**状态：已发布（2025-11-30）**
 
 母稿：`015-formal-corpus.md` · 正文：`015-wechat-body.txt` · 篇序：`SERIES-ARTICLE-MAP.md`（A2）
 
@@ -8,7 +8,7 @@
 
 | 项 | 建议 |
 |----|------|
-| **标题** | 主权 AI-15：推理留在本机 |
+| **标题** | 主权 AI-15：问答连的是哪台 Ollama |
 | **摘要** | health 露出 Ollama 与模型；可选 SOVEREIGN_OLLAMA_LOCAL_ONLY 拒非环回 |
 
 ## 发文前
@@ -30,8 +30,8 @@
 
 ## 发布后
 
-- [ ] 公众号链接记入本文件
-- [ ] `SOVEREIGN-CAPABILITIES.md` 将 A2 标为已实践
+- [x] 公众号：https://mp.weixin.qq.com/s/0qXm1Va-3emtTrW_C0kOTA
+- [x] `SOVEREIGN-CAPABILITIES.md` A2 / S12 已实践
 - [ ] 下一实践：**A3 / AI-16** ingest manifest
 
 ## 跟做最短路径
