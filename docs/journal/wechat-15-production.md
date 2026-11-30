@@ -1,6 +1,6 @@
 # 主权 AI-15 公众号制作清单（内部）
 
-**状态：待 Deploy 验收 / 待发**
+**状态：Deploy 已验收（2025-11-30）· 待发公众号**
 
 母稿：`015-formal-corpus.md` · 正文：`015-wechat-body.txt` · 篇序：`SERIES-ARTICLE-MAP.md`（A2）
 
@@ -13,10 +13,10 @@
 
 ## 发文前
 
-- [ ] Deploy：`ollama-boundary-check.cmd`、`eval-all` 13/13
-- [ ] health 实拍：`ollama_*`、`rag_collection`
+- [x] Deploy：`ollama-boundary-check.cmd`、`eval-all` 13/13
+- [x] health 实拍：`ollama_*`、`rag_collection`（127.0.0.1:11434 · default · local_ok true）
 - [ ] （可选）LOCAL_ONLY misconfig 截图后恢复
-- [ ] 配图占位：图1 对称示意 · 图2 health · 图3 验证终端
+- [ ] 配图：图1 对称示意 · 图2 health JSON · 图3 boundary-check / eval-all 终端
 
 ## 发布后
 

@@ -72,8 +72,8 @@ Remove-Item Env:SOVEREIGN_OLLAMA_LOCAL_ONLY -ErrorAction SilentlyContinue
 
 ## 五、验收清单
 
-- [ ] `ollama-boundary-check.cmd` 打印三项模型配置
-- [ ] health JSON 含 ollama_* 与 `rag_collection`
-- [ ] `pytest tests/test_ollama_boundary.py` 绿
-- [ ] eval-all 13/13（未改 RAG 行为）
+- [x] `ollama-boundary-check.cmd` 打印三项模型配置
+- [x] health JSON 含 ollama_* 与 `rag_collection`
+- [x] `pytest tests/test_ollama_boundary.py` 绿
+- [x] eval-all 13/13（未改 RAG 行为）
 - [ ] 公众号 `015-wechat-body.txt` + 实拍 health
