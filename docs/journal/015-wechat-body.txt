@@ -1,0 +1,110 @@
+标题：主权 AI-15：推理留在本机
+
+摘要：RAG 与 SQL 润色都走 Ollama；health 露出地址与 chat/embed 模型名，可选 SOVEREIGN_OLLAMA_LOCAL_ONLY 拒非本机环回——和 14 一样，边界要能一眼核对。
+
+---
+
+发表前脱敏：可保留 127.0.0.1、模型 tag 示例；勿露内网 IP、主机名、未公开模型路径。
+
+开篇
+
+14 解决「材料费读哪份库」。价钱的数字仍只信 SQLite，但还有另一半问题：中文答句从哪来？07 起 RAG 要靠本机 Ollama 做向量和生成；08 可选让 Ollama 把 SQL 模板润成自然句——**推理流量也应在你的掌控之内**，而不是默认相信「 somewhere 有个 API」。
+
+出厂约定是 `config/models.yaml` 里的 `ollama_base_url`，常见是 `http://127.0.0.1:11434`。实际运维里有人会把 Ollama 绑到局域网另一台调试机，或者拷贝配置时忘了改地址。AI-15 做两件事：**`/health` 把 Ollama 地址和 chat/embed 模型名亮出来**；你若要更严，设 **`SOVEREIGN_OLLAMA_LOCAL_ONLY=1`**，非环回地址在发问/入库前直接拦下，health 也会标 `ok: false`。
+
+本篇不装 Ollama（01 已做），不上云端大模型，也不动 BOM 外链（14）。
+
+---
+
+一、和 14 对称：数据边界 vs 推理边界
+
+【图1：左 BOM 路径 / 右 Ollama base_url + 模型名】
+
+14：数在盘上的哪份 `.db`，靠 `SOVEREIGN_BOM_DB` + health 的 `bom_db_path`。
+
+15：话在哪个 Ollama 上算，靠 `models.yaml` + health 的 `ollama_base_url`、`ollama_chat_model`、`ollama_embed_model`。同一屏还能看见 `rag_collection`（检索用哪个 Chroma 集合），免得「以为查了 A 库、其实索引叫 B」。
+
+---
+
+二、实践：看 health，可选收紧 loopback
+
+【图2：Invoke-RestMethod /health 节选 ollama_* 字段实拍】
+
+拉代码后，不必先问一句 RAG，也能核对配置：
+
+```powershell
+cd E:\sovereign-ai-repo
+git pull
+.\scripts\ollama-boundary-check.cmd
+```
+
+脚本只读 `models.yaml` 并打印 Ollama 相关字段；不 ping 模型也算数——Deploy 上先确认「连哪」再开 Ollama。
+
+浏览器或 API 体检（需先 `.\scripts\serve.cmd`）：
+
+```powershell
+Invoke-RestMethod http://127.0.0.1:8787/health | ConvertTo-Json -Depth 4
+```
+
+核对：`ollama_base_url` 是否 `127.0.0.1`（或你本机 deliberate 配置）、两个 model 名是否与 `ollama list` 一致、`ollama_local_only` 当前 false。
+
+若要 **强制只许本机环回**，在 **启动 serve 或跑 ask 的同一窗口** 设：
+
+```powershell
+$env:SOVEREIGN_OLLAMA_LOCAL_ONLY = "1"
+.\scripts\serve.cmd
+```
+
+此时若 `models.yaml` 里仍是 `http://127.0.0.1:11434`，health 应 `ollama_local_ok: true`。若误写成 `http://192.168.x.x:11434`，health 的 `ok` 变 false，并带错误说明；CLI `ask` 也会在连 Ollama 前报错——**不会悄悄把问题发到别台机器**。
+
+验完关闭：
+
+```powershell
+Remove-Item Env:SOVEREIGN_OLLAMA_LOCAL_ONLY -ErrorAction SilentlyContinue
+```
+
+未改 models 时，原有回归应不变：
+
+```powershell
+.\scripts\eval-all.cmd
+```
+
+---
+
+三、Deploy 上实际验证
+
+【图3：health JSON 或 ollama-boundary-check 终端实拍；可选同屏 eval-all 13/13】
+
+建议顺序：boundary-check 一眼看清三项 → serve 下 health 全字段 → 关 LOCAL_ONLY 后 eval-all。图3 优先你的真实窗口；至少一张含 `ollama_base_url` 与两个 model 名。
+
+通过标准：`ollama_local_ok: true`（默认未开 LOCAL_ONLY 时恒 true）；eval-all total 13/13；RAG 七题仍带引用、SQL 仍为 26.7（样例库）。
+
+---
+
+四、边界
+
+【图5】
+
+· 本篇只管 **Ollama 终点可见 + 可选环回**；云端 API、企业网关不做。
+
+· 故意用 **局域网 Ollama** 时，不要开 `SOVEREIGN_OLLAMA_LOCAL_ONLY`。
+
+· SQL 润色仍遵守 08：**数字以 DB 为准**；Ollama 失败回退模板。
+
+· 下一篇 **AI-16**：ingest 清单 manifest——规矩语料何时入索引可核对。
+
+---
+
+六、下一篇预告
+
+**主权 AI-16**：语料入索引可核对——ingest 结束写 manifest，`ingest --status` 只读查看。
+
+---
+
+文末
+
+跟做：https://github.com/61403662/sovereign-ai
+
+能力清单：docs/SOVEREIGN-CAPABILITIES.md（A2）
+
+回归：.\scripts\ollama-boundary-check.cmd · .\scripts\eval-all.cmd

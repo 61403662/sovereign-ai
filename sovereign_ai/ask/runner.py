@@ -18,8 +18,8 @@ from sovereign_ai.ask.rerank import (
     supplemental_embed_queries,
 )
 from sovereign_ai.chroma_store import ChromaStore
-from sovereign_ai.config_loaders import load_models_config, load_rag_config
-from sovereign_ai.ollama_client import OllamaClient
+from sovereign_ai.config_loaders import load_rag_config
+from sovereign_ai.ollama_boundary import make_ollama_client
 from sovereign_ai.paths import repo_root
 
 SYSTEM_PROMPT = (
@@ -53,18 +53,13 @@ def ask_rag(question: str) -> dict[str, Any]:
 
     root = repo_root()
     rag = load_rag_config(root)
-    models = load_models_config(root)
     base_top_k = int(rag.get("top_k", 5))
     cite_k = int(rag.get("cite_k", 1))
     cite_same_source = bool(rag.get("cite_same_source_as_top", True))
     collection = str(rag.get("collection", "default"))
 
     store = ChromaStore(root / "storage" / "chroma", collection)
-    client = OllamaClient(
-        str(models["ollama_base_url"]),
-        str(models["chat_model"]),
-        str(models["embed_model"]),
-    )
+    client = make_ollama_client(root)
 
     q_emb = client.embed(question)
     top_k = effective_top_k(question, base_top_k)

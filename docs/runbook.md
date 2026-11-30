@@ -234,6 +234,19 @@ Custom file:
 
 Each JSONL line: `question`, optional `expected_contains` (all must appear in answer), optional `expected_source` (substring match on citation `source`). Exit code **1** if any case fails—suitable before a journal screenshot or after changing rerank/ingest.
 
+## Ollama boundary (AI-15)
+
+`/health` includes `ollama_base_url`, `ollama_chat_model`, `ollama_embed_model`, `ollama_local_only`, `ollama_local_ok`, and `rag_collection`.
+
+Optional strict loopback (blocks ask/ingest before HTTP):
+
+```powershell
+$env:SOVEREIGN_OLLAMA_LOCAL_ONLY = "1"
+.\scripts\ollama-boundary-check.cmd
+```
+
+If `models.yaml` points at a non-loopback host while `OLLAMA_LOCAL_ONLY=1`, health returns `ok: false` and CLI ask fails with a clear config error.
+
 ## Ollama smoke
 
 ```powershell

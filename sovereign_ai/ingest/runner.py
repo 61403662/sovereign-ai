@@ -3,15 +3,14 @@ import sys
 
 from sovereign_ai.chunking import chunk_markdown_file, iter_markdown_paths
 from sovereign_ai.chroma_store import ChromaStore
-from sovereign_ai.config_loaders import load_models_config, load_rag_config
-from sovereign_ai.ollama_client import OllamaClient
+from sovereign_ai.config_loaders import load_rag_config
+from sovereign_ai.ollama_boundary import make_ollama_client
 from sovereign_ai.paths import repo_root
 
 
 def run_ingest(*, reset: bool = False, prune: bool = False) -> int:
     root = repo_root()
     rag = load_rag_config(root)
-    models = load_models_config(root)
     chunk_size = int(rag.get("chunk_size", 512))
     chunk_overlap = int(rag.get("chunk_overlap", 64))
     collection = str(rag.get("collection", "default"))
@@ -32,11 +31,7 @@ def run_ingest(*, reset: bool = False, prune: bool = False) -> int:
     if reset:
         store.reset()
 
-    client = OllamaClient(
-        str(models["ollama_base_url"]),
-        str(models["chat_model"]),
-        str(models["embed_model"]),
-    )
+    client = make_ollama_client(root)
 
     batch_size = 8
     for i in range(0, len(all_chunks), batch_size):

@@ -24,8 +24,10 @@
 | S9 | SQL 展示不篡改口径 | 润色不改 data | `sql_nl_format` | compare / eval 强制模板 |
 | S10 | 语料与索引一致 | 删稿不悬空 | `ingest --prune` | 手测删 md 再 prune |
 | S11 | 本机问答留痕 | 审计 route，不存答案 | `SOVEREIGN_ASK_AUDIT` | jsonl + health |
+| S12 | 推理边界可见 | Ollama 地址/模型可核对 | `ollama_boundary`, `/health` | boundary-check + health |
+| S12b | 可选仅环回 Ollama | 非 loopback 配置先行拦截 | `SOVEREIGN_OLLAMA_LOCAL_ONLY` | pytest misconfig |
 
-**公众号**：07–14 已发（14 = S7 接入外部 DB / A1）。S8 路由细节不单篇；AUTO compound 见 `014-supplement-auto-compound.txt`。
+**公众号**：07–14 已发（14 = S7 接入外部 DB / A1）；**AI-15 待发**（A2）。S8 路由细节不单篇；AUTO compound 见 `014-supplement-auto-compound.txt`。
 
 ---
 
@@ -38,7 +40,7 @@
 | ID | 要点 | 练什么（主权含义） | 建议实现 | 练成标准 | 公众号 |
 |----|------|-------------------|----------|----------|--------|
 | **A1** | **14 外部 BOM 定稿** | 数从哪来：灌库 vs 指外链 | 已有 S7；补 runbook 一段 | Deploy：build-external + eval + 14 正文 | **是（14 主文）** |
-| **A2** | **推理边界可见** | 推理也留在本机、可核对 | `/health`：`ollama_base_url`、chat/embed 模型名；可选 `SOVEREIGN_OLLAMA_LOCAL_ONLY=1` 拒非 loopback | health 截图 + 单测 misconfig 报错 | 并进「本机边界」章 |
+| **A2** | **推理边界可见** | 推理也留在本机、可核对 | 已实现 S12/S12b；Deploy 验收后发 AI-15 | health 截图 + `test_ollama_boundary.py` | **AI-15 主文** |
 | **A3** | **ingest 清单（manifest）** | 规矩语料「何时、哪些进索引」可核对 | ingest 结束写 `storage/ingest_manifest.json`（文件路径、mtime、chunk 数）；`ingest --status` 只读打印 | 改 raw 后 manifest 变；文档不写 manifest 不臆测 | 与 S10 合并讲 |
 | **A4** | **检索诚实拒答** | 规矩不够就明说，不编造 | `SOVEREIGN_RAG_MAX_DISTANCE` 或 top1 分；超阈强制「未包含」模板 | eval 加 1～2 条「火星」类/超低相关 | 边界一节 |
 
@@ -80,7 +82,7 @@ A1 / AI-14 → A2 / AI-15 → A3 / AI-16 → A4 / AI-17
 → C1–C3 / AI-21–23
 ```
 
-**当前**：**A2** — Ollama 本机边界（health / 可选 loopback 约束）→ 验收后发 **AI-15**。
+**当前**：**A2 代码已合** — 你在 Deploy 跑 boundary-check / health / eval-all → 发文 **AI-15** 后标 A2 完结；下一编码项 **A3 / AI-16**。
 
 ---
 

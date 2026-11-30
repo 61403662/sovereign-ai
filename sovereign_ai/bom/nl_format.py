@@ -7,8 +7,8 @@ import os
 import re
 from typing import Any
 
-from sovereign_ai.config_loaders import load_models_config, load_rag_config
-from sovereign_ai.ollama_client import OllamaClient
+from sovereign_ai.config_loaders import load_rag_config
+from sovereign_ai.ollama_boundary import make_ollama_client
 from sovereign_ai.paths import repo_root
 
 SQL_NL_SYSTEM = """你是本地制造助手。用户问题已由 SQLite 只读查询完成。
@@ -124,12 +124,7 @@ def maybe_naturalize_sql_answer(
     if not use_nl:
         return template
 
-    models = load_models_config(root)
-    client = OllamaClient(
-        str(models["ollama_base_url"]),
-        str(models["chat_model"]),
-        str(models["embed_model"]),
-    )
+    client = make_ollama_client(root)
     try:
         text = _call_nl_chat(client, question, bom_result, template)
         return text or template
