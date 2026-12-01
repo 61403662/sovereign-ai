@@ -26,7 +26,7 @@
 | 图1 | `sovereign-ai-16-fig1.jpg` | §一 | **主权 AI 的三大支柱**（勿用「微信版」字样） |
 | 图2 | `sovereign-ai-16-fig2.jpg` | §二 | 示意（可换 Manifest + status 实拍） |
 | 图5 | `sovereign-ai-16-fig5.jpg` | §四 | 边界 |
-| 图3 | **自实拍** | §三 | 182 chunks / health `ingest_manifest_*`，路径打码 |
+| 图3 | `sovereign-ai-16-fig3.jpg` | §三 | 验收示意（**可换你的 Deploy 实拍**） |
 
 ## 验收记录（Deploy）
 

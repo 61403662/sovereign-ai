@@ -70,7 +70,7 @@ Invoke-RestMethod http://127.0.0.1:8787/health | ConvertTo-Json -Depth 4
 
 三、Deploy 上实际验证
 
-【图3：Manifest 行 + status（可只露样例 md 一行）；health 节选 ingest_manifest】
+【图3：Manifest + health 节选 + 可选 eval-all 13/13（仓库 `sovereign-ai-16-fig3.jpg` 或你的实拍）】
 
 在 Deploy 实测过一版：ingest **182** 个 chunk、**6** 个 md；status 首行 `stale_on_disk: none`；health 中 `ingest_manifest: true`，`ingest_manifest_chunks` 与 status 一致；**eval-all 13/13**。图3 优先你的终端实拍，内网文稿路径请打码或只保留 `incoming-inspection-sample.md` 一行。
 
