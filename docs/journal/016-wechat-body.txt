@@ -20,7 +20,7 @@
 
 一、和 14、15 排成一排
 
-【图1：三列：BOM 路径 · Ollama · manifest】
+【图1：主权 AI 的三大支柱——BOM 路径 · Ollama · manifest】
 
 三件事可以同一套习惯核对：**价钱**看 health 里的 `bom_db_path`（14）；**生成**看 `ollama_base_url` 和两个模型名（15）；**文档索引**看 `ingest_manifest_*`，或跑 `ingest-status.cmd` 看每个 md 的 mtime 与 chunk 数（16）。都在本机、`eval` 和脚本可验，不用猜 Chroma 里到底有什么。
 
