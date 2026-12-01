@@ -12,7 +12,7 @@
 
 一个显而易见的问题是：答案里引用的文档，是不是最新的？也就是说，答案引用的那段 md，是不是我们以为 **已经进向量库** 的那份？以前向量在 `storage\chroma` 里，外面没有一张能对着念的清单，只能信「上次 ingest 跑过」。
 
-**AI-16** 是来补这一块：**每次 ingest 成功**，在本机写 **`storage/ingest_manifest.json`**（不进 Git）——记录何时入库、每个相对路径、文件 mtime、chunk 数。若改了 md 却没有 re-ingest，**`ingest-status.cmd`** 会提示 **`stale_on_disk`**。`/health` 也会给 **`ingest_manifest`** 摘要，方便和 **AI-15** 的 `rag_collection` 同屏核对—— **库、推理机、索引清单** 可以在一屏里对账，这一点很重要。
+**AI-16** 是来补这一块：**每次 ingest 成功**，在本机写 **`storage/ingest_manifest.json`**（不进 Git）——记录何时入库、每个相对路径、文件 mtime、chunk 数。若改了 md 却没有 re-ingest，**`ingest-status.cmd`** 会提示 **`stale_on_disk`**。`/health` 也会给 **`ingest_manifest`** 摘要，方便和 **AI-15** 的 `rag_collection` 同屏核对。这一点非常重要。
 
 本篇不教 ingest 命令细节（03/04 已做），不替换 Chroma 管理界面，只做 **可核对清单**。
 
