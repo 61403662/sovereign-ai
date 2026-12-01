@@ -48,8 +48,8 @@ Invoke-RestMethod http://127.0.0.1:8787/health | ConvertTo-Json -Depth 4
 
 ## 四、验收清单
 
-- [ ] ingest 结束打印 `Manifest: ...ingest_manifest.json`
-- [ ] `--status` 列出文件与 chunk 数
-- [ ] health 含 ingest_manifest 字段
-- [ ] `pytest tests/test_ingest_manifest.py` 绿
+- [x] ingest 结束打印 `Manifest: ...ingest_manifest.json`
+- [x] `--status` 列出文件与 chunk 数
+- [x] health 含 ingest_manifest 字段
+- [x] `pytest tests/test_ingest_manifest.py` 绿
 - [ ] 公众号 `016-wechat-body.txt`
