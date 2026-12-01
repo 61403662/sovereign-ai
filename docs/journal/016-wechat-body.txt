@@ -18,7 +18,7 @@
 
 ---
 
-一、主权 AI 的三大支柱
+一、一起看主权 AI 的三大支柱
 
 【图1：BOM 路径 · Ollama · ingest manifest】
 
