@@ -1,0 +1,109 @@
+标题：主权 AI-16：哪些 md 进了向量库
+
+摘要：ingest 结束写 storage/ingest_manifest.json；ingest --status 只读核对路径、mtime、chunk 数。和 15 的 Ollama、14 的库路径一样，文档索引也要能一眼对账。
+
+---
+
+发表前脱敏：可保留 data/raw 下样例文件名；勿露厂内真实工艺稿路径。
+
+开篇
+
+07 起，问检验、工艺、规格走 `data\raw` 里的 md，答案要带引用。15 让你核对 **Ollama**；14 让你核对 **BOM 读哪份库**。那 **「答里引用的 md，是不是你以为进索引的那批？」** 以前只能猜：chroma 在 `storage` 里，没有一张对外的清单。
+
+**AI-16** 补这一张：**每次 ingest 成功**，在本机写 **`storage/ingest_manifest.json`**（不进 Git）——记录了 **何时入库、每个相对路径、文件 mtime、chunk 数**。日常用 **`python -m sovereign_ai.ingest --status`** 或 **`ingest-status.cmd`** 只读查看；若你改了 md 却没 re-ingest，会提示 **stale_on_disk**。`/health` 也会给 **ingest_manifest** 摘要，方便和 15 的 `rag_collection` 同屏核对。
+
+本篇不教 ingest 命令细节（03/04 已做），不替换 Chroma 管理界面，只做 **可核对清单**。
+
+---
+
+一、和 14、15 排成一排
+
+【图1：库路径 · Ollama · manifest 三列】
+
+| 核对什么 | 看谁 |
+|----------|------|
+| 价钱从哪份库 | health：`bom_db_path`（14） |
+| 话从哪台 Ollama | health：`ollama_*`（15） |
+| 哪些 md 进了索引 | manifest + health：`ingest_manifest_*`（16） |
+
+三列都在 **本机、可脚本验**，不靠打开黑盒数据库猜。
+
+---
+
+二、实践：ingest 写清单，status 只读查
+
+【图2：ingest 结束 Manifest 行 + ingest-status 输出实拍】
+
+```powershell
+cd E:\sovereign-ai-repo
+git pull
+.\scripts\ingest.cmd
+```
+
+成功时除 `Done. Collection=...` 外，应多一行：
+
+```text
+Manifest: ...\storage\ingest_manifest.json
+```
+
+不必连 Ollama 也能看上次入库记录了什么（若从未 ingest，status 会提示先跑 ingest）：
+
+```powershell
+.\scripts\ingest-status.cmd
+```
+
+或 JSON：
+
+```powershell
+.\.venv\Scripts\python.exe -m sovereign_ai.ingest --status --json
+```
+
+**自测 stale**：任选一个 `data\raw` 下的 md，保存小改动（mtime 变），再 `ingest-status.cmd`，应出现 `stale_on_disk`；再 `ingest.cmd` 一次，stale 应消失、manifest 时间更新。
+
+若 serve 在跑（记得 pull 后 **重启 serve**），health 可多瞄几项：
+
+```powershell
+Invoke-RestMethod http://127.0.0.1:8787/health | ConvertTo-Json -Depth 4
+```
+
+`ingest_manifest: true` 时会有 `ingest_manifest_at`、`ingest_manifest_chunks`、`ingest_manifest_files` 等。
+
+改了 md 仍建议 **`ingest --prune`**（S10）：manifest 告诉你「盘上有哪些文件」；prune 删掉已经从 raw 删除的 chunk——两者互补，不是一回事。
+
+---
+
+三、Deploy 上实际验证
+
+【图3：ingest Manifest 行 + status 列表；可选 health 节选 ingest_manifest】
+
+通过标准：ingest 后 manifest 存在；status 列出的路径与 `data\raw` 下 md 一致；touch md 后出现 stale；re-ingest 后 stale 消失；**eval-all 13/13** 不变。
+
+---
+
+四、边界
+
+【图5】
+
+· manifest **不**进 Git；换机器要在此机 ingest 才会生成。
+
+· manifest **不**代替 eval：行为回归仍靠 `eval-all`。
+
+· 只改 mtime 内容、未 re-ingest 时，索引仍是旧 chunk——status 只 **提示**，不会自动重算。
+
+· 下一篇 **AI-17**：检索不够就拒答（诚实「未包含」）。
+
+---
+
+六、下一篇预告
+
+**主权 AI-17**：检索距离超阈强制未包含——规矩不够就明说。
+
+---
+
+文末
+
+跟做：https://github.com/61403662/sovereign-ai
+
+能力清单：docs/SOVEREIGN-CAPABILITIES.md（A3）
+
+回归：.\scripts\ingest-status.cmd · .\scripts\eval-all.cmd

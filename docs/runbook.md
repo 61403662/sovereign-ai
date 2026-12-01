@@ -168,6 +168,15 @@ After editing or removing files under `data\raw`, upsert alone leaves stale chun
 .\scripts\ingest.cmd --prune
 ```
 
+After a successful ingest, **`storage/ingest_manifest.json`** records each `data/raw` md path, mtime, and chunk count (gitignored). Read-only check:
+
+```powershell
+.\scripts\ingest-status.cmd
+.\.venv\Scripts\python.exe -m sovereign_ai.ingest --status --json
+```
+
+If you edit an md without re-ingesting, `--status` lists **`stale_on_disk`**. `/health` includes `ingest_manifest*` when the file exists.
+
 Optional **local ask audit** (append-only `storage\audit\ask.jsonl`, gitignored; no answers stored):
 
 ```powershell

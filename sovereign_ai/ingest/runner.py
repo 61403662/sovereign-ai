@@ -5,6 +5,7 @@ from sovereign_ai.chunking import chunk_markdown_file, iter_markdown_paths
 from sovereign_ai.chroma_store import ChromaStore
 from sovereign_ai.config_loaders import load_rag_config
 from sovereign_ai.ollama_boundary import make_ollama_client
+from sovereign_ai.ingest.manifest import write_ingest_manifest
 from sovereign_ai.paths import repo_root
 
 
@@ -21,8 +22,12 @@ def run_ingest(*, reset: bool = False, prune: bool = False) -> int:
         return 1
 
     all_chunks = []
+    file_chunk_counts: dict[str, int] = {}
     for p in paths:
-        all_chunks.extend(chunk_markdown_file(p, root, chunk_size, chunk_overlap))
+        chunks = chunk_markdown_file(p, root, chunk_size, chunk_overlap)
+        rel = p.relative_to(root).as_posix()
+        file_chunk_counts[rel] = len(chunks)
+        all_chunks.extend(chunks)
     if not all_chunks:
         print("No chunks produced.", file=sys.stderr)
         return 1
@@ -48,7 +53,16 @@ def run_ingest(*, reset: bool = False, prune: bool = False) -> int:
         if removed:
             print(f"Pruned {removed} stale chunk(s) (no longer in data/raw).")
 
+    manifest_out = write_ingest_manifest(
+        root,
+        collection=collection,
+        chunk_size=chunk_size,
+        chunk_overlap=chunk_overlap,
+        file_chunk_counts=file_chunk_counts,
+        raw_paths=paths,
+    )
     print(f"Done. Collection={collection!r}, chunks={len(all_chunks)}")
+    print(f"Manifest: {manifest_out}")
     return 0
 
 
@@ -64,5 +78,19 @@ def main(argv: list[str] | None = None) -> int:
         action="store_true",
         help="After upsert, delete Chroma ids for removed/ changed files (sovereign corpus sync)",
     )
+    parser.add_argument(
+        "--status",
+        action="store_true",
+        help="Print storage/ingest_manifest.json (no Ollama, no Chroma writes)",
+    )
+    parser.add_argument(
+        "--json",
+        action="store_true",
+        help="With --status, print manifest JSON",
+    )
     args = parser.parse_args(argv)
+    if args.status:
+        from sovereign_ai.ingest.manifest import run_ingest_status
+
+        return run_ingest_status(json_output=args.json)
     return run_ingest(reset=args.reset, prune=args.prune)
