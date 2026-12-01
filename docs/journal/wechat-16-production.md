@@ -16,7 +16,17 @@
 - [x] Deploy：ingest 182 chunks · manifest 行 · ingest-status 6 files · eval-all 13/13
 - [ ] （可选）touch md → stale → re-ingest
 - [x] health：`ingest_manifest: true`，chunks=182，files=6
-- [ ] 配图：图1 三列对照 · 图2 status · 图3 实拍（**截图脱敏**：勿露 `coop-*` / 内网 plan 真实文件名，可只拍 `incoming-inspection-sample.md` 行或打码）
+- [x] 配图初稿入仓：`assets/sovereign-ai-16-*.jpg`（**图3 建议换 Deploy 实拍，脱敏**）
+
+## 配图
+
+| 图 | 文件 | 位置 | 说明 |
+|----|------|------|------|
+| 封面 | `sovereign-ai-16-cover-v1.jpg` | 头图 | 16 + 三列核对 |
+| 图1 | `sovereign-ai-16-fig1.jpg` | §一 | 14/15/16 三列 |
+| 图2 | `sovereign-ai-16-fig2.jpg` | §二 | 示意（可换 Manifest + status 实拍） |
+| 图5 | `sovereign-ai-16-fig5.jpg` | §四 | 边界 |
+| 图3 | **自实拍** | §三 | 182 chunks / health `ingest_manifest_*`，路径打码 |
 
 ## 验收记录（Deploy）
 
