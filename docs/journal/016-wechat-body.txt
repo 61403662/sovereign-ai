@@ -18,11 +18,11 @@
 
 ---
 
-一、一起看主权 AI 的三大支柱
+一、一起看：价钱读哪库、答在哪算、哪些 md 已入库
 
-【图1：BOM 路径 · Ollama · ingest manifest】
+【图1：主权 AI 的三大支柱——对应上图三列】
 
-三件事可以同一套习惯核对：**价钱**看 health 里的 `bom_db_path`（14）；**生成**看 `ollama_base_url` 和两个模型名（15）；**文档索引**看 `ingest_manifest_*`，或跑 `ingest-status.cmd` 看每个 md 的 mtime 与 chunk 数（16）。都在本机、`eval` 和脚本可验，不用猜 Chroma 里到底有什么。
+**14 价钱**：health 里 `bom_db_path`——材料费从哪份 SQLite 来。**15 推理**：`ollama_base_url` 与 chat/embed 模型名——中文答在哪个 Ollama 上生成。**16 文档**：`ingest_manifest_*`，或 `ingest-status.cmd` 里的路径、mtime、chunk 数——规格类答引用的是否「这批已入库」的 md。三样都能在本机脚本或 health 上对上，不必打开 Chroma 猜。
 
 ---
 
