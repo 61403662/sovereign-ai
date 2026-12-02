@@ -123,6 +123,7 @@ def ask_rag(question: str) -> dict[str, Any]:
     context = format_context(hits)
     user_content = f"检索上下文:\n\n{context}\n\n问题: {question}"
 
+    client = make_ollama_client(root)
     answer = client.chat(
         [
             {"role": "system", "content": SYSTEM_PROMPT},
