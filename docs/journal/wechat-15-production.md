@@ -32,7 +32,7 @@
 
 - [x] 公众号：https://mp.weixin.qq.com/s/0qXm1Va-3emtTrW_C0kOTA
 - [x] `SOVEREIGN-CAPABILITIES.md` A2 / S12 已实践
-- [ ] 下一实践：**A3 / AI-16** ingest manifest
+- [x] 下一篇 **AI-16** 已发：https://mp.weixin.qq.com/s/aMe43e0BffDds6qguVrpRQ
 
 ## 跟做最短路径
 
