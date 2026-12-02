@@ -10,7 +10,18 @@
 - [x] `SOVEREIGN_RAG_MAX_DISTANCE=0.38` · rag-honesty-eval **2/2**
 - [x] 关阈后 eval-all **13/13**
 - [ ] health `rag_reject_enabled`（开 env 时）
-- [ ] 配图 / 正文定稿
+- [x] 正文 `017-wechat-body.txt`（含 Deploy 0.395/0.339/0.38）
+- [x] 配图入仓 `assets/sovereign-ai-17-*.jpg`（**图2/3 建议换终端实拍**）
+
+## 配图
+
+| 图 | 文件 | 位置 |
+|----|------|------|
+| 封面 | `sovereign-ai-17-cover-v1.jpg` | 头图 |
+| 图1 | `sovereign-ai-17-fig1.jpg` | §一 |
+| 图2 | `sovereign-ai-17-fig2.jpg` | §二（可换 probe + 2/2 实拍） |
+| 图3 | `sovereign-ai-17-fig3.jpg` | §三（可换实拍） |
+| 图5 | `sovereign-ai-17-fig5.jpg` | §四 |
 
 ## 发布后
 
