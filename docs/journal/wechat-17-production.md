@@ -18,7 +18,7 @@
 | 图 | 文件 | 位置 |
 |----|------|------|
 | 封面 | `sovereign-ai-17-cover-v1.jpg` | 头图 |
-| 图1 | `sovereign-ai-17-fig1.jpg` | §一 |
+| 图1 | `sovereign-ai-17-fig1.jpg` | §一 | 主标题 **主权AI系统：四大支柱**（四格 14–17，勿用旧版「AI-14 系列」头图） |
 | 图2 | `sovereign-ai-17-fig2.jpg` | §二（可换 probe + 2/2 实拍） |
 | 图3 | `sovereign-ai-17-fig3.jpg` | §三（可换实拍） |
 | 图5 | `sovereign-ai-17-fig5.jpg` | §四 |
