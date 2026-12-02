@@ -28,7 +28,7 @@
 | S12b | 可选仅环回 Ollama | 非 loopback 配置先行拦截 | `SOVEREIGN_OLLAMA_LOCAL_ONLY` | pytest misconfig |
 | S13 | ingest 清单可核对 | 何时哪些 md 进索引 | `ingest_manifest.json`, `--status` | status + health |
 
-**公众号**：07–15 已发（14 = A1；15 = A2）；**AI-16 待发**（A3）。S8 路由细节不单篇；AUTO compound 见 `014-supplement-auto-compound.txt`。
+**公众号**：07–16 已发（14 = A1；15 = A2；16 = A3 manifest）。S8 路由细节不单篇；AUTO compound 见 `014-supplement-auto-compound.txt`。
 
 ---
 
@@ -42,7 +42,7 @@
 |----|------|-------------------|----------|----------|--------|
 | **A1** | **14 外部 BOM 定稿** | 数从哪来：灌库 vs 指外链 | 已有 S7；补 runbook 一段 | Deploy：build-external + eval + 14 正文 | **是（14 主文）** |
 | **A2** | **推理边界可见** | 推理也留在本机、可核对 | S12/S12b；AI-15 已发 | health + boundary-check | **已发（15）** |
-| **A3** | **ingest 清单（manifest）** | 哪些 md 何时进索引可核对 | S13 已实现；Deploy 验收后发 AI-16 | touch md → stale；re-ingest 更新 | **AI-16 主文** |
+| **A3** | **ingest 清单（manifest）** | 哪些 md 何时进索引可核对 | S13；AI-16 已发 | touch md → stale；re-ingest 更新 | **已发（16）** |
 | **A4** | **检索诚实拒答** | 规矩不够就明说，不编造 | `SOVEREIGN_RAG_MAX_DISTANCE` 或 top1 分；超阈强制「未包含」模板 | eval 加 1～2 条「火星」类/超低相关 | 边界一节 |
 
 ### 波次 B — 数据接入仍只读（H 柱，不接实时 ERP）
@@ -83,7 +83,7 @@ A1 / AI-14 → A2 / AI-15 → A3 / AI-16 → A4 / AI-17
 → C1–C3 / AI-21–23
 ```
 
-**当前**：**A3 代码已合** — Deploy：ingest → `ingest-status.cmd` → health → eval-all → 发 **AI-16**。
+**当前**：**A4 / AI-17** — `SOVEREIGN_RAG_MAX_DISTANCE` 或 top1 诚实拒答 → 验收后发 **AI-17**。
 
 ---
 

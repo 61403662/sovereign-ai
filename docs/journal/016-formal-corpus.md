@@ -52,4 +52,4 @@ Invoke-RestMethod http://127.0.0.1:8787/health | ConvertTo-Json -Depth 4
 - [x] `--status` 列出文件与 chunk 数
 - [x] health 含 ingest_manifest 字段
 - [x] `pytest tests/test_ingest_manifest.py` 绿
-- [ ] 公众号 `016-wechat-body.txt`
+- [x] 公众号已发（标题：哪些文件(md)进了向量库）
