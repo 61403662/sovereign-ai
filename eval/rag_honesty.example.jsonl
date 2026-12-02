@@ -1,0 +1,2 @@
+{"question": "火星上风机检验标准是什么？", "expected_route": "rag", "expected_contains_any": ["未包含"], "expected_rag_rejected": true}
+{"question": "每批尺寸抽检至少几件？", "expected_route": "rag", "expected_contains": ["5"], "expected_source": "data/samples/incoming-inspection-sample.md", "expected_rag_rejected": false}

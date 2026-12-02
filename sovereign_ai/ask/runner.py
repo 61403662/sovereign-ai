@@ -45,22 +45,17 @@ def format_context(hits: list[dict]) -> str:
     return "\n\n".join(blocks)
 
 
-def ask_rag(question: str) -> dict[str, Any]:
-    """RAG-only ask (Chroma + Ollama)."""
+def retrieve_rag_hits(question: str) -> tuple[list[dict[str, Any]], str | None]:
+    """Embed + query + rerank; return (hits, error). error if question empty."""
     question = (question or "").strip()
     if not question:
-        return {"ok": False, "error": "question is required", "answer": "", "citations": []}
-
+        return [], "question is required"
     root = repo_root()
     rag = load_rag_config(root)
     base_top_k = int(rag.get("top_k", 5))
-    cite_k = int(rag.get("cite_k", 1))
-    cite_same_source = bool(rag.get("cite_same_source_as_top", True))
     collection = str(rag.get("collection", "default"))
-
     store = ChromaStore(root / "storage" / "chroma", collection)
     client = make_ollama_client(root)
-
     q_emb = client.embed(question)
     top_k = effective_top_k(question, base_top_k)
     primary = store.query(q_emb, top_k)
@@ -75,6 +70,48 @@ def ask_rag(question: str) -> dict[str, Any]:
     hits = rerank_hits(question, merged)
     if len(coop_ids) >= 2:
         hits = ensure_coop_coverage(hits, coop_ids)
+    return hits, None
+
+
+def probe_rag_top_distance(question: str) -> dict[str, Any]:
+    """Print tuning aid: reranked top-1 cosine distance (requires Chroma + embed)."""
+    hits, err = retrieve_rag_hits(question)
+    if err:
+        return {"ok": False, "error": err}
+    from sovereign_ai.ask.rag_reject import rag_max_distance_config, top_hit_distance
+
+    root = repo_root()
+    return {
+        "ok": True,
+        "question": question,
+        "top_distance": top_hit_distance(hits),
+        "rag_max_distance": rag_max_distance_config(root),
+        "top_source": (hits[0].get("source") if hits else None),
+        "top_heading": (hits[0].get("heading") if hits else None),
+    }
+
+
+def ask_rag(question: str) -> dict[str, Any]:
+    """RAG-only ask (Chroma + Ollama)."""
+    question = (question or "").strip()
+    if not question:
+        return {"ok": False, "error": "question is required", "answer": "", "citations": []}
+
+    root = repo_root()
+    rag = load_rag_config(root)
+    cite_k = int(rag.get("cite_k", 1))
+    cite_same_source = bool(rag.get("cite_same_source_as_top", True))
+    coop_ids = coop_ids_from_question(question)
+
+    hits, err = retrieve_rag_hits(question)
+    if err:
+        return {"ok": False, "error": err, "answer": "", "citations": []}
+
+    from sovereign_ai.ask.rag_reject import build_rag_reject_result, should_reject_rag
+
+    reject, top_dist = should_reject_rag(hits, root)
+    if reject:
+        return build_rag_reject_result(top_dist)
     if not hits:
         return {
             "ok": False,

@@ -16,6 +16,7 @@ class QaCase:
     expected_source: str | None
     expected_route: str | None = None
     expected_contains_any: list[str] | None = None
+    expected_rag_rejected: bool | None = None
 
 
 @dataclass
@@ -57,6 +58,10 @@ def load_jsonl(path: Path) -> list[QaCase]:
             if isinstance(any_raw, str):
                 any_raw = [any_raw]
             expected_contains_any = [str(x) for x in any_raw]
+        rej_raw = row.get("expected_rag_rejected")
+        expected_rag_rejected: bool | None = None
+        if rej_raw is not None:
+            expected_rag_rejected = bool(rej_raw)
         cases.append(
             QaCase(
                 line_no=line_no,
@@ -65,6 +70,7 @@ def load_jsonl(path: Path) -> list[QaCase]:
                 expected_source=expected_source,
                 expected_route=expected_route,
                 expected_contains_any=expected_contains_any,
+                expected_rag_rejected=expected_rag_rejected,
             )
         )
     return cases
@@ -125,6 +131,21 @@ def grade_case(case: QaCase, result: dict[str, Any]) -> QaVerdict:
                 case=case,
                 passed=False,
                 detail=f"expected route {case.expected_route!r}, got {actual!r}",
+                ok=True,
+                answer=answer,
+                citations=citations,
+            )
+
+    if case.expected_rag_rejected is not None:
+        actual_rej = bool(result.get("rag_rejected"))
+        if actual_rej != case.expected_rag_rejected:
+            return QaVerdict(
+                case=case,
+                passed=False,
+                detail=(
+                    f"expected rag_rejected={case.expected_rag_rejected!r}, "
+                    f"got {actual_rej!r} (top_distance={result.get('rag_top_distance')!r})"
+                ),
                 ok=True,
                 answer=answer,
                 citations=citations,

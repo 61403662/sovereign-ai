@@ -177,6 +177,23 @@ After a successful ingest, **`storage/ingest_manifest.json`** records each `data
 
 If you edit an md without re-ingesting, `--status` lists **`stale_on_disk`**. `/health` includes `ingest_manifest*` when the file exists.
 
+## RAG honest reject (AI-17)
+
+When `SOVEREIGN_RAG_MAX_DISTANCE` or `config/rag.yaml` `rag_max_distance` is set, top-1 reranked distance above the cap returns **上下文未包含相关信息。** without calling chat (`rag_rejected: true`).
+
+Tune on Deploy:
+
+```powershell
+.\scripts\rag-distance-probe.cmd "火星上风机检验标准是什么？"
+.\scripts\rag-distance-probe.cmd "每批尺寸抽检至少几件？"
+$env:SOVEREIGN_RAG_MAX_DISTANCE = "0.38"
+.\scripts\rag-honesty-eval.cmd
+Remove-Item Env:SOVEREIGN_RAG_MAX_DISTANCE -ErrorAction SilentlyContinue
+.\scripts\eval-all.cmd
+```
+
+Default `rag_max_distance: null` keeps eval-all unchanged until you opt in.
+
 Optional **local ask audit** (append-only `storage\audit\ask.jsonl`, gitignored; no answers stored):
 
 ```powershell

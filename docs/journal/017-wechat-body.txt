@@ -1,0 +1,78 @@
+标题：主权 AI-17：检索不够就拒答
+
+摘要：开启 SOVEREIGN_RAG_MAX_DISTANCE 后，top-1 向量距离过大则固定「未包含」，不调 Ollama 编故事。火星题 eval 可验。
+
+---
+
+开篇
+
+07 的 RAG 在提示词里要求「上下文未包含就明说」。但 **生成仍会去 Ollama**——模型有时偏客气，有时又硬扯。 **AI-16** 解决「哪些 md 进了索引」； **AI-17** 解决 **「检索离题时，连模型都别猜」**。
+
+**AI-17**：设 **`SOVEREIGN_RAG_MAX_DISTANCE`**（或 `config/rag.yaml` 里 `rag_max_distance`）。重排后 **top-1 距离** 超过阈值 → 直接返回 **「上下文未包含相关信息。」**，**不调 chat**，并标记 `rag_rejected`。 `/health` 可见当前阈值开关。
+
+默认 **关闭**，不影响现有 **eval-all 13/13**；诚实拒答用专用 **`rag-honesty-eval`**。
+
+---
+
+一、和 14–16 同一逻辑：先核对，再信
+
+【图1：数据 · 推理 · 索引 · 拒答闸刀】
+
+价库、Ollama、manifest 都是「看得见」。拒答闸刀在 **top-1 距离**：离题问题（如火星检验）应比抽检题 **更远**；阈值夹在中间，**把好题放过、把瞎扯拦在模型外面**。
+
+---
+
+二、实践：probe 定阈，再开 eval
+
+【图2：probe 输出 + rag-honesty-eval 2/2】
+
+```powershell
+cd E:\sovereign-ai-repo
+git pull
+.\scripts\rag-distance-probe.cmd "火星上风机检验标准是什么？"
+.\scripts\rag-distance-probe.cmd "每批尺寸抽检至少几件？"
+```
+
+记下两问的 `top_distance`。火星应明显大于抽检；若差距小，先 ingest / 语料再谈阈。
+
+```powershell
+$env:SOVEREIGN_RAG_MAX_DISTANCE = "0.38"
+.\scripts\rag-honesty-eval.cmd
+```
+
+应 **2/2**：火星 `rag_rejected: true`；抽检仍含 **5** 且仍有引用。
+
+关阈回归：
+
+```powershell
+Remove-Item Env:SOVEREIGN_RAG_MAX_DISTANCE -ErrorAction SilentlyContinue
+.\scripts\eval-all.cmd
+```
+
+serve health（pull 后重启）可见 `rag_reject_enabled`、`rag_max_distance`。
+
+---
+
+三、Deploy 验收
+
+【图3：实拍 probe + honesty 2/2；eval-all 13/13】
+
+---
+
+四、边界
+
+【图5】
+
+· 阈过小会把正常题误杀——靠 probe 两问校准。
+
+· 拒答 **不** 替代 manifest / eval；复合问句仍走 compound，仅 **文档半句** 走 RAG 闸刀。
+
+· 下一篇起进入 **B 波**：HTTP 拉 BOM 快照（仍只读 SQL）。
+
+---
+
+文末
+
+跟做：https://github.com/61403662/sovereign-ai
+
+回归：.\scripts\rag-honesty-eval.cmd · .\scripts\eval-all.cmd

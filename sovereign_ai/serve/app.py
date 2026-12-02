@@ -75,6 +75,7 @@ def health() -> dict:
     )
     from sovereign_ai.ask.audit import audit_enabled
     from sovereign_ai.bom.nl_format import sql_nl_format_enabled
+    from sovereign_ai.ask.rag_reject import rag_reject_health_fields
     from sovereign_ai.ingest.manifest import manifest_health_fields
     from sovereign_ai.ollama_boundary import ollama_health_fields, rag_health_fields
 
@@ -90,6 +91,7 @@ def health() -> dict:
     payload.update(ollama_health_fields())
     payload.update(rag_health_fields())
     payload.update(manifest_health_fields())
+    payload.update(rag_reject_health_fields())
     oll = payload.get("ollama_local_only")
     ok = payload.get("ollama_local_ok")
     if oll and ok is False:
