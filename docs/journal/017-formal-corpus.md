@@ -28,6 +28,6 @@ $env:SOVEREIGN_RAG_MAX_DISTANCE = "0.38"
 
 ## 验收
 
-- [ ] probe 两问距离有差距
-- [ ] rag-honesty-eval 2/2
-- [ ] eval-all 13/13（未开阈或阈关）
+- [x] probe 两问距离有差距（火星 0.395 / 抽检 0.339）
+- [x] rag-honesty-eval 2/2（阈 0.38）
+- [x] eval-all 13/13（阈关）
