@@ -8,7 +8,7 @@
 
 16 解决 **「哪些 md 进了索引」**；17 解决 **「检索离题时，别靠模型『懂事』，要先拦在 chat 外面」**。
 
-07 起 RAG 提示词要求「未包含就明说」，但 **仍会调 Ollama**。在 top-1 重排距离过大时（离题问 vs 真在 md 里的问），应 **固定模板拒答**，`rag_rejected: true`，不编造、不长篇引用走偏段落。
+07 提示词可要求拒答，但沾边检索仍会进 chat；17 在 chat 前用 top-1 距离硬闸，可 probe 验。top-1 重排距离过大时（离题问 vs 真在 md 里的问），**固定模板拒答**，`rag_rejected: true`，不编造、不长篇引用走偏段落。
 
 **两层防线**：关阈时 eval 火星题可走 **模型** 拒答（qa L7）；开阈时 **硬拒答** 由距离闸刀保证（`rag_honesty`）。
 
@@ -68,7 +68,7 @@ Remove-Item Env:SOVEREIGN_RAG_MAX_DISTANCE -ErrorAction SilentlyContinue
 | eval-all vs honesty | 全回归 **不关阈**；诚实拒答 **独立 jsonl** |
 | compound | 仅 **文档半句** 走 RAG 闸刀，价钱半句仍 SQL |
 | 拒答答句 | 模板「上下文未包含相关信息。」；无 chat 则无新 cite |
-| 下一篇 | **B1 / AI-18** HTTP BOM 快照 |
+| 下一篇 | **B 线推迟**；BOM 进本机见 14；B1+B2 合并候选见 `SERIES-ARTICLE-MAP.md` |
 
 ---
 

@@ -104,5 +104,5 @@ scripts\prepare-wechat-images.cmd 17
 |------|------|
 | 封面（推荐） | `wechat-ready-17\cover.jpg` |
 | 上传探针 | `wechat-ready-17\upload-test-tiny.jpg` |
-| 正文图 | `wechat-ready-17\fig1.jpg` … `fig5.jpg` |
+| 正文图 | `wechat-ready-17\fig1.jpg` … `fig5.jpg`；§一 长文用 `fig-distance.jpg` |
 | 封面（勿优先） | `sovereign-ai-17-cover-wechat.jpg`（可能 >64KB） |
