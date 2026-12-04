@@ -203,6 +203,12 @@ $env:SOVEREIGN_ASK_AUDIT = "1"
 
 `/health` reports `ask_audit: true` when enabled.
 
+On Deploy PowerShell, read the log with UTF-8 (default `Get-Content` may show garbled Chinese):
+
+```powershell
+Get-Content .\storage\audit\ask.jsonl -Tail 5 -Encoding utf8
+```
+
 If ExecutionPolicy blocks `.ps1`, use `.cmd` wrappers (same as `deploy-pull.cmd`).
 
 Ask lightly re-ranks hits when the question mentions 后端/前端/测试 (maps to `Backend Plan`, etc.). Must show **引用来源** at end; default `cite_k: 1` — only top hit after re-rank, same file as rank-1:

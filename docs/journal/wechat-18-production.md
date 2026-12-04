@@ -6,19 +6,24 @@
 
 ## 发文前
 
-- [ ] Deploy：`SOVEREIGN_ASK_AUDIT=1` ask 后 `storage/audit/ask.jsonl` 有行
-- [ ] 行内含 `route`，**无** `answer` 字段
-- [ ] serve 运行时 health `ask_audit: true`
+- [x] Deploy：`SOVEREIGN_ASK_AUDIT=1` ask 后 `storage/audit/ask.jsonl` 有行
+- [x] 行内含 `route`，**无** `answer` 字段
+- [x] serve 运行时 health `ask_audit: true`
 - [ ] 正文 `018-wechat-body.txt`
-- [ ] 图1：health + jsonl 脱敏实拍
+- [x] 图1：health + jsonl（精修图见 `assets/wechat-ready-18/fig1.jpg`）
 
 ## 配图
 
-| 图 | 内容 |
-|----|------|
-| 封面 | 待定（运维 / 留痕主题） |
-| 图1 | `ask_audit` + jsonl 两行 |
-| 图5 | 边界示意（可选） |
+| 图 | 文件 | 段落 | 说明 |
+|----|------|------|------|
+| 封面 | `wechat-ready-18/cover.jpg` | 头图 | `sovereign-ai-18-cover-v1.jpg` 压缩 |
+| 图1 | `wechat-ready-18/fig1.jpg` | §二 / §三 | health `ask_audit` + jsonl 两行（Deploy 数据精修终端风） |
+| 图2 | `wechat-ready-18/fig2.jpg` | §三 可选 | serve 火星问 UI 示意（audit 写 route 不存答） |
+| 图5 | `wechat-ready-18/fig5.jpg` | §四 | audit vs eval 边界 |
+
+**公众号上传**：Deploy 上 `git pull` 后从 `E:\sovereign-ai-repo\assets\wechat-ready-18\` 选图；生成：`python scripts/prepare-wechat-images.py 18`（Dev/WSL）。
+
+**看 jsonl**：`Get-Content … -Encoding utf8`（避免默认编码乱码）。
 
 ## 发布后
 

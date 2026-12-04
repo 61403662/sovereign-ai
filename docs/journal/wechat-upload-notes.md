@@ -106,3 +106,16 @@ scripts\prepare-wechat-images.cmd 17
 | 上传探针 | `wechat-ready-17\upload-test-tiny.jpg` |
 | 正文图 | `wechat-ready-17\fig1.jpg` … `fig5.jpg`；§一 长文用 `fig-distance.jpg` |
 | 封面（勿优先） | `sovereign-ai-17-cover-wechat.jpg`（可能 >64KB） |
+
+## AI-18 文件列表（推荐）
+
+`git pull` 后：
+
+```text
+assets\wechat-ready-18\cover.jpg
+assets\wechat-ready-18\fig1.jpg   # health + ask.jsonl
+assets\wechat-ready-18\fig2.jpg   # serve UI 示意（可选）
+assets\wechat-ready-18\fig5.jpg   # audit vs eval
+```
+
+Dev 重生成：`python scripts/prepare-wechat-images.py 18`

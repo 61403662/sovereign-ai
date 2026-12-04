@@ -28,7 +28,7 @@
 
 **AI-17** 把 **文档侧第四支柱** 讲到距离阈值；本篇是 **运维可信**：和 manifest、probe 一样，**先看 health / 看文件**，再信「系统确实按你想的规则跑过」。
 
-建议实拍 **【图1】**：`ask_audit: true` 的 health 片段 + `ask.jsonl` 里 1～2 行（打码 question），能看出 `route: sql` / `rag` 等即可。
+**【图1】**（`assets/wechat-ready-18/fig1.jpg`）：Deploy 实拍数据精修——health 里 `ask_audit: true`，以及 `ask.jsonl` 两行（`route: sql` / `rag`，无 `answer`）。查看日志请用 `Get-Content … -Encoding utf8`。
 
 日常习惯：**验收或排障时临时开 audit**，问题解决后 **关掉环境变量**；不要把含真实问句的 jsonl 提交仓库或发群。
 
