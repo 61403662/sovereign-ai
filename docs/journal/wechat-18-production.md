@@ -1,6 +1,8 @@
 # 主权 AI-18 制作清单
 
-**状态：待发公众号**
+**状态：已发布（2026-12-04）**
+
+**链接**：https://mp.weixin.qq.com/s/2kiGwSGdChyBAgTCgjZPvg
 
 | 标题（拟） | 主权 AI-18：问答留痕，记路不记答 |
 
@@ -9,8 +11,8 @@
 - [x] Deploy：`SOVEREIGN_ASK_AUDIT=1` ask 后 `storage/audit/ask.jsonl` 有行
 - [x] 行内含 `route`，**无** `answer` 字段
 - [x] serve 运行时 health `ask_audit: true`
-- [ ] 正文 `018-wechat-body.txt`
-- [x] 图1：health + jsonl（精修图见 `assets/wechat-ready-18/fig1.jpg`）
+- [x] 正文 `018-wechat-body.txt`
+- [x] 配图 fig1/fig3/fig4（五大支柱 + 设计 + 对账）
 
 ## 配图
 
@@ -29,5 +31,5 @@
 
 ## 发布后
 
-- [ ] 公众号链接
-- [ ] C1 / S11 标为已实践（能力表）
+- [x] 公众号链接（2026-12-04）
+- [x] C1 发文 / S11 留痕（能力表与 SERIES 已更新）

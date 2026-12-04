@@ -58,7 +58,8 @@
 
 | ID | 要点 | 练什么 | 建议实现 | 练成标准 | 公众号 |
 |----|------|--------|----------|----------|--------|
-| **C1** | **审计加深** | 谁、何时、走了哪路（仍无答案正文） | audit 加 `source: cli|serve`、可选用户 id 环境变量 | 合规演示 jsonl | 运维附录 |
+| **C1** | **问答留痕（S11）** | 问后记 route/ok，不存 answer | `SOVEREIGN_ASK_AUDIT`, `ask.jsonl`, health | Deploy 实拍 + jsonl | **AI-18 已实践** |
+| **C1+** | **审计加深** | 谁、何时、cli/serve 来源 | audit 加 `source`、可选用户 id | 合规演示 jsonl | 未来附录 |
 | **C2** | **一键体检** | 本机栈是否就绪 | `scripts/sovereign-preflight.cmd`：venv、chroma、fan_bom、ollama ping | 新机器 5 分钟定位缺啥 | runbook 为主 |
 | **C3** | **配置即边界** | 模型/集合从哪读一目了然 | `config/` 说明 + health 回显 rag collection | 与 A2 同屏 | 少写 |
 
@@ -80,11 +81,11 @@
 
 ```text
 能力 A 线：A1/AI-14 → A2/15 → A3/16 → A4/17（已完结）
-公号篇序：下一篇 **AI-18** 起 = 波次 C（C1 留痕 → C2 体检 → C3 health）
+公号篇序：波次 C（**C1/AI-18 已发** → C2 体检 → C3 health）
 波次 B（B1–B3）：能力与 14 重叠多，**不占 AI-18–20**；有脚本后再定 AI-21+ 或 runbook
 ```
 
-**当前**：**A4 已发文**（2026-12-03）；**下一篇 AI-18 = C1 问答留痕**（见 `SERIES-ARTICLE-MAP.md`）。
+**当前**：**C1 / AI-18 已发文**（2026-12-04）https://mp.weixin.qq.com/s/2kiGwSGdChyBAgTCgjZPvg ；**下一篇 AI-19 = C2 preflight**（见 `SERIES-ARTICLE-MAP.md`）。
 
 ---
 

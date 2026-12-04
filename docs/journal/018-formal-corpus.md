@@ -35,4 +35,9 @@ Invoke-RestMethod http://127.0.0.1:8787/health | ConvertTo-Json -Depth 4
 |----|------|
 | **标题** | 主权 AI-18：问答留痕，记路不记答 |
 | **图3** | 设计流程（§二主图） |
-| **图1** | health + jsonl 节选（脱敏） |
+| **图1** | 五大支柱 14–18 |
+| **图4** | health + jsonl 节选（脱敏） |
+
+## 五、发表
+
+- [x] 2026-12-04 https://mp.weixin.qq.com/s/2kiGwSGdChyBAgTCgjZPvg
