@@ -1,0 +1,66 @@
+标题：主权 AI-18：问答留痕，记路不记答
+
+摘要：可选 SOVEREIGN_ASK_AUDIT 把每次 ask 的 route、时间等写入本机 storage\audit\ask.jsonl；不存答案正文。health 见 ask_audit，与 14～17 对账习惯一致。
+
+---
+
+发表前脱敏：jsonl 里 question 可能含业务词句，截图前打码或换样例问句。
+
+开篇
+
+**AI-14～17** 让你能对上 **库、Ollama、文档清单、检索距离阈**——都是 **「答之前，先知道依赖在哪」**。**AI-18** 在 **问完之后** 补一块：**当时走了哪条路、是否成功**，也要在本机 **留痕可核对**，但 **不要把答案全文写进日志**（避免 second 泄露点）。
+
+开关：**`SOVEREIGN_ASK_AUDIT=1`**（默认关）。日志：**`storage/audit/ask.jsonl`**（gitignore，不进 Git）。**`/health`** 在 serve 运行时报告 **`ask_audit: true/false`**。
+
+---
+
+一、记什么、不记什么
+
+**会记（每行一条 JSON）**：UTC 时间 `ts`、原问 `question`、`route` / `routes`、`intent`、`ok`、`error`（若有）、`clarify_choice`（若走过 clarify）。
+
+**故意不记**：`answer` 正文、citations 全文、检索段落——合规演示用 **「记路不记答」**。
+
+和 **eval-all** 分工：eval 验 **行为对不对**；audit 留 **本机谁问过、走了哪条 route** 的 **追加流水**，二者互补。
+
+---
+
+二、问答留痕：主权 AI 运维支柱之一
+
+**AI-17** 把 **文档侧第四支柱** 讲到距离阈值；本篇是 **运维可信**：和 manifest、probe 一样，**先看 health / 看文件**，再信「系统确实按你想的规则跑过」。
+
+建议实拍 **【图1】**：`ask_audit: true` 的 health 片段 + `ask.jsonl` 里 1～2 行（打码 question），能看出 `route: sql` / `rag` 等即可。
+
+日常习惯：**验收或排障时临时开 audit**，问题解决后 **关掉环境变量**；不要把含真实问句的 jsonl 提交仓库或发群。
+
+---
+
+三、Deploy 上怎么验（描述）
+
+1. 设 **`SOVEREIGN_ASK_AUDIT=1`**，用 **ask** 或 **serve** 各问一句（价钱走 sql、规格走 rag 各一例更好）。  
+2. 打开 **`storage\audit\ask.jsonl`**，确认 **有 `route`、无 `answer` 字段**。  
+3. **health** 里 **`ask_audit`** 与开关一致。  
+4. 关掉变量后再问，**不应再追加行**（或新开 shell 无 env）。
+
+跟做命令见 **`docs/runbook.md`** 与 **`scripts\ask.cmd`**；正文不贴长 PowerShell。
+
+---
+
+四、边界
+
+【图5 可选】
+
+· audit **不**替代 eval-all / honesty；行为回归仍靠评测集。
+
+· jsonl 在 **本机、可含敏感问句**——截图发公号务必脱敏。
+
+· 当前未记 **cli vs serve 来源、用户 id**（能力表 C1「加深」项）；需要时再扩展字段，本篇以现有行为为准。
+
+---
+
+文末
+
+跟做：https://github.com/61403662/sovereign-ai
+
+能力清单：docs/SOVEREIGN-CAPABILITIES.md（C1 / S11）
+
+回归：eval-all 仍建议在 **关 audit** 或无关场景下跑；audit 用于手测留痕。

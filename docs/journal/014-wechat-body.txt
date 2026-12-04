@@ -106,7 +106,7 @@ Remove-Item Env:SOVEREIGN_BOM_DB -ErrorAction SilentlyContinue
 
 · RAG / clarify / compound 与 14 **无关**；本篇只谈 **价钱从哪份库来**。
 
-· 下一阶段（AI-18 规划）：HTTP 拉快照到本机再指读——仍只读，仍单 ask。
+· BOM 快照从共享/URL 进本机：14 已述只读指路径；自动化 fetch 见 runbook（不占公号 AI-18 篇序）。
 
 ---
 
