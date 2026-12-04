@@ -16,7 +16,7 @@
 
 | 图 | 文件 | 段落 | 说明 |
 |----|------|------|------|
-| 封面 | `wechat-ready-18/cover.jpg` | 头图 | `sovereign-ai-18-cover-v1.jpg` 压缩 |
+| 封面 | `wechat-ready-18/cover.jpg` | 头图 | 与 AI-15/16 同版式：主副标题 + 三列卡片 + 底栏标语 |
 | 图1 | `wechat-ready-18/fig1.jpg` | §二 / §三 | health `ask_audit` + jsonl 两行（Deploy 数据精修终端风） |
 | 图2 | `wechat-ready-18/fig2.jpg` | §三 可选 | serve 火星问 UI 示意（audit 写 route 不存答） |
 | 图5 | `wechat-ready-18/fig5.jpg` | §四 | audit vs eval 边界 |
