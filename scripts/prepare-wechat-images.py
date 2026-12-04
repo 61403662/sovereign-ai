@@ -40,7 +40,7 @@ def main() -> int:
     q, sz = save_under(out / "cover.jpg", im, 60 * 1024)
     print(f"cover.jpg q={q} {sz // 1024}KB")
 
-  for tag in ("fig1", "fig2", "fig3", "fig5", "fig-distance"):
+  for tag in ("fig1", "fig2", "fig3", "fig4", "fig5", "fig-distance"):
     src = ASSETS / f"sovereign-ai-{prefix}-{tag}.jpg"
     if not src.is_file():
       continue

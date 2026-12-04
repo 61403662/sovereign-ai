@@ -113,8 +113,9 @@ scripts\prepare-wechat-images.cmd 17
 
 ```text
 assets\wechat-ready-18\cover.jpg
-assets\wechat-ready-18\fig3.jpg   # §二 设计流程（优先放设计段）
-assets\wechat-ready-18\fig1.jpg   # health + ask.jsonl
+assets\wechat-ready-18\fig3.jpg   # §二 设计流程
+assets\wechat-ready-18\fig1.jpg   # §三 五大支柱（14–18）
+assets\wechat-ready-18\fig4.jpg   # §三 health + ask.jsonl
 assets\wechat-ready-18\fig2.jpg   # serve UI 示意（可选）
 assets\wechat-ready-18\fig5.jpg   # audit vs eval
 ```
