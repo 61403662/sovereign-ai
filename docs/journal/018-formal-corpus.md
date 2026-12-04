@@ -34,4 +34,5 @@ Invoke-RestMethod http://127.0.0.1:8787/health | ConvertTo-Json -Depth 4
 | 项 | 内容 |
 |----|------|
 | **标题** | 主权 AI-18：问答留痕，记路不记答 |
+| **图3** | 设计流程（§二主图） |
 | **图1** | health + jsonl 节选（脱敏） |

@@ -17,9 +17,10 @@
 | 图 | 文件 | 段落 | 说明 |
 |----|------|------|------|
 | 封面 | `wechat-ready-18/cover.jpg` | 头图 | 与 AI-15/16 同版式：主副标题 + 三列卡片 + 底栏标语 |
-| 图1 | `wechat-ready-18/fig1.jpg` | §二 / §三 | health `ask_audit` + jsonl 两行（Deploy 数据精修终端风） |
-| 图2 | `wechat-ready-18/fig2.jpg` | §三 可选 | serve 火星问 UI 示意（audit 写 route 不存答） |
-| 图5 | `wechat-ready-18/fig5.jpg` | §四 | audit vs eval 边界 |
+| 图3 | `wechat-ready-18/fig3.jpg` | **§二 设计** | 开关 → ask 通路 → append jsonl / health（主读图） |
+| 图1 | `wechat-ready-18/fig1.jpg` | §三 | health + jsonl 实拍/精修 |
+| 图2 | `wechat-ready-18/fig2.jpg` | 可选 | serve UI 示意 |
+| 图5 | `wechat-ready-18/fig5.jpg` | §五 | audit vs eval 边界 |
 
 **公众号上传**：Deploy 上 `git pull` 后从 `E:\sovereign-ai-repo\assets\wechat-ready-18\` 选图；生成：`python scripts/prepare-wechat-images.py 18`（Dev/WSL）。
 
