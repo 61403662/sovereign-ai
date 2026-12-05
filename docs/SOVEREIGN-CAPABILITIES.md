@@ -28,8 +28,9 @@
 | S12b | 可选仅环回 Ollama | 非 loopback 配置先行拦截 | `SOVEREIGN_OLLAMA_LOCAL_ONLY` | pytest misconfig |
 | S13 | ingest 清单可核对 | 何时哪些 md 进索引 | `ingest_manifest.json`, `--status` | status + health |
 | S14 | 检索诚实拒答 | 离题不调 chat | `SOVEREIGN_RAG_MAX_DISTANCE` | rag-honesty-eval |
+| S15 | 栈一键体检 | 问前知缺哪环 | `sovereign_ai.preflight` | preflight 无 FAIL |
 
-**公众号**：07–17 已发（[AI-17](https://mp.weixin.qq.com/s/NViQfgujtUiMtEofBsQjqg) · A4）。S8 路由细节不单篇；AUTO compound 见 `014-supplement-auto-compound.txt`。
+**公众号**：07–19 已发（[AI-18](https://mp.weixin.qq.com/s/2kiGwSGdChyBAgTCgjZPvg) · C1，[AI-19](https://mp.weixin.qq.com/s/qpXLa-GIclK-VA64gkEDlg) · C2）。S8 路由细节不单篇；AUTO compound 见 `014-supplement-auto-compound.txt`。
 
 ---
 
@@ -60,7 +61,7 @@
 |----|------|--------|----------|----------|--------|
 | **C1** | **问答留痕（S11）** | 问后记 route/ok，不存 answer | `SOVEREIGN_ASK_AUDIT`, `ask.jsonl`, health | Deploy 实拍 + jsonl | **AI-18 已实践** |
 | **C1+** | **审计加深** | 谁、何时、cli/serve 来源 | audit 加 `source`、可选用户 id | 合规演示 jsonl | 未来附录 |
-| **C2** | **一键体检** | 本机栈是否就绪 | `sovereign_ai.preflight` · `sovereign-preflight.cmd` | Deploy 一条命令无 FAIL | **AI-19 进行中** |
+| **C2** | **一键体检** | 本机栈是否就绪 | `sovereign_ai.preflight` · `sovereign-preflight.cmd` | Deploy 一条命令无 FAIL | **AI-19 已实践** |
 | **C3** | **配置即边界** | 模型/集合从哪读一目了然 | `config/` 说明 + health 回显 rag collection | 与 A2 同屏 | 少写 |
 
 ### 明确暂不实践（写在边界里即可）
@@ -80,11 +81,11 @@
 见 **`docs/journal/SERIES-ARTICLE-MAP.md`**。
 
 ```text
-主系列：14–18 已发 → AI-19 C2 preflight → AI-20 C3 → AI-21 B1+B2（可选）→ 系列小结
+主系列：14–19 已发 → **AI-20 C3** → AI-21 B1+B2（可选）→ 系列小结
 补充（Phase 3+）：微调/QLoRA、推理迁移、多语言等 — 见 SERIES-ARTICLE-MAP §二
 ```
 
-**当前**：**AI-19 = C2 `sovereign-preflight`**（进行中）；完整路线图见 `docs/journal/SERIES-ARTICLE-MAP.md`。
+**当前**：**C2 / AI-19 已发文**（2026-12-05）https://mp.weixin.qq.com/s/qpXLa-GIclK-VA64gkEDlg ；**下一篇 AI-20 = C3 health/config**。
 
 ---
 

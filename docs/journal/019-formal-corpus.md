@@ -41,3 +41,7 @@ cd E:\sovereign-ai-repo
 | **图2** | 检查项信息图 |
 | **图3** | 实现流程 |
 | **图1** | 终端实拍 |
+
+## 六、发表
+
+- [x] 2026-12-05 https://mp.weixin.qq.com/s/qpXLa-GIclK-VA64gkEDlg

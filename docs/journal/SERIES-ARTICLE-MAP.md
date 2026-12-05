@@ -1,7 +1,7 @@
 # 主权 AI 公众号 · 能力实践 ↔ 篇序（14 起）
 
 **约定**（2025-11 定）：**每实践一个技术要点（A/B/C 表中的一行）= 一篇公众号**（系列小结除外）。  
-07–13 已发，不返工。**Phase 2 主系列**：14–18 已发；**当前 AI-19**。
+07–13 已发，不返工。**Phase 2 主系列**：14–19 已发；**下一篇 AI-20**。
 
 ---
 
@@ -14,8 +14,8 @@
 | 3 | **AI-16** | A3 | 哪些 md 进了向量库 | **已发布** |
 | 4 | **AI-17** | A4 | 检索不够就拒答 | **已发布** https://mp.weixin.qq.com/s/NViQfgujtUiMtEofBsQjqg |
 | 5 | **AI-18** | C1 | 问答留痕：记路不记答 | **已发布** https://mp.weixin.qq.com/s/2kiGwSGdChyBAgTCgjZPvg |
-| 6 | **AI-19** | C2 | 本机一键体检 preflight | **进行中** · `sovereign-preflight.cmd` |
-| 7 | **AI-20** | C3 | 配置即边界——health 看见什么 | 待实践 |
+| 6 | **AI-19** | C2 | 本机一键体检 preflight | **已发布** https://mp.weixin.qq.com/s/qpXLa-GIclK-VA64gkEDlg |
+| 7 | **AI-20** | C3 | 配置即边界——health 看见什么 | **下一篇** |
 | 8 | **AI-21** | B1+B2 | BOM 快照进本机 + 新鲜度 | 待实践（可选；与 14 衔接） |
 | **末** | **系列小结** | — | Phase 2 实践闭环（五支柱 + eval + Deploy 节奏） | 待写；**不发新能力 ID** |
 

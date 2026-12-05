@@ -1,15 +1,16 @@
 # 主权 AI-19 制作清单
 
-**状态：待发公众号**
+**状态：已发布（2026-12-05）**
+
+**链接**：https://mp.weixin.qq.com/s/qpXLa-GIclK-VA64gkEDlg
 
 | 标题（拟） | 主权 AI-19：本机一键体检 |
 
 ## 发文前
 
 - [x] Deploy：`sovereign-preflight.cmd` 全 OK（2025-12-05，9 checks 0 warn）
-- [ ] `tests/test_preflight.py` 绿
-- [ ] 正文 `019-wechat-body.txt`
-- [ ] 图1：preflight 终端实拍
+- [x] 正文 `019-wechat-body.txt`（含 fig2/fig3/fig1）
+- [x] 配图 wechat-ready-19
 
 ## 配图
 
@@ -22,5 +23,5 @@
 
 ## 发布后
 
-- [ ] 公众号链接
-- [ ] C2 标为已实践
+- [x] 公众号链接（2026-12-05）
+- [x] C2 标为已实践（能力表 S15）
