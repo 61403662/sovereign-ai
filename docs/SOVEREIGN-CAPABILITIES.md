@@ -60,7 +60,7 @@
 |----|------|--------|----------|----------|--------|
 | **C1** | **问答留痕（S11）** | 问后记 route/ok，不存 answer | `SOVEREIGN_ASK_AUDIT`, `ask.jsonl`, health | Deploy 实拍 + jsonl | **AI-18 已实践** |
 | **C1+** | **审计加深** | 谁、何时、cli/serve 来源 | audit 加 `source`、可选用户 id | 合规演示 jsonl | 未来附录 |
-| **C2** | **一键体检** | 本机栈是否就绪 | `scripts/sovereign-preflight.cmd`：venv、chroma、fan_bom、ollama ping | 新机器 5 分钟定位缺啥 | runbook 为主 |
+| **C2** | **一键体检** | 本机栈是否就绪 | `sovereign_ai.preflight` · `sovereign-preflight.cmd` | Deploy 一条命令无 FAIL | **AI-19 进行中** |
 | **C3** | **配置即边界** | 模型/集合从哪读一目了然 | `config/` 说明 + health 回显 rag collection | 与 A2 同屏 | 少写 |
 
 ### 明确暂不实践（写在边界里即可）
@@ -80,12 +80,11 @@
 见 **`docs/journal/SERIES-ARTICLE-MAP.md`**。
 
 ```text
-能力 A 线：A1/AI-14 → A2/15 → A3/16 → A4/17（已完结）
-公号篇序：波次 C（**C1/AI-18 已发** → C2 体检 → C3 health）
-波次 B（B1–B3）：能力与 14 重叠多，**不占 AI-18–20**；有脚本后再定 AI-21+ 或 runbook
+主系列：14–18 已发 → AI-19 C2 preflight → AI-20 C3 → AI-21 B1+B2（可选）→ 系列小结
+补充（Phase 3+）：微调/QLoRA、推理迁移、多语言等 — 见 SERIES-ARTICLE-MAP §二
 ```
 
-**当前**：**C1 / AI-18 已发文**（2026-12-04）https://mp.weixin.qq.com/s/2kiGwSGdChyBAgTCgjZPvg ；**下一篇 AI-19 = C2 preflight**（见 `SERIES-ARTICLE-MAP.md`）。
+**当前**：**AI-19 = C2 `sovereign-preflight`**（进行中）；完整路线图见 `docs/journal/SERIES-ARTICLE-MAP.md`。
 
 ---
 

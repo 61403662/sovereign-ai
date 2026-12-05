@@ -220,6 +220,16 @@ Ask lightly re-ranks hits when the question mentions 后端/前端/测试 (maps 
 
 Expect an answer citing `data/raw/incoming-inspection-sample.md` and section headings.
 
+## Preflight (AI-19 / C2)
+
+New machine, after `git pull`, or before debugging — one command to see what is missing (config, BOM DB, Chroma, Ollama models). Does **not** replace `eval-all`.
+
+```powershell
+.\scripts\sovereign-preflight.cmd
+```
+
+Exit **0** when no `[FAIL]` lines. `[WARN]` on missing `ingest_manifest` is OK if you plan to run `ingest` next.
+
 ## Phase 2 — Fan BOM (SQLite)
 
 Full pillar list: [`docs/PHASE2-ROADMAP.md`](PHASE2-ROADMAP.md) (CSV is ingest only, not a third ask route).
