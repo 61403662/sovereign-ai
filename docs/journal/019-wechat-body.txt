@@ -1,0 +1,60 @@
+标题：主权 AI-19：本机一键体检
+
+摘要：一条 sovereign-preflight 检查配置、BOM、Chroma、manifest、Ollama；新机器或报障前先跑，再 ask/eval。不替代 eval-all。
+
+---
+
+发表前脱敏：可保留 127.0.0.1、模型名；勿露内网盘符若需匿名。
+
+开篇
+
+**AI-14～18** 教你对 **库、推理、索引、拒答、留痕** 逐项对账；但维护人员上 Deploy 时常遇到的是：**「整条链哪一环没准备好？」** 缺的可能是没 `ingest`、没 `bom-init`、Ollama 没起、或 `models.yaml` 仍用 example——逐个脚本试太慢。
+
+**AI-19** 补 **运维第六柱（体检）**：**一条 preflight**，几分钟内列出 **OK / WARN / FAIL**，再决定跑 ingest、拉模型还是查配置。它 **不** 判断答得好不好（仍是 **eval-all**），只判断 **栈能不能问**。
+
+---
+
+一、检查什么
+
+【图1：preflight 终端输出实拍 — 待 Deploy】
+
+| 项 | 含义 |
+|----|------|
+| config_models / config_rag | 配置文件在不在 |
+| bom_sqlite | BOM 库存在且有型号数据 |
+| chroma_index | 向量库有 chunk（否则先 ingest） |
+| ingest_manifest | 有 manifest（无则 WARN，建议 ingest） |
+| ollama_boundary | 环回策略与 URL 是否冲突 |
+| ollama_ping / ollama_models | Ollama 可连且 chat/embed 模型已 pull |
+
+---
+
+二、怎么跑
+
+Deploy：
+
+```text
+.\scripts\sovereign-preflight.cmd
+```
+
+详见 `docs/runbook.md`。退出码 **0** 表示无 FAIL（可有 WARN）；再按需 `ask.cmd` 或 `eval-all.cmd`。
+
+---
+
+三、和 eval、留痕的分工
+
+| 工具 | 回答什么 |
+|------|----------|
+| preflight | 栈就绪吗 |
+| eval-all | 行为还对吗 |
+| ask audit（18） | 当时走了哪条路 |
+
+---
+
+文末
+
+跟做：https://github.com/61403662/sovereign-ai
+
+能力清单：docs/SOVEREIGN-CAPABILITIES.md（C2）
+
+下一篇：**AI-20** 配置即边界（health 与 config 同屏）。
