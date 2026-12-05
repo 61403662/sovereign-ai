@@ -22,7 +22,19 @@
 
 ---
 
-二、怎么跑
+二、如何实现（一条命令背后）
+
+【图3：`assets/wechat-ready-19/fig3.jpg` — 从 cmd 到退出码】
+
+**一键**指的是维护人员只打 **`.\scripts\sovereign-preflight.cmd`**；背后是同仓库里其它脚本一样的链路：**cmd → PowerShell → `.venv` 里的 `python -m sovereign_ai.preflight`**。
+
+`run_preflight` 在 **本机仓库根** 上 **顺序跑检查函数**（不联网、不写库）：读 `config/`、看 BOM 文件与表、打开 Chroma 数 chunk、读 ingest manifest、再对 Ollama 做 **边界校验** 和 **`GET /api/tags`** 模型是否在机。每项变成一行 **`[OK]` / `[WARN]` / `[FAIL]`**；只要存在 **FAIL**，进程 **退出码 1**，便于你以后写进 CI 或开机脚本。
+
+**刻意不做的事**：不调用 **ask**、不跑 **eval-all**——避免把「栈没备好」和「答错了」混在一屏里。逻辑在 `sovereign_ai/preflight.py`，与 **AI-18** 的 ask 留痕 **正交**。
+
+---
+
+三、怎么跑
 
 Deploy：`.\scripts\sovereign-preflight.cmd`（详见 runbook）。退出码 **0** = 无 FAIL。
 
@@ -32,13 +44,9 @@ Deploy：`.\scripts\sovereign-preflight.cmd`（详见 runbook）。退出码 **0
 
 ---
 
-三、和 eval、留痕的分工
+四、和 eval、留痕的分工
 
-| 工具 | 回答什么 |
-|------|----------|
-| preflight | 栈就绪吗 |
-| eval-all | 行为还对吗 |
-| ask audit（18） | 当时走了哪条路 |
+**preflight** 答「栈就绪吗」；**eval-all** 答「行为还对吗」；**ask audit（18）** 答「当时走了哪条路」。体检通过再回归，报障时先体检再留痕。
 
 ---
 

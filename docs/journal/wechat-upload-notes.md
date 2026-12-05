@@ -126,6 +126,7 @@ Dev 重生成：`python scripts/prepare-wechat-images.py 18`
 
 ```text
 assets\wechat-ready-19\cover.jpg
-assets\wechat-ready-19\fig2.jpg   # §一 检查项信息图
-assets\wechat-ready-19\fig1.jpg   # §二 preflight 终端
+assets\wechat-ready-19\fig2.jpg   # §一 检查项
+assets\wechat-ready-19\fig3.jpg   # §二 如何实现
+assets\wechat-ready-19\fig1.jpg   # §三 终端
 ```

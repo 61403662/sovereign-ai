@@ -16,8 +16,9 @@
 | 图 | 文件 | 段落 |
 |----|------|------|
 | 封面 | `wechat-ready-19/cover.jpg` | 头图 |
-| 图2 | `wechat-ready-19/fig2.jpg` | **§一 检查什么**（六项信息图，替代表格） |
-| 图1 | `wechat-ready-19/fig1.jpg` | §二 终端 OK 实拍/精修 |
+| 图2 | `wechat-ready-19/fig2.jpg` | §一 检查什么（六项信息图） |
+| 图3 | `wechat-ready-19/fig3.jpg` | **§二 如何实现**（cmd → preflight → 退出码） |
+| 图1 | `wechat-ready-19/fig1.jpg` | §三 终端 OK 实拍/精修 |
 
 ## 发布后
 

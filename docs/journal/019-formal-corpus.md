@@ -29,9 +29,15 @@ cd E:\sovereign-ai-repo
 
 全 OK 后再 `ask` / `eval-all`（按需）。
 
-## 四、公号
+## 四、实现要点（公号 §二）
+
+`scripts/sovereign-preflight.cmd` → `python -m sovereign_ai.preflight` → `run_preflight` 顺序检查 → 打印 `[OK]/[WARN]/[FAIL]` → exit 0/1。不调 ask/eval。
+
+## 五、公号
 
 | 项 | 内容 |
 |----|------|
 | **标题** | 主权 AI-19：本机一键体检 |
-| **图** | 终端 preflight OK/FAIL 实拍（待 Deploy） |
+| **图2** | 检查项信息图 |
+| **图3** | 实现流程 |
+| **图1** | 终端实拍 |
