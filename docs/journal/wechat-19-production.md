@@ -6,17 +6,18 @@
 
 ## 发文前
 
-- [ ] Deploy：`sovereign-preflight.cmd` 全 OK（或仅有 manifest WARN 且已理解）
+- [x] Deploy：`sovereign-preflight.cmd` 全 OK（2025-12-05，9 checks 0 warn）
 - [ ] `tests/test_preflight.py` 绿
 - [ ] 正文 `019-wechat-body.txt`
 - [ ] 图1：preflight 终端实拍
 
 ## 配图
 
-| 图 | 内容 |
-|----|------|
-| 封面 | 待生成（运维/体检主题，同 15/16 版式） |
-| 图1 | `[OK]`/`[FAIL]` 列表 + 末行 `preflight: OK` |
+| 图 | 文件 | 段落 |
+|----|------|------|
+| 封面 | `wechat-ready-19/cover.jpg` | 头图 |
+| 图2 | `wechat-ready-19/fig2.jpg` | **§一 检查什么**（六项信息图，替代表格） |
+| 图1 | `wechat-ready-19/fig1.jpg` | §二 终端 OK 实拍/精修 |
 
 ## 发布后
 

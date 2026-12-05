@@ -121,3 +121,11 @@ assets\wechat-ready-18\fig5.jpg   # audit vs eval
 ```
 
 Dev 重生成：`python scripts/prepare-wechat-images.py 18`
+
+## AI-19 文件列表（推荐）
+
+```text
+assets\wechat-ready-19\cover.jpg
+assets\wechat-ready-19\fig2.jpg   # §一 检查项信息图
+assets\wechat-ready-19\fig1.jpg   # §二 preflight 终端
+```

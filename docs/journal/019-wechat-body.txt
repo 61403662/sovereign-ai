@@ -16,28 +16,19 @@
 
 一、检查什么
 
-【图1：preflight 终端输出实拍 — 待 Deploy】
+【图2：`assets/wechat-ready-19/fig2.jpg` — 六项检查一览；正文不插表格】
 
-| 项 | 含义 |
-|----|------|
-| config_models / config_rag | 配置文件在不在 |
-| bom_sqlite | BOM 库存在且有型号数据 |
-| chroma_index | 向量库有 chunk（否则先 ingest） |
-| ingest_manifest | 有 manifest（无则 WARN，建议 ingest） |
-| ollama_boundary | 环回策略与 URL 是否冲突 |
-| ollama_ping / ollama_models | Ollama 可连且 chat/embed 模型已 pull |
+`sovereign-preflight` 依次看：**配置** → **BOM 库** → **Chroma 索引** → **ingest 清单** → **Ollama 边界与模型**。manifest 缺失通常是 **WARN**（建议补跑 ingest），其余 FAIL 要先修再问。
 
 ---
 
 二、怎么跑
 
-Deploy：
+Deploy：`.\scripts\sovereign-preflight.cmd`（详见 runbook）。退出码 **0** = 无 FAIL。
 
-```text
-.\scripts\sovereign-preflight.cmd
-```
+【图1：`assets/wechat-ready-19/fig1.jpg` — 终端全 OK 实拍或精修；末行 `preflight: OK (9 checks, 0 warn)`】
 
-详见 `docs/runbook.md`。退出码 **0** 表示无 FAIL（可有 WARN）；再按需 `ask.cmd` 或 `eval-all.cmd`。
+通过后再按需 `ask.cmd` 或 `eval-all.cmd`。
 
 ---
 
