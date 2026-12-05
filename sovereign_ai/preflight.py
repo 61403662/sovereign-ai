@@ -107,6 +107,25 @@ def _check_manifest(root: Path) -> CheckResult:
     )
 
 
+def _ollama_name_base(name: str) -> str:
+    return (name or "").split(":", 1)[0].strip()
+
+
+def _ollama_model_available(names: set[str], wanted: str) -> bool:
+    """Match config name to Ollama tags (exact, or same base before ':')."""
+    if not wanted:
+        return True
+    if wanted in names:
+        return True
+    base = _ollama_name_base(wanted)
+    for n in names:
+        if not n:
+            continue
+        if n == wanted or _ollama_name_base(n) == base:
+            return True
+    return False
+
+
 def _check_ollama(root: Path) -> list[CheckResult]:
     out: list[CheckResult] = []
     fields = ollama_health_fields(root)
@@ -144,8 +163,14 @@ def _check_ollama(root: Path) -> list[CheckResult]:
             )
         )
         return out
-    names = {m.get("name") for m in data.get("models") or [] if isinstance(m, dict)}
-    missing = [m for m in (chat, embed) if m and m not in names]
+    names = {
+        str(m.get("name"))
+        for m in data.get("models") or []
+        if isinstance(m, dict) and m.get("name")
+    }
+    missing = [
+        m for m in (chat, embed) if m and not _ollama_model_available(names, m)
+    ]
     if missing:
         out.append(
             CheckResult(

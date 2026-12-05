@@ -2,7 +2,19 @@ from pathlib import Path
 
 import pytest
 
-from sovereign_ai.preflight import _check_bom, _check_config, preflight_summary, run_preflight
+from sovereign_ai.preflight import (
+    _check_bom,
+    _check_config,
+    _ollama_model_available,
+    preflight_summary,
+    run_preflight,
+)
+
+
+def test_ollama_model_available_tag_suffix():
+    names = {"nomic-embed-text:latest", "qwen2.5:7b-instruct-q4_K_M"}
+    assert _ollama_model_available(names, "nomic-embed-text")
+    assert _ollama_model_available(names, "qwen2.5:7b-instruct-q4_K_M")
 
 
 def test_preflight_config_and_bom_missing(tmp_path: Path, monkeypatch):
