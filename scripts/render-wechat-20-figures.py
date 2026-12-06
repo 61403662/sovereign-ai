@@ -1,4 +1,4 @@
-"""Render AI-20 cover + fig1 (health CLI/HTTP) + fig2 (field groups) + fig3 (flow)."""
+"""Render AI-20 fig1–fig3. Cover: scripts/render-wechat-20-cover.py (series style)."""
 
 from __future__ import annotations
 
@@ -52,20 +52,6 @@ def _save(path: Path, im: Image.Image) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     im.save(path, "JPEG", quality=92, optimize=True)
     print(f"Wrote {path} ({im.size[0]}x{im.size[1]})")
-
-
-def render_cover(ft, fs, fm) -> None:
-    im = Image.new("RGB", (1200, 512), (18, 22, 28))
-    d = ImageDraw.Draw(im)
-    d.rectangle((0, 0, 1200, 512), fill=(22, 28, 38))
-    d.rounded_rectangle((48, 48, 1152, 464), radius=24, fill=(30, 38, 52))
-    d.text((80, 100), "主权 AI · 系列", font=fs, fill=MUTED)
-    d.text((80, 150), "AI-20  配置即边界", font=ft, fill=WHITE)
-    d.text((80, 210), "health 看见什么", font=ft, fill=CYAN)
-    d.text((80, 300), "/health  =  sovereign-health.cmd  ·  同一份 JSON", font=fm, fill=MUTED)
-    d.rounded_rectangle((80, 360, 520, 420), radius=10, fill=(40, 70, 55))
-    d.text((100, 372), "能力 C3 · docs/config/README.md", font=fm, fill=GREEN)
-    _save(ASSETS / "sovereign-ai-20-cover-v1.jpg", im)
 
 
 def render_fig1(ft, fs, fm) -> None:
@@ -189,7 +175,6 @@ def render_fig3(ft, fs, fm) -> None:
 
 def main() -> int:
     ft, fs, fm = _fonts()
-    render_cover(ft, fs, fm)
     render_fig1(ft, fs, fm)
     render_fig2(ft, fs, fm)
     render_fig3(ft, fs, fm)

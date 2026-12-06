@@ -9,7 +9,7 @@
 - [x] Deploy：`sovereign-health.cmd` 与 `/health` 字段一致（2026-12-06）
 - [x] `models_config_file` 为 `config/models.yaml`（非 example）
 - [x] 正文 `020-wechat-body.txt`（含 fig1/fig2/fig3 路径）
-- [x] 配图 `assets/wechat-ready-20/`（`render-wechat-20-figures.py` + `prepare-wechat-images.py 20`）
+- [x] 配图 `assets/wechat-ready-20/`（`render-wechat-20-cover.py` 系列封面 + `render-wechat-20-figures.py` + `prepare-wechat-images.py 20`）
 
 ## 配图
 
