@@ -220,6 +220,18 @@ Ask lightly re-ranks hits when the question mentions 后端/前端/测试 (maps 
 
 Expect an answer citing `data/raw/incoming-inspection-sample.md` and section headings.
 
+## Health snapshot (AI-20 / C3)
+
+Same JSON as `GET /health` when serve is running; use CLI when serve is off:
+
+```powershell
+.\scripts\sovereign-health.cmd
+```
+
+Includes **`models_config_file`**, **`rag_config_file`**, **`chroma_persist_dir`**, BOM paths, manifest, Ollama, RAG reject, and env flags. See `docs/config/README.md`.
+
+After editing `config/models.yaml`, `config/rag.yaml`, or `SOVEREIGN_*` env vars, run health then `sovereign-preflight.cmd` or `ask`.
+
 ## Preflight (AI-19 / C2)
 
 New machine, after `git pull`, or before debugging — one command to see what is missing (config, BOM DB, Chroma, Ollama models). Does **not** replace `eval-all`.

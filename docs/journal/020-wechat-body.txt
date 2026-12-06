@@ -1,0 +1,66 @@
+标题：主权 AI-20：配置即边界——health 看见什么
+
+摘要：serve /health 与 sovereign-health.cmd 共用一份 JSON，回显 models.yaml、rag.yaml、BOM 路径、manifest、Ollama 与开关；改配置后先对 health 再 ask。
+
+---
+
+发表前脱敏：可保留 127.0.0.1、模型名、storage 相对路径；勿露真实厂内盘符。
+
+开篇
+
+**AI-19** 用 **preflight** 答「栈能不能问」；问起来之后，还会常常改 **`config/models.yaml`**、**`config/rag.yaml`** 或 **`SOVEREIGN_*` 环境变量**。若没有一个 **只读汇总**，你只能翻文件、猜 serve 进程带着哪份 env。
+
+**AI-20** 把 **配置即边界** 收成习惯：**同一份 health JSON**——serve 运行时打 **`/health`**，不启 serve 时跑 **`sovereign-health.cmd`**——把 **「当前生效的配置与路径」** 摊在一张屏上，和 **14～18** 的对账一脉相承。
+
+---
+
+一、health 里多了什么（config 块）
+
+【图2：health JSON 分组示意 — config / 数据 / Ollama / RAG·manifest — 待配图】
+
+| 分组 | 代表字段 | 用来核对 |
+|------|----------|----------|
+| **配置从哪读** | `models_config_file`、`models_config_from_example`、`rag_config_file`、`chroma_persist_dir`、`rag_chunk_size` … | Deploy 是否误用 example |
+| **数据边界** | `bom_db_path`、`bom_db_external`、`bom_read_only` | 14 指库是否生效 |
+| **推理** | `ollama_base_url`、`ollama_*_model`、`ollama_local_*` | 15 本机 Ollama |
+| **索引与拒答** | `ingest_manifest_*`、`rag_collection`、`rag_max_distance_effective`、`rag_reject_enabled` | 16 清单、17 阈 |
+| **运维开关** | `ask_audit`、`sql_nl_format`、`env_*` | 18 留痕等 |
+
+完整列表见 **`docs/config/README.md`**。
+
+---
+
+二、如何实现（一份快照，两个入口）
+
+【图3：models.yaml / rag.yaml / env → health_snapshot → /health 与 CLI — 待配图】
+
+代码在 **`sovereign_ai.health_snapshot`**：`collect_health_payload()` 拼出与 **serve** 相同的字典；**`config_health_fields()`** 专门标明 **读了哪份 models、rag 参数与生效阈**（含 env 覆盖）。**`serve.app`** 的 `/health` 只调用这一处，避免 HTTP 与 CLI 两套逻辑。
+
+Deploy 跟做：
+
+```text
+.\scripts\sovereign-health.cmd
+```
+
+详见 runbook。改 config 或 env 后：**preflight（19）→ health（20）→ ask / eval**。
+
+---
+
+三、和 preflight、留痕的分工
+
+| 工具 | 答什么 |
+|------|--------|
+| preflight | 栈齐了吗（可执行检查） |
+| **health** | **当前边界是什么**（配置与路径快照） |
+| eval-all | 行为还对吗 |
+| audit（18） | 当时走了哪条路 |
+
+---
+
+文末
+
+跟做：https://github.com/61403662/sovereign-ai
+
+能力清单：docs/SOVEREIGN-CAPABILITIES.md（C3）
+
+下一篇：**AI-21 或系列小结**（BOM 快照可选）。

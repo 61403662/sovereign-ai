@@ -62,7 +62,7 @@
 | **C1** | **问答留痕（S11）** | 问后记 route/ok，不存 answer | `SOVEREIGN_ASK_AUDIT`, `ask.jsonl`, health | Deploy 实拍 + jsonl | **AI-18 已实践** |
 | **C1+** | **审计加深** | 谁、何时、cli/serve 来源 | audit 加 `source`、可选用户 id | 合规演示 jsonl | 未来附录 |
 | **C2** | **一键体检** | 本机栈是否就绪 | `sovereign_ai.preflight` · `sovereign-preflight.cmd` | Deploy 一条命令无 FAIL | **AI-19 已实践** |
-| **C3** | **配置即边界** | 模型/集合从哪读一目了然 | `config/` 说明 + health 回显 rag collection | 与 A2 同屏 | 少写 |
+| **C3** | **配置即边界** | 模型/集合从哪读一目了然 | `health_snapshot` · `docs/config/README.md` · `sovereign-health.cmd` | CLI 与 `/health` 一致 | **AI-20 进行中** |
 
 ### 明确暂不实践（写在边界里即可）
 

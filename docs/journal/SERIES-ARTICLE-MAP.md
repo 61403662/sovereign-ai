@@ -15,7 +15,7 @@
 | 4 | **AI-17** | A4 | 检索不够就拒答 | **已发布** https://mp.weixin.qq.com/s/NViQfgujtUiMtEofBsQjqg |
 | 5 | **AI-18** | C1 | 问答留痕：记路不记答 | **已发布** https://mp.weixin.qq.com/s/2kiGwSGdChyBAgTCgjZPvg |
 | 6 | **AI-19** | C2 | 本机一键体检 preflight | **已发布** https://mp.weixin.qq.com/s/qpXLa-GIclK-VA64gkEDlg |
-| 7 | **AI-20** | C3 | 配置即边界——health 看见什么 | **下一篇** |
+| 7 | **AI-20** | C3 | 配置即边界——health 看见什么 | **进行中** · `sovereign-health.cmd` |
 | 8 | **AI-21** | B1+B2 | BOM 快照进本机 + 新鲜度 | 待实践（可选；与 14 衔接） |
 | **末** | **系列小结** | — | Phase 2 实践闭环（五支柱 + eval + Deploy 节奏） | 待写；**不发新能力 ID** |
 
