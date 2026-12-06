@@ -1,6 +1,8 @@
 # 主权 AI-20 制作清单
 
-**状态：待发公众号**
+**状态：已发布（2026-12-06）**
+
+**链接**：https://mp.weixin.qq.com/s/S-NRwJ2TMHO7PUaja2Lq_w
 
 | 标题（拟） | 主权 AI-20：配置即边界——health 看见什么 |
 
@@ -31,5 +33,5 @@
 
 ## 发布后
 
-- [ ] 公众号链接写入本文「状态」与 `SERIES-ARTICLE-MAP.md`
-- [ ] `SOVEREIGN-CAPABILITIES.md` C3 标为已实践
+- [x] 公众号链接（2026-12-06）
+- [x] C3 标为已实践（能力表）

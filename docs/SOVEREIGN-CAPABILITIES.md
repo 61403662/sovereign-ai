@@ -62,7 +62,7 @@
 | **C1** | **问答留痕（S11）** | 问后记 route/ok，不存 answer | `SOVEREIGN_ASK_AUDIT`, `ask.jsonl`, health | Deploy 实拍 + jsonl | **AI-18 已实践** |
 | **C1+** | **审计加深** | 谁、何时、cli/serve 来源 | audit 加 `source`、可选用户 id | 合规演示 jsonl | 未来附录 |
 | **C2** | **一键体检** | 本机栈是否就绪 | `sovereign_ai.preflight` · `sovereign-preflight.cmd` | Deploy 一条命令无 FAIL | **AI-19 已实践** |
-| **C3** | **配置即边界** | 模型/集合从哪读一目了然 | `health_snapshot` · `docs/config/README.md` · `sovereign-health.cmd` | CLI 与 `/health` 一致 | **AI-20 进行中** |
+| **C3** | **配置即边界** | 模型/集合从哪读一目了然 | `health_snapshot` · `docs/config/README.md` · `sovereign-health.cmd` | CLI 与 `/health` 一致 | **AI-20 已实践** |
 
 ### 明确暂不实践（写在边界里即可）
 
@@ -81,11 +81,11 @@
 见 **`docs/journal/SERIES-ARTICLE-MAP.md`**。
 
 ```text
-主系列：14–19 已发 → **AI-20 C3** → AI-21 B1+B2（可选）→ 系列小结
+主系列：14–20 已发 → AI-21 B1+B2（可选）→ 系列小结
 补充（Phase 3+）：微调/QLoRA、推理迁移、多语言等 — 见 SERIES-ARTICLE-MAP §二
 ```
 
-**当前**：**C2 / AI-19 已发文**（2026-12-05）https://mp.weixin.qq.com/s/qpXLa-GIclK-VA64gkEDlg ；**下一篇 AI-20 = C3 health/config**。
+**当前**：**C3 / AI-20 已发文**（2026-12-06）https://mp.weixin.qq.com/s/S-NRwJ2TMHO7PUaja2Lq_w ；**下一篇 AI-21 = B1+B2 BOM 快照（可选）或系列小结**。
 
 ---
 
