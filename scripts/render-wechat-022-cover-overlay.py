@@ -36,9 +36,17 @@ TAG = "主权 AI · 专题"
 
 
 def _font(size: int, bold: bool = False) -> ImageFont.FreeTypeFont:
+    import os
+
     name = "msyhbd.ttc" if bold else "msyh.ttc"
-    for base in ("/mnt/c/Windows/Fonts", "/usr/share/fonts/truetype"):
-        p = Path(base) / name
+    windir = os.environ.get("WINDIR", r"C:\Windows")
+    bases = (
+        Path(windir) / "Fonts",
+        Path("/mnt/c/Windows/Fonts"),
+        Path("/usr/share/fonts/truetype"),
+    )
+    for base in bases:
+        p = base / name
         if p.is_file():
             return ImageFont.truetype(str(p), size, index=0)
     raise SystemExit("Need msyh.ttc (Windows Fonts or install Noto CJK)")
