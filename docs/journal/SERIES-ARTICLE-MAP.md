@@ -16,7 +16,7 @@
 | 5 | **AI-18** | C1 | 问答留痕：记路不记答 | **已发布** https://mp.weixin.qq.com/s/2kiGwSGdChyBAgTCgjZPvg |
 | 6 | **AI-19** | C2 | 本机一键体检 preflight | **已发布** https://mp.weixin.qq.com/s/qpXLa-GIclK-VA64gkEDlg |
 | 7 | **AI-20** | C3 | 配置即边界——health 看见什么 | **已发布** https://mp.weixin.qq.com/s/S-NRwJ2TMHO7PUaja2Lq_w |
-| 8 | **AI-21** | — | **Phase 2 系列小结**（五支柱 + eval + Deploy 节奏） | **进行中** · 不发新能力 ID |
+| 8 | **AI-21** | — | **Phase 2 小结**（14–20 地图 + Deploy；**非** 07–21 全系列总复盘） | **进行中** · 不发新能力 ID |
 | — | （跳过主篇） | B1+B2 | BOM 快照 + 新鲜度 | 并入 **§二 P5** 或以后补充；14 已覆盖只读指库 |
 
 **流程（每篇固定）**
