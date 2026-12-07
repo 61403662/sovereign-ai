@@ -81,11 +81,11 @@
 见 **`docs/journal/SERIES-ARTICLE-MAP.md`**。
 
 ```text
-主连载：01–20 已发 → **AI-21 系列小结（涵盖 01～20）**（B1+B2 等改 Phase 3 补充）
+主连载：**AI-01～AI-21 已发**（AI-21 系列小结，涵盖 01～20）；此后 **专题** 按需（B1+B2、微调等见 `SERIES-ARTICLE-MAP.md` §二）
 补充（Phase 3+）：微调/QLoRA、推理迁移、多语言等 — 见 SERIES-ARTICLE-MAP §二
 ```
 
-**当前**：**C3 / AI-20 已发文**（2026-12-06）https://mp.weixin.qq.com/s/S-NRwJ2TMHO7PUaja2Lq_w ；**下一篇 AI-21 = 系列小结（AI-01～AI-20，不发新能力 ID）**。
+**当前**：**主连载已收口**。**AI-21 系列小结**（2026-12-07）https://mp.weixin.qq.com/s/fwIRj7ZufVumkBIMZrcK-Q ；后续 **专题** 不定连载，遇题再实践发文。
 
 ---
 
