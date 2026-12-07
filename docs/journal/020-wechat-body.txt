@@ -62,4 +62,4 @@
 
 能力清单：docs/SOVEREIGN-CAPABILITIES.md（C3）
 
-下一篇：**AI-21 或系列小结**（BOM 快照可选）。
+下一篇：**AI-21 Phase 2 系列小结**（Practice 闭环；BOM 快照改补充篇）。
