@@ -1,6 +1,6 @@
-标题：主权 AI-21：Phase 2 小结（非全系列总复盘）
+标题：主权 AI-21：主权 AI 系列小结
 
-摘要：只收 Phase 2 主连载（14–20 能力地图 + Deploy 习惯）；07–13 单入口在此一笔带过。不是 07～21 全书式总结，全系列复盘以后另篇再写。
+摘要：01–20 收官一篇：环境/RAG/本机 Web（01–06）、单入口与 eval（07–13）、Deploy 对账与运维（14–20）；总地图 + 习惯顺序，不教新开关。
 
 ---
 
@@ -8,77 +8,64 @@
 
 开篇
 
-**07～13** 我们搭的是 **同一个 ask / serve 入口**：价钱类走 **sql**、规格类走 **rag**，需要时 **clarify / compound** 由人拍板，不靠堆路由百科。
-
-**AI-14～20** 则回答企业 Deploy 上更重要的几件事：**数从哪来、推理连哪、文档进了没、检索不够敢不敢拒、问完留不留痕、系统能不能用、当前边界是什么**。
-
-请先分清两个「系列」：
-
-- **本篇收的是 Phase 2 主连载**（`SERIES-ARTICLE-MAP` 里 **14 起那一组**），到 **AI-20** 为止的能力实践；**AI-21 是这一段的收官小结**，**不发新能力 ID**。  
-- **不是** 把整个 **主权 AI 公众号（07～21 全部）** 合成一篇总复盘——**07～13** 上文只作 **背景一句**；若以后要做 **「全系列小结」**，应 **另起篇目**，不与本篇混标题。
-
-本篇仍然只交付：**14～20 一张地图 + Deploy 习惯顺序**，方便新人从仓库跟做 Phase 2。
-
-**主权 AI** 在这里的意思始终是：**数据与口径留在你可控边界内，行为用 eval 可重复验收**——不是多记十个环境变量名。
+**主权 AI** 公众号从 **AI-01** 讲到 **AI-20**，一件事没变：**数据与口径留在你可控边界内，行为用本机 eval 验收，算数不信云端胡编**。  
+**AI-21** 是 **全系列小结**：收束 **AI-01～AI-20** 已发文（**不发新能力 ID**），给 **一张总地图 + Deploy 最少习惯**；细节回到各篇，本篇只做 **索引与节奏**。  
+补充专题（微调、快照、推理迁移等）见 **`SERIES-ARTICLE-MAP.md` §二**，**不算进 01～20 主连载编号**。
 
 ---
 
-一、Phase 2 能力地图（14～20）
+一、三段地图：01–06 → 07–13 → 14–20
 
-【图2：`assets/wechat-ready-21/fig2.jpg` — 14–20 时间线/七篇卡片；正文不插长表格】
+【图2：`assets/wechat-ready-21/fig2.jpg` — 三段 01–06 / 07–13 / 14–20；正文不插长表格】
 
-按 **问答时间线** 记即可：
+**第一段（01～06）— 在本机把「私有问答」跑起来**
 
-**答之前（四柱）**  
-- **14**：BOM **只读指哪份库**（`SOVEREIGN_BOM_DB`，仍 `[route: sql]`）  
-- **15**：**哪台 Ollama**、本机边界  
-- **16**：**哪些 md 进了向量库**（ingest manifest）  
-- **17**：检索不够 **拒答**，不胡编  
+- **01**：Deploy 环境、Ollama、模型档位  
+- **02**：GitHub 同步代码，**私有 data/storage 不进 Git**  
+- **03**：最小 **ingest + ask**，RAG **带引用**  
+- **04**：**正式 plan 语料**入库验收（非虚构样例）  
+- **05**：Deploy **SSH / git pull** 等运维节奏  
+- **06**：**127.0.0.1 浏览器** `serve`，本机 Web 问文档  
 
-**答之后（一栏）**  
-- **18**：**记路不记答**（`ask.jsonl` / `ask_audit`）  
+**第二段（07～13）— 单入口、可回归**
 
-**问之前与改配置之后（运维两栏）**  
-- **19**：**preflight** — 主权 AI **系统能不能用？**  
-- **20**：**health** — **现在边界是什么？**（与 `/health` 同 JSON）  
+- 统一 **ask**：价钱 **sql**、规格 **rag**；**eval-all** 管行为  
+- 私有 BOM 灌库、SQL 展示口径、混合路由、**compound / clarify** 等 POC——**不按路由堆长文**（见 **`SERIES-EDITORIAL.md`**）  
 
-需要回看某篇细节，在仓库 **`docs/journal/SERIES-ARTICLE-MAP.md`** 查篇序与链接；小结 **不重复** 每篇的实现段落。
+**第三段（14～20）— 企业 Deploy「信什么、怎么运维」**
+
+- **答前四柱**：外部 BOM 只读 · Ollama · ingest 清单 · 检索拒答  
+- **答后**：留痕记路不记答  
+- **运维**：preflight 系统能不能用 · health 现在边界是什么  
+
+完整篇序与链接：**`docs/journal/SERIES-ARTICLE-MAP.md`**（14 起表）+ 01～06 见各篇 `00x-formal-corpus` / 已发存档）。
 
 ---
 
-二、Deploy 最小闭环（习惯顺序）
+二、Deploy 最小闭环（06 有 Web 至今通用）
 
 【图3：`assets/wechat-ready-21/fig3.jpg` — git pull → preflight → health → ask/eval 流程】
 
-维护人员上 **E:\sovereign-ai-repo**（或你的 Deploy 路径）时，建议固定节奏：
+1. **`git pull`**（`data\raw`、`storage\` 不覆盖）  
+2. **`sovereign-preflight.cmd`**（**19**）  
+3. **`sovereign-health.cmd`** 或 **`/health`**（**20**；改 config 后必做）  
+4. **`ask.cmd`** / **`eval-all.cmd`**；报障可临时 **18** 留痕  
 
-1. **`git pull`**（`data\raw`、`storage\` 不会被覆盖）  
-2. **`.\scripts\sovereign-preflight.cmd`** — 无 FAIL 再往下  
-3. **`.\scripts\sovereign-health.cmd`** 或 serve 的 **`/health`** — 改 config/env 后必做  
-4. **`ask.cmd`** / **`eval-all.cmd`** — 行为验收；报障时可临时开 **18** 留痕  
-
-**07～13** 的路由与澄清能力仍在这条链 **之后** 使用；**eval-all** 始终是「答得对不对」的权威，**preflight / health** 不替代它。
-
-更全命令见 **`docs/runbook.md`**。`git pull` 若遇代理断包，可用 **`deploy-pull-recover.cmd`** 或 **`deploy-sync-wechat-assets.ps1`**（仅资源）应急。
+**eval-all** 仍是行为裁判；**preflight / health** 不替代。**runbook** 全命令；`git pull` 不稳见 **`deploy-pull-recover.cmd`**。
 
 ---
 
-三、四个「各答什么」（别再混在一屏）
+三、四个工具各答什么（18–20 + eval）
 
-【图1：`assets/wechat-ready-21/fig1.jpg` — preflight / health / eval / audit 分工四格】
+【图1：`assets/wechat-ready-21/fig1.jpg` — 四格分工】
 
-**preflight（19）**：系统 **能不能问**？（OK/WARN/FAIL，可退出码）  
-**health（20）**：**当前配置与路径边界**是什么？（只读 JSON 汇总）  
-**eval-all**：**行为还对吗**？（回归题集）  
-**ask audit（18）**：**当时走了哪条路**？（本机 jsonl，不存 answer 正文）  
-
-报障：**19 → 20 → 复现 ask → 需要时看 18**；发版前同样 **19 → 20 → eval**。
+**preflight**：能不能问？ **health**：边界是什么？ **eval-all**：行为还对吗？ **audit**：当时走了哪条路？
 
 ---
 
-四、Phase 2 之后（预告一行）
+四、01～20 之后
 
-**主系列到此收口**。BOM **定时拉快照、新鲜度**（能力 B1+B2）等放入 **Phase 3 补充**（见 `SERIES-ARTICLE-MAP.md` §二：微调、推理迁移、多语言等），仍遵守 **本机 + eval** 再发文。
+**主连载在本篇结束（01～21 共 21 篇编号，能力实践到 20 止）**。此后按需 **Phase 3 补充**；**暂不实践** 项见 **`SOVEREIGN-CAPABILITIES.md`**。
 
 ---
 
@@ -88,4 +75,4 @@
 
 能力总表：`docs/SOVEREIGN-CAPABILITIES.md`  
 
-Phase 2 主连载：**AI-14～AI-20 已实践**；**本篇 AI-21 = Phase 2 小结**（全系列总复盘另篇）。
+**主权 AI 公众号：AI-01～AI-20 已发文；AI-21 为本系列小结。**

@@ -2,7 +2,7 @@
 
 **状态：待发公众号**
 
-| 标题（拟） | 主权 AI-21：Phase 2 小结（非全系列总复盘） |
+| 标题（拟） | 主权 AI-21：主权 AI 系列小结 |
 | 能力 ID | **无**（系列收口） |
 
 ## 发文前
@@ -16,7 +16,7 @@
 | 图 | 文件 | 段落 |
 |----|------|------|
 | 封面 | `wechat-ready-21/cover.jpg` | 头图 |
-| 图2 | `wechat-ready-21/fig2.jpg` | §一 14–20 地图 |
+| 图2 | `wechat-ready-21/fig2.jpg` | §一 01–20 三段地图 |
 | 图3 | `wechat-ready-21/fig3.jpg` | §二 Deploy 闭环 |
 | 图1 | `wechat-ready-21/fig1.jpg` | §三 四工具分工 |
 
