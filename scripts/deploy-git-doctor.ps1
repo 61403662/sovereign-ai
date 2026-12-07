@@ -33,7 +33,8 @@ function Test-GitHubTcp {
 
 function Test-CurlGitHub {
     Write-Host "`n--- curl HEAD https://github.com ---" -ForegroundColor Yellow
-    & curl.exe -I --max-time 20 https://github.com 2>&1 | Select-Object -First 5
+    & curl.exe -fsSI --max-time 20 https://github.com 2>$null | Select-Object -First 6
+    if ($LASTEXITCODE -ne 0) { Write-Host "  curl failed (exit $LASTEXITCODE)" -ForegroundColor DarkYellow }
 }
 
 function Test-GitLsRemote {
@@ -52,16 +53,20 @@ if ($ApplyFixes) {
     Write-Host "`n--- applying common HTTPS fixes ---" -ForegroundColor Green
     git config --global --unset http.proxy 2>$null
     git config --global --unset https.proxy 2>$null
+    git config --global --unset "https.https://github.com.proxy" 2>$null
     git config --local --unset http.proxy 2>$null
     git config --local --unset https.proxy 2>$null
     git config --global http.version HTTP/1.1
     git config --global http.sslBackend schannel
-    Write-Host "  Set http.version=HTTP/1.1, sslBackend=schannel; cleared proxy."
-    Write-Host "`nRetry:"
-    git pull
+    git config pack.threads 1
+    Write-Host "  http.version=HTTP/1.1, sslBackend=schannel, pack.threads=1; cleared proxy keys."
+    Write-Host "`nRetry (shallow):"
+    git fetch --depth=1 origin main
+    if ($LASTEXITCODE -eq 0) { git merge origin/main }
 } else {
     Write-Host "`n--- next steps ---" -ForegroundColor Cyan
-    Write-Host "  1) If TcpTestSucceeded=True but git fails:  .\scripts\deploy-git-doctor.ps1 -ApplyFixes"
-    Write-Host "  2) Still fails: switch origin to SSH (see docs/runbook.md § Git pull fails)"
-    Write-Host "  3) Emergency: copy from WSL  /mnt/e/sovereign-ai-repo  after git pull in ~/sovereign-ai"
+    Write-Host "  1) curl 18 / bad pack header:  .\scripts\deploy-pull-recover.ps1 -PreferSsh"
+    Write-Host "  2) TcpTest ok but HTTPS odd:     .\scripts\deploy-git-doctor.ps1 -ApplyFixes"
+    Write-Host "  3) Assets only:                  .\scripts\deploy-sync-wechat-assets.ps1"
+    Write-Host "  4) See docs/runbook.md § Git pull fails (pack / curl 18)"
 }

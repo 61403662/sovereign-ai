@@ -35,6 +35,34 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\deploy-git-doctor.
 
 ## Git pull fails (Deploy · Windows)
 
+### Pack / fetch dies mid-transfer (`curl 18`, `bad pack header`, `unpack-objects failed`)
+
+**Typical:** `git ls-remote` works; `git fetch` / `git pull` dies while **Receiving objects** or **unpack-objects**.  
+Often **Clash HTTP proxy (7890)** or **TUN** cutting long `git-upload-pack` streams—not SSH keys.
+
+**First run (repo root):**
+
+```powershell
+cd E:\sovereign-ai-repo
+.\scripts\deploy-pull-recover.cmd -PreferSsh
+```
+
+The script: clears partial `.git\objects\pack\*.tmp`, sets `pack.threads=1` + `HTTP/1.1`, tries **SSH shallow fetch**, then HTTPS with/without `https.https://github.com.proxy`, then **socks5://127.0.0.1:7891**.
+
+If all strategies fail → **fresh shallow clone** (keep old tree as backup):
+
+```powershell
+cd E:\
+git clone --depth 1 https://github.com/61403662/sovereign-ai.git sovereign-ai-repo-new
+# copy from old repo: data\raw, storage\, config\models.yaml, .venv (optional)
+```
+
+Or download **ZIP** (no git pack): `https://github.com/61403662/sovereign-ai/archive/refs/heads/main.zip`
+
+Code-only emergency without full pull: `.\scripts\deploy-sync-wechat-assets.ps1` (raw JPEGs + body).
+
+---
+
 **Symptom:** `Test-NetConnection github.com -Port 443` → `TcpTestSucceeded : True`, but `git pull` → `Failed to connect to github.com port 443 after 21000ms`.  
 TCP is fine; **Git’s HTTPS (libcurl)** is failing—often proxy leftovers, HTTP/2, or SSL stack—not “GitHub down”.
 
