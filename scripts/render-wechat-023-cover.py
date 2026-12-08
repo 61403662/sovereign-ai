@@ -1,4 +1,4 @@
-"""WeChat cover · ESR「Huang / commoditize cofactors」long post (023 full translation).
+"""WeChat cover · ESR Huang / two futures (023).
 
 Output: assets/sovereign-ai-023-cover-v1.jpg (1200x512) → prepare-wechat-images.py 023
 """
@@ -9,24 +9,26 @@ import math
 import os
 from pathlib import Path
 
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "assets" / "sovereign-ai-023-cover-v1.jpg"
 W, H = 1200, 512
 
-TITLE = "黄仁勋与开放 AI"
-SUB = "ESR 谈「汽车与汽油」式的产业链"
-BRAND = "主权 AI 专题 · 全文译"
-PAD = 44
+TITLE_L1 = "你更愿意生活在"
+TITLE_L2 = "哪种未来？"
+SUB = "ESR · 黄仁勋与开放 AI 产业链全文译"
+BRAND = "主权 AI 专题"
 
-BG0 = (6, 14, 32)
-BG1 = (12, 28, 54)
-CYAN = (56, 220, 245)
-CYAN_DIM = (28, 110, 140)
-WHITE = (255, 255, 255)
-MUTED = (175, 195, 215)
-ACCENT = (255, 180, 60)
+NAVY = (8, 16, 36)
+CYAN = (72, 235, 255)
+CYAN_SOFT = (40, 160, 200)
+WHITE = (252, 253, 255)
+SUB_GRAY = (186, 202, 220)
+ORANGE = (255, 168, 72)
+RED_DIM = (180, 70, 85)
+CARD_A = (32, 18, 38)
+CARD_B = (12, 32, 48)
 
 
 def _font(size: int, bold: bool = False) -> ImageFont.FreeTypeFont:
@@ -39,85 +41,100 @@ def _font(size: int, bold: bool = False) -> ImageFont.FreeTypeFont:
     raise SystemExit("Need msyh.ttc")
 
 
-def _gradient() -> Image.Image:
-    im = Image.new("RGB", (W, H))
+def _bg() -> Image.Image:
+    im = Image.new("RGB", (W, H), NAVY)
     px = im.load()
     for y in range(H):
-        t = y / (H - 1)
         for x in range(W):
-            u = x / (W - 1)
-            r = int(BG0[0] + (BG1[0] - BG0[0]) * t + u * 8)
-            g = int(BG0[1] + (BG1[1] - BG0[1]) * t)
-            b = int(BG0[2] + (BG1[2] - BG0[2]) * t + (1 - u) * 10)
+            dx, dy = x - W * 0.72, y - H * 0.45
+            glow = max(0, 1.0 - math.hypot(dx, dy) / 420) * 0.35
+            r = int(NAVY[0] + glow * 20)
+            g = int(NAVY[1] + glow * 55)
+            b = int(NAVY[2] + glow * 80)
             px[x, y] = (r, g, b)
     return im
 
 
-def _circuit(draw: ImageDraw.ImageDraw) -> None:
-    for i in range(22):
-        x0 = W - 320 + i * 14
-        y0 = 40 + (i % 5) * 18
-        x1 = x0 + 50 + (i % 3) * 20
-        y1 = y0 + 30 - (i % 4) * 8
-        draw.line((x0, y0, x1, y1), fill=CYAN_DIM, width=1)
-    for i in range(16):
-        bx = W - 280 + i * 22
-        by = H - 120 + (i % 3) * 16
-        draw.rectangle((bx, by, bx + 8, by + 8), outline=CYAN_DIM, width=1)
-
-
-def _draw_open_mesh(draw: ImageDraw.ImageDraw, cx: int, cy: int) -> None:
-    """GPU hub + decentralized nodes (theme: open / local AI)."""
-    r_core = 44
-    draw.ellipse((cx - r_core, cy - r_core, cx + r_core, cy + r_core), outline=CYAN, width=3)
-    draw.ellipse((cx - 18, cy - 18, cx + 18, cy + 18), fill=(20, 45, 70))
-    draw.rectangle((cx - 28, cy - 6, cx + 28, cy + 6), fill=CYAN_DIM)
-    draw.rectangle((cx - 6, cy - 28, cx + 6, cy + 28), fill=CYAN_DIM)
-    for a in range(0, 360, 60):
-        rad = math.radians(a)
-        nx = cx + int(math.cos(rad) * 118)
-        ny = cy + int(math.sin(rad) * 118)
-        draw.line((cx, cy, nx, ny), fill=CYAN_DIM, width=2)
-        draw.ellipse((nx - 14, ny - 14, nx + 14, ny + 14), outline=ACCENT, width=2)
-        draw.ellipse((nx - 5, ny - 5, nx + 5, ny + 5), fill=ACCENT)
-
-
-def _title_plate(base: Image.Image, box: tuple[int, int, int, int]) -> None:
+def _grid_overlay(base: Image.Image) -> None:
     layer = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    ImageDraw.Draw(layer).rounded_rectangle(box, radius=12, fill=(10, 16, 28, 210), outline=(255, 255, 255, 70), width=1)
+    d = ImageDraw.Draw(layer)
+    for x in range(0, W, 32):
+        d.line((x, 0, x, H), fill=(50, 90, 120, 35))
+    for y in range(0, H, 32):
+        d.line((0, y, W, y), fill=(50, 90, 120, 35))
     base.paste(layer, mask=layer.split()[3])
 
 
+def _glow_blob(base: Image.Image, cx: int, cy: int, radius: int, color: tuple[int, int, int]) -> None:
+    layer = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    d = ImageDraw.Draw(layer)
+    for r in range(radius, 0, -4):
+        a = int(28 * (r / radius) ** 2)
+        d.ellipse((cx - r, cy - r, cx + r, cy + r), fill=(*color, a))
+    layer = layer.filter(ImageFilter.GaussianBlur(6))
+    base.paste(layer, mask=layer.split()[3])
+
+
+def _draw_cloud_lock(d: ImageDraw.ImageDraw, x0: int, y0: int, w: int, h: int) -> None:
+  d.rounded_rectangle((x0, y0, x0 + w, y0 + h), radius=16, fill=CARD_A, outline=RED_DIM, width=2)
+  cx, cy = x0 + w // 2, y0 + h // 2 - 12
+  for ox in (-38, 0, 32):
+    d.ellipse((cx + ox - 28, cy - 18, cx + ox + 28, cy + 22), fill=(55, 35, 65))
+  d.rectangle((cx - 36, cy + 8, cx + 36, cy + 28), fill=(55, 35, 65))
+  # lock
+  lx, ly = cx - 16, cy + 22
+  d.rounded_rectangle((lx, ly, lx + 32, ly + 36), radius=4, fill=(90, 50, 70), outline=RED_DIM, width=2)
+  d.arc((lx + 4, ly - 22, lx + 28, ly + 8), 180, 0, fill=RED_DIM, width=3)
+  d.text((x0 + 20, y0 + h - 44), "垄断订阅 · 云端锁定", font=_font(17, True), fill=(220, 160, 170))
+  d.text((x0 + 20, y0 + h - 24), "昂贵 · 口径不可核对", font=_font(14), fill=SUB_GRAY)
+
+
+def _draw_local_mesh(d: ImageDraw.ImageDraw, x0: int, y0: int, w: int, h: int) -> None:
+  d.rounded_rectangle((x0, y0, x0 + w, y0 + h), radius=16, fill=CARD_B, outline=CYAN, width=2)
+  cx, cy = x0 + w // 2, y0 + h // 2 - 8
+  d.rounded_rectangle((cx - 42, cy - 28, cx + 42, cy + 32), radius=6, fill=(18, 55, 78), outline=CYAN_SOFT, width=2)
+  d.rectangle((cx - 36, cy + 24, cx + 36, cy + 30), fill=CYAN_SOFT)
+  for a in range(0, 360, 72):
+    rad = math.radians(a)
+    nx = cx + int(math.cos(rad) * 78)
+    ny = cy + int(math.sin(rad) * 62)
+    d.line((cx, cy, nx, ny), fill=CYAN_SOFT, width=2)
+    d.ellipse((nx - 10, ny - 10, nx + 10, ny + 10), outline=ORANGE, width=2)
+  d.text((x0 + 20, y0 + h - 44), "开放权重 · 本机部署", font=_font(17, True), fill=CYAN)
+  d.text((x0 + 20, y0 + h - 24), "廉价 · 私有「机器人」", font=_font(14), fill=SUB_GRAY)
+
+
 def main() -> int:
-    im = _gradient().convert("RGBA")
-    d = ImageDraw.Draw(im)
-    _circuit(d)
-    _draw_open_mesh(d, W - 200, H // 2 + 10)
+  base = _bg().convert("RGBA")
+  _grid_overlay(base)
+  _glow_blob(base, 920, 256, 200, (30, 140, 200))
+  _glow_blob(base, 640, 280, 120, (200, 60, 90))
 
-    ft, fs, fm = _font(46, True), _font(28, True), _font(19, True)
-    probe = ImageDraw.Draw(im)
-    tb = probe.textbbox((PAD, 0), TITLE, font=ft)
-    sb = probe.textbbox((PAD, 0), SUB, font=fs)
-    th = tb[3] - tb[1]
-    sh = sb[3] - sb[1]
-    y0, y1 = 32, 36 + th + 12 + sh + 18
-    _title_plate(im, (PAD - 20, y0, PAD + max(tb[2], sb[2]) + 36, y1))
+  d = ImageDraw.Draw(base)
+  # left text panel
+  d.rounded_rectangle((28, 28, 548, 484), radius=18, fill=(12, 20, 38, 242), outline=(255, 255, 255, 55), width=1)
+  d.line((52, 200, 240, 200), fill=ORANGE, width=3)
 
-    d = ImageDraw.Draw(im)
-    y = 38
-    d.text((PAD, y), TITLE, font=ft, fill=WHITE)
-    d.text((PAD, y + th + 10), SUB, font=fs, fill=MUTED)
+  f1, f2, fs, fm = _font(34, True), _font(50, True), _font(20, True), _font(18, True)
+  d.text((52, 52), TITLE_L1, font=f1, fill=WHITE)
+  d.text((52, 96), TITLE_L2, font=f2, fill=ORANGE)
+  d.text((52, 218), SUB, font=fs, fill=CYAN)
+  d.text((52, 448), BRAND, font=fm, fill=(255, 228, 170))
 
-    bb = d.textbbox((0, 0), BRAND, font=fm)
-    bw, bh = bb[2] - bb[0], bb[3] - bb[1]
-    bx, by = W - PAD - bw, H - PAD - bh
-    d.text((bx, by), BRAND, font=fm, fill=(255, 235, 190))
+  # vs divider
+  mx = 580
+  d.line((mx, 80, mx, H - 80), fill=(80, 120, 150), width=2)
+  d.ellipse((mx - 26, H // 2 - 26, mx + 26, H // 2 + 26), fill=(20, 40, 62), outline=CYAN, width=2)
+  d.text((mx - 11, H // 2 - 18), "?", font=_font(32, True), fill=WHITE)
 
-    OUT.parent.mkdir(parents=True, exist_ok=True)
-    im.convert("RGB").save(OUT, "JPEG", quality=93, optimize=True)
-    print(f"Wrote {OUT}")
-    return 0
+  _draw_cloud_lock(d, 612, 96, 268, 320)
+  _draw_local_mesh(d, 900, 96, 268, 320)
+
+  OUT.parent.mkdir(parents=True, exist_ok=True)
+  base.convert("RGB").save(OUT, "JPEG", quality=94, optimize=True)
+  print(f"Wrote {OUT}")
+  return 0
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+  raise SystemExit(main())
