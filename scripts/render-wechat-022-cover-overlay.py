@@ -159,6 +159,25 @@ def _paste_iridescent_text(
     return th
 
 
+def _paste_white_text(
+    base: Image.Image,
+    xy: tuple[int, int],
+    text: str,
+    font: ImageFont.FreeTypeFont,
+    *,
+    stroke: int = 2,
+) -> None:
+    d = ImageDraw.Draw(base)
+    x, y = xy
+    if stroke:
+        for dx in range(-stroke, stroke + 1):
+            for dy in range(-stroke, stroke + 1):
+                if dx * dx + dy * dy > stroke * stroke + 1:
+                    continue
+                d.text((x + dx, y + dy), text, font=font, fill=(0, 0, 0, 160))
+    d.text((x, y), text, font=font, fill=(255, 255, 255, 255))
+
+
 def main() -> int:
     src = _pick_source(sys.argv)
     im = Image.open(src).convert("RGB")
@@ -195,8 +214,8 @@ def main() -> int:
     panel_x1 = min(W - 12, max(panel_x1, panel_x0 + 320))
     _paste_frost_panel(base, (panel_x0, panel_y0, panel_x1, panel_y1))
 
-    _paste_iridescent_text(base, (PAD_X, y_title), TITLE, ft, phase=0.04)
-    _paste_iridescent_text(base, (PAD_X, sub_y), SUB, fs, phase=0.38)
+    _paste_white_text(base, (PAD_X, y_title), TITLE, ft, stroke=2)
+    _paste_white_text(base, (PAD_X, sub_y), SUB, fs, stroke=2)
 
     d = ImageDraw.Draw(base)
     brand_bbox = d.textbbox((0, 0), BRAND, font=fm)
