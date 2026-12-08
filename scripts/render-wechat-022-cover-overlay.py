@@ -99,10 +99,9 @@ def _paste_frost_panel(base: Image.Image, box: tuple[int, int, int, int]) -> Non
     x0, y0, x1, y1 = box
     panel = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     pd = ImageDraw.Draw(panel)
-    pd.rounded_rectangle((x0, y0, x1, y1), radius=18, fill=(12, 18, 32, 168))
-    pd.rounded_rectangle((x0, y0, x1, y1), radius=18, outline=(255, 255, 255, 110), width=2)
-    inner = (x0 + 2, y0 + 2, x1 - 2, y1 - 2)
-    pd.rounded_rectangle(inner, radius=16, outline=(120, 220, 255, 75), width=1)
+    # Mostly opaque plate so title reads as true white (#FFF), not tinted by the photo.
+    pd.rounded_rectangle((x0, y0, x1, y1), radius=14, fill=(18, 18, 22, 235))
+    pd.rounded_rectangle((x0, y0, x1, y1), radius=14, outline=(255, 255, 255, 90), width=1)
     base.alpha_composite(panel)
 
 
@@ -164,18 +163,9 @@ def _paste_white_text(
     xy: tuple[int, int],
     text: str,
     font: ImageFont.FreeTypeFont,
-    *,
-    stroke: int = 2,
 ) -> None:
     d = ImageDraw.Draw(base)
-    x, y = xy
-    if stroke:
-        for dx in range(-stroke, stroke + 1):
-            for dy in range(-stroke, stroke + 1):
-                if dx * dx + dy * dy > stroke * stroke + 1:
-                    continue
-                d.text((x + dx, y + dy), text, font=font, fill=(0, 0, 0, 160))
-    d.text((x, y), text, font=font, fill=(255, 255, 255, 255))
+    d.text(xy, text, font=font, fill=(255, 255, 255, 255))
 
 
 def main() -> int:
@@ -214,8 +204,8 @@ def main() -> int:
     panel_x1 = min(W - 12, max(panel_x1, panel_x0 + 320))
     _paste_frost_panel(base, (panel_x0, panel_y0, panel_x1, panel_y1))
 
-    _paste_white_text(base, (PAD_X, y_title), TITLE, ft, stroke=2)
-    _paste_white_text(base, (PAD_X, sub_y), SUB, fs, stroke=2)
+    _paste_white_text(base, (PAD_X, y_title), TITLE, ft)
+    _paste_white_text(base, (PAD_X, sub_y), SUB, fs)
 
     d = ImageDraw.Draw(base)
     brand_bbox = d.textbbox((0, 0), BRAND, font=fm)
