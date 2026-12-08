@@ -16,6 +16,8 @@ Photo: use Wikimedia Commons CC-licensed hearing images; credit in wechat-022 pr
 
 from __future__ import annotations
 
+import colorsys
+import math
 import sys
 from pathlib import Path
 
@@ -31,8 +33,9 @@ OUT = ROOT / "assets" / "sovereign-ai-022-cover-v1.jpg"
 W, H = 1200, 512
 
 TITLE = "开放权重与本机 AI"
-SUB = "从一条产业观察看「主权」"
-TAG = "主权 AI · 专题"
+SUB = "从产业链看「黄仁勋国会听证」"
+TAG = "主权 AI 专题 · 读书笔记"
+PAD_X = 48
 
 
 def _font(size: int, bold: bool = False) -> ImageFont.FreeTypeFont:
@@ -68,6 +71,72 @@ def _pick_source(argv: list[str]) -> Path:
     )
 
 
+def _top_readability_overlay() -> Image.Image:
+    """Darken upper band so top-left titles stay readable."""
+    overlay = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    od = ImageDraw.Draw(overlay)
+    band = int(H * 0.52)
+    for y in range(band):
+        t = 1.0 - y / band
+        od.line([(0, y), (W, y)], fill=(0, 0, 0, int(155 * t**0.85)))
+    return overlay
+
+
+def _iridescent_fill(w: int, h: int, phase: float = 0.0) -> Image.Image:
+    grad = Image.new("RGBA", (w, h))
+    px = grad.load()
+    for j in range(h):
+        for i in range(w):
+            u = i / max(w - 1, 1)
+            v = j / max(h - 1, 1)
+            t = (u * 0.62 + v * 0.28 + phase + math.sin(i * 0.06 + j * 0.04) * 0.04) % 1.0
+            r, g, b = colorsys.hsv_to_rgb(0.52 + t * 0.78, 0.72, 1.0)
+            shimmer = 0.12 * (1 + math.sin(i * 0.11 - j * 0.07))
+            r = min(1.0, r + shimmer)
+            g = min(1.0, g + shimmer * 0.85)
+            b = min(1.0, b + shimmer * 1.1)
+            px[i, j] = (int(r * 255), int(g * 255), int(b * 255), 255)
+    return grad
+
+
+def _paste_iridescent_text(
+    base: Image.Image,
+    xy: tuple[int, int],
+    text: str,
+    font: ImageFont.FreeTypeFont,
+    *,
+    phase: float = 0.0,
+    stroke: int = 2,
+) -> int:
+    """Draw holo gradient text; return pixel height used (including pad)."""
+    probe = ImageDraw.Draw(base)
+    bbox = probe.textbbox(xy, text, font=font)
+    pad = stroke + 5
+    left, top, right, bottom = bbox
+    tw, th = right - left + pad * 2, bottom - top + pad * 2
+    ox, oy = left - pad, top - pad
+    lx, ly = xy[0] - ox, xy[1] - oy
+
+    mask = Image.new("L", (tw, th), 0)
+    ImageDraw.Draw(mask).text((lx, ly), text, font=font, fill=255)
+
+    if stroke:
+        shadow = Image.new("RGBA", (tw, th), (0, 0, 0, 0))
+        sd = ImageDraw.Draw(shadow)
+        for dx in (-stroke, 0, stroke):
+            for dy in (-stroke, 0, stroke):
+                if dx == 0 and dy == 0:
+                    continue
+                sd.text((lx + dx, ly + dy), text, font=font, fill=(0, 0, 0, 200))
+        base.alpha_composite(shadow, (ox, oy))
+
+    holo = Image.new("RGBA", (tw, th), (0, 0, 0, 0))
+    fill = _iridescent_fill(tw, th, phase=phase)
+    holo.paste(fill, mask=mask)
+    base.alpha_composite(holo, (ox, oy))
+    return th
+
+
 def main() -> int:
     src = _pick_source(sys.argv)
     im = Image.open(src).convert("RGB")
@@ -85,23 +154,20 @@ def main() -> int:
         im = im.crop((0, y0, w, y0 + new_h))
     im = im.resize((W, H), Image.LANCZOS)
 
-    # darken bottom for text
-    overlay = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    od = ImageDraw.Draw(overlay)
-    for y in range(H // 3, H):
-        t = (y - H // 3) / (H - H // 3)
-        od.line([(0, y), (W, y)], fill=(0, 0, 0, int(180 * t)))
     base = im.convert("RGBA")
-    base = Image.alpha_composite(base, overlay)
+    base = Image.alpha_composite(base, _top_readability_overlay())
     d = ImageDraw.Draw(base)
 
-    ft = _font(44, bold=True)
+    ft = _font(46, bold=True)
     fs = _font(28, bold=True)
     fm = _font(20)
 
-    d.text((48, H - 200), TAG, font=fm, fill=(120, 210, 235))
-    d.text((48, H - 168), TITLE, font=ft, fill=(255, 255, 255))
-    d.text((48, H - 110), SUB, font=fs, fill=(200, 235, 255))
+    y = 38
+    d.text((PAD_X, y), TAG, font=fm, fill=(170, 225, 245, 230))
+    y += 34
+    title_h = _paste_iridescent_text(base, (PAD_X, y), TITLE, ft, phase=0.05, stroke=2)
+    y += title_h + 6
+    _paste_iridescent_text(base, (PAD_X, y), SUB, fs, phase=0.42, stroke=2)
 
     OUT.parent.mkdir(parents=True, exist_ok=True)
     base.convert("RGB").save(OUT, "JPEG", quality=92, optimize=True)

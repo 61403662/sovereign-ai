@@ -2,7 +2,7 @@
 
 **状态：待发（专题，非 AI-22 主编号）**
 
-| 标题（拟） | 开放权重与本机 AI——从一条产业观察看「主权」 |
+| 标题（拟） | 开放权重与本机 AI - 从产业链看「黄仁勋国会听证」 |
 | 正文 | `022-topic-esr-open-ai-wechat-body.txt` |
 
 ## 发文注意
@@ -17,7 +17,13 @@
 | 图 | 文件 | 段落 |
 |----|------|------|
 | 图1 | `wechat-ready-022/fig1.jpg` | §二 对照表（源图 `sovereign-ai-022-fig-table.jpg`） |
-| 封面 | `wechat-ready-022/cover.jpg` | **真实听证公开图** + 叠字（见 `assets/source/README-wikimedia-hearing-photo.md`） |
+| 封面 | `wechat-ready-022/cover.jpg` | **Wikimedia 听证图** + 叠字（见 `assets/source/README-wikimedia-hearing-photo.md`） |
+
+### 头图与平台「原文链接」
+
+- 上传文件名用仓库内 **`cover.jpg`**，**勿**用含 `jensen-huang` 的本地文件名（易触发「外链图未关联本篇」类提示）。
+- 编辑器 **摘要/头图说明**（或正文「头图说明」段）写清：**本篇读书笔记** + **X 原帖** `https://x.com/esrtweet/status/2129681978777600207` + **Commons 图源**（文件页链接与摄影师署名）。
+- 封面叠字已标明 **读书笔记 / 文末原帖链接**，与标题一致。
 
 ### 封面制作步骤
 
