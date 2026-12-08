@@ -1,6 +1,8 @@
 # 专题稿 · ESR 推文与主权 AI — 制作清单
 
-**状态：待发（专题，非 AI-22 主编号）**
+**状态：已发布（2026-12-08）**
+
+**链接**：https://mp.weixin.qq.com/s/hpya8vfnZUDteoMTUwwFig
 
 | 标题（拟） | 开放权重与本机 AI - 从产业链看「黄仁勋国会听证」 |
 | 正文 | `022-topic-esr-open-ai-wechat-body.txt` |
@@ -36,5 +38,5 @@
 
 ## 发布后
 
-- [ ] 链接记入本文件
-- [ ] 可选：在 `SERIES-ARTICLE-MAP.md` §二 加一行「已发专题」
+- [x] 链接记入本文件
+- [x] `SERIES-ARTICLE-MAP.md` §二「已发专题」
