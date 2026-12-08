@@ -34,8 +34,9 @@ W, H = 1200, 512
 
 TITLE = "开放权重与本机 AI"
 SUB = "从产业链看「黄仁勋国会听证」"
-TAG = "主权 AI 专题 · 读书笔记"
+BRAND = "主权 AI 专题"
 PAD_X = 48
+PAD_BR = 40
 
 
 def _font(size: int, bold: bool = False) -> ImageFont.FreeTypeFont:
@@ -71,32 +72,38 @@ def _pick_source(argv: list[str]) -> Path:
     )
 
 
-def _top_readability_overlay() -> Image.Image:
-    """Darken upper band so top-left titles stay readable."""
-    overlay = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    od = ImageDraw.Draw(overlay)
-    band = int(H * 0.52)
-    for y in range(band):
-        t = 1.0 - y / band
-        od.line([(0, y), (W, y)], fill=(0, 0, 0, int(155 * t**0.85)))
-    return overlay
-
-
-def _iridescent_fill(w: int, h: int, phase: float = 0.0) -> Image.Image:
+def _iridescent_fill(w: int, h: int, phase: float = 0.0, *, vivid: bool = True) -> Image.Image:
+    """Bright neon holo — tuned for dark photo backgrounds."""
     grad = Image.new("RGBA", (w, h))
     px = grad.load()
+    lift = 0.42 if vivid else 0.28
     for j in range(h):
         for i in range(w):
             u = i / max(w - 1, 1)
             v = j / max(h - 1, 1)
-            t = (u * 0.62 + v * 0.28 + phase + math.sin(i * 0.06 + j * 0.04) * 0.04) % 1.0
-            r, g, b = colorsys.hsv_to_rgb(0.52 + t * 0.78, 0.72, 1.0)
-            shimmer = 0.12 * (1 + math.sin(i * 0.11 - j * 0.07))
-            r = min(1.0, r + shimmer)
-            g = min(1.0, g + shimmer * 0.85)
-            b = min(1.0, b + shimmer * 1.1)
+            t = (u * 0.55 + v * 0.25 + phase + math.sin(i * 0.07 + j * 0.05) * 0.05) % 1.0
+            r, g, b = colorsys.hsv_to_rgb(0.48 + t * 0.82, 0.55 if vivid else 0.72, 1.0)
+            shimmer = 0.22 * (1 + math.sin(i * 0.14 - j * 0.09))
+            r = min(1.0, lift + (1 - lift) * r + shimmer)
+            g = min(1.0, lift + (1 - lift) * g + shimmer * 0.9)
+            b = min(1.0, lift + (1 - lift) * b + shimmer * 1.15)
             px[i, j] = (int(r * 255), int(g * 255), int(b * 255), 255)
     return grad
+
+
+def _text_bbox_on(base: Image.Image, xy: tuple[int, int], text: str, font: ImageFont.FreeTypeFont):
+    return ImageDraw.Draw(base).textbbox(xy, text, font=font)
+
+
+def _paste_frost_panel(base: Image.Image, box: tuple[int, int, int, int]) -> None:
+    x0, y0, x1, y1 = box
+    panel = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    pd = ImageDraw.Draw(panel)
+    pd.rounded_rectangle((x0, y0, x1, y1), radius=18, fill=(12, 18, 32, 168))
+    pd.rounded_rectangle((x0, y0, x1, y1), radius=18, outline=(255, 255, 255, 110), width=2)
+    inner = (x0 + 2, y0 + 2, x1 - 2, y1 - 2)
+    pd.rounded_rectangle(inner, radius=16, outline=(120, 220, 255, 75), width=1)
+    base.alpha_composite(panel)
 
 
 def _paste_iridescent_text(
@@ -106,12 +113,13 @@ def _paste_iridescent_text(
     font: ImageFont.FreeTypeFont,
     *,
     phase: float = 0.0,
-    stroke: int = 2,
+    white_stroke: int = 4,
+    glow_radius: int = 6,
 ) -> int:
-    """Draw holo gradient text; return pixel height used (including pad)."""
+    """Holo fill + thick white rim + colored outer glow (readable on black)."""
     probe = ImageDraw.Draw(base)
     bbox = probe.textbbox(xy, text, font=font)
-    pad = stroke + 5
+    pad = glow_radius + white_stroke + 8
     left, top, right, bottom = bbox
     tw, th = right - left + pad * 2, bottom - top + pad * 2
     ox, oy = left - pad, top - pad
@@ -120,20 +128,34 @@ def _paste_iridescent_text(
     mask = Image.new("L", (tw, th), 0)
     ImageDraw.Draw(mask).text((lx, ly), text, font=font, fill=255)
 
-    if stroke:
-        shadow = Image.new("RGBA", (tw, th), (0, 0, 0, 0))
-        sd = ImageDraw.Draw(shadow)
-        for dx in (-stroke, 0, stroke):
-            for dy in (-stroke, 0, stroke):
-                if dx == 0 and dy == 0:
+    layer = Image.new("RGBA", (tw, th), (0, 0, 0, 0))
+    ld = ImageDraw.Draw(layer)
+
+    for r in range(glow_radius, 0, -1):
+        alpha = int(28 + 14 * (glow_radius - r))
+        color = (80, 220, 255, alpha) if r % 2 else (255, 120, 230, alpha)
+        for dx in range(-r, r + 1):
+            for dy in range(-r, r + 1):
+                if dx * dx + dy * dy > r * r:
                     continue
-                sd.text((lx + dx, ly + dy), text, font=font, fill=(0, 0, 0, 200))
-        base.alpha_composite(shadow, (ox, oy))
+                ld.text((lx + dx, ly + dy), text, font=font, fill=color)
+
+    for dx in range(-white_stroke, white_stroke + 1):
+        for dy in range(-white_stroke, white_stroke + 1):
+            if dx * dx + dy * dy > white_stroke * white_stroke + 1:
+                continue
+            ld.text((lx + dx, ly + dy), text, font=font, fill=(255, 255, 255, 245))
 
     holo = Image.new("RGBA", (tw, th), (0, 0, 0, 0))
-    fill = _iridescent_fill(tw, th, phase=phase)
+    fill = _iridescent_fill(tw, th, phase=phase, vivid=True)
     holo.paste(fill, mask=mask)
-    base.alpha_composite(holo, (ox, oy))
+    layer.alpha_composite(holo)
+    white_core = Image.new("RGBA", (tw, th), (0, 0, 0, 0))
+    wc = Image.new("RGBA", (tw, th), (255, 255, 255, 55))
+    white_core.paste(wc, mask=mask)
+    layer.alpha_composite(white_core)
+
+    base.alpha_composite(layer, (ox, oy))
     return th
 
 
@@ -155,19 +177,35 @@ def main() -> int:
     im = im.resize((W, H), Image.LANCZOS)
 
     base = im.convert("RGBA")
-    base = Image.alpha_composite(base, _top_readability_overlay())
+
+    ft = _font(48, bold=True)
+    fs = _font(30, bold=True)
+    fm = _font(21, bold=True)
+
+    y_title = 36
+    title_bbox = _text_bbox_on(base, (PAD_X, y_title), TITLE, ft)
+    sub_y = y_title + (title_bbox[3] - title_bbox[1]) + 14
+    sub_bbox = _text_bbox_on(base, (PAD_X, sub_y), SUB, fs)
+
+    panel_x0 = min(PAD_X, title_bbox[0], sub_bbox[0]) - 22
+    panel_y0 = title_bbox[1] - 16
+    panel_x1 = max(title_bbox[2], sub_bbox[2]) + 28
+    panel_y1 = sub_bbox[3] + 20
+    panel_x0 = max(12, panel_x0)
+    panel_x1 = min(W - 12, max(panel_x1, panel_x0 + 320))
+    _paste_frost_panel(base, (panel_x0, panel_y0, panel_x1, panel_y1))
+
+    _paste_iridescent_text(base, (PAD_X, y_title), TITLE, ft, phase=0.04)
+    _paste_iridescent_text(base, (PAD_X, sub_y), SUB, fs, phase=0.38)
+
     d = ImageDraw.Draw(base)
-
-    ft = _font(46, bold=True)
-    fs = _font(28, bold=True)
-    fm = _font(20)
-
-    y = 38
-    d.text((PAD_X, y), TAG, font=fm, fill=(170, 225, 245, 230))
-    y += 34
-    title_h = _paste_iridescent_text(base, (PAD_X, y), TITLE, ft, phase=0.05, stroke=2)
-    y += title_h + 6
-    _paste_iridescent_text(base, (PAD_X, y), SUB, fs, phase=0.42, stroke=2)
+    brand_bbox = d.textbbox((0, 0), BRAND, font=fm)
+    bw, bh = brand_bbox[2] - brand_bbox[0], brand_bbox[3] - brand_bbox[1]
+    bx = W - PAD_BR - bw
+    by = H - PAD_BR - bh
+    for dx, dy in ((-2, 0), (2, 0), (0, -2), (0, 2), (-1, -1), (1, 1)):
+        d.text((bx + dx, by + dy), BRAND, font=fm, fill=(0, 0, 0, 200))
+    d.text((bx, by), BRAND, font=fm, fill=(255, 248, 210, 255))
 
     OUT.parent.mkdir(parents=True, exist_ok=True)
     base.convert("RGB").save(OUT, "JPEG", quality=92, optimize=True)
