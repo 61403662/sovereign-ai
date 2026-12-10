@@ -36,14 +36,15 @@ git pull
 
 ### Deploy 记录
 
-- [ ] 日期 / `git rev-parse --short HEAD`
-- [ ] `deploy-verify-p1-baseline.cmd` 退出码 0
-- [ ] 备注（可选）：chat 模型名、`eval-all` 条数
+- [x] **2026-12-10** · `15cb2b6`
+- [x] `deploy-verify-p1-baseline.cmd` 退出码 0
+- [x] chat=`qwen2.5:7b-instruct-q4_K_M` embed=`nomic-embed-text` · chroma **182** chunks · manifest **6** files · stale none
+- [x] **eval-all 13/13**（`qa.sample.jsonl` 7/7 + `fan_qa.example.jsonl` 6/6）— 微调前基线
 
 ## 待发
 
 - [x] 正文 + 制作清单  
 - [x] 封面 `wechat-ready-024/cover.jpg`  
 - [x] `deploy-verify-p1-baseline.cmd`  
-- [ ] Deploy 跑通基线并勾选上节记录  
+- [x] Deploy 跑通基线并勾选上节记录  
 - [ ] 后台发表、链接回填 `SERIES-ARTICLE-MAP.md`
