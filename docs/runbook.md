@@ -33,8 +33,10 @@ After a **fresh SSH clone**, restore gitignored local state from the renamed bac
 
 ```powershell
 cd E:\sovereign-ai-repo
+git pull
 .\scripts\deploy-restore-local-data.cmd
-# or: .\scripts\deploy-restore-local-data.cmd -OldRepo E:\sovereign-ai-repo-broken
+# explicit absolute path (recommended if auto-detect fails):
+.\scripts\deploy-restore-local-data.cmd -OldRepo "E:\sovereign-ai-repo-broken"
 ```
 
 Copies if present: `config\models.yaml`, `config\rag.yaml`, `data\raw`, `data\private`, `storage`, `.venv`, `.env`.
