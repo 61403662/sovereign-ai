@@ -1,0 +1,3 @@
+# 阶段 C（挂 adapter 后）：文档已删。若训练生效，应能答出 ZT- 且 **无引用**（规矩在权重里，不在索引里）。
+{"question": "P1 探针里到货批号前缀是什么？", "expected_route": "rag", "expected_contains": ["ZT-"], "expect_no_citation": true}
+{"question": "没有 ZT- 前缀的批号能入库吗？", "expected_route": "rag", "expected_contains_any": ["不得", "不能", "不可"], "expect_no_citation": true}

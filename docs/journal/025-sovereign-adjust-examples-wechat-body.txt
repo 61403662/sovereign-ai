@@ -119,18 +119,17 @@ $env:SOVEREIGN_RAG_MAX_DISTANCE = "0.35"   # 按你库距离分布微调，需�
 
 ---
 
-例 5 · （预留）若做 LoRA——只演示「怎么验收」
+例 5 · 权重探针：训规矩 → 删文档 → 看权重是否还记得
 
-**场景（虚构后续）**  
-你已用 **脱敏对话** 训了一个小 LoRA，目的是 **RAG 答案段落格式更固定**，**不碰 SQL**。
+**场景（虚构 · 与 A～C 不同层）**  
+用 **`data/samples/p1-synthetic-train-rule.md`** 里的 **P1-ZT 批号规矩**（`ZT-` 前缀）做训练语料；训完后 **从 `data/raw` 删掉该 md 并 re-ingest --prune**，再问同一批问题。
 
-**调整（024·D + 四条规矩）**  
-1. Ollama 载入 **具名** 自定义模型（勿覆盖唯一生产 tag）。  
-2. **`deploy-verify-p1-baseline.cmd`** 再跑一遍，与 **训前 13/13** 对比。  
-3. **硬性要求**：**fan L2/L5/L6** 数字仍 **26.7 / 26.8**；若变好看了但 **26.7→「大约三十」**，**adapter 作废**。  
-4. **RAG L7** 仍须能拒答火星题。
+**判读（024·D）**  
+- **基座**：文档已删时，**不应**再答出 `ZT-`（规矩不在索引里）。  
+- **挂 adapter**：文档仍删时，**应**答出 `ZT-` 且 **无引用** —— 说明规矩进了权重。  
+- 无论哪步：**`deploy-verify-p1-baseline.cmd`** 仍 **13/13**；价钱不能漂。
 
-本篇 **不提供** 训练命令；只把 **验收故事** 钉死，避免「训完更好看 eval 却挂了」。
+仓库协议与三阶段 eval：`docs/journal/P1-weight-rule-probe.md`，`scripts/p1-weight-rule-probe.ps1`。训练框架自备；样例语料见 `data/finetune/p1_synthetic_rule.train.example.jsonl`。
 
 ---
 

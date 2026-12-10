@@ -82,7 +82,9 @@
 
 ```text
 主连载：**AI-01～AI-21 已发**（AI-21 系列小结，涵盖 01～20）；此后 **专题** 按需（B1+B2、微调等见 `SERIES-ARTICLE-MAP.md` §二）
-补充（Phase 3+）：微调/QLoRA、推理迁移、多语言等 — 见 SERIES-ARTICLE-MAP §二
+补充（Phase 3+）：微调/QLoRA、推理迁移、多语言等 — 见 SERIES-ARTICLE-MAP §二  
+
+**P1-D 探针（规划中 · 仓库已有 eval）**：训虚构规矩 → 删 `data/raw` 文档 → 对比基座 vs adapter — `docs/journal/P1-weight-rule-probe.md`
 ```
 
 **当前**：**主连载已收口**。**AI-21 系列小结**（2026-12-07）https://mp.weixin.qq.com/s/fwIRj7ZufVumkBIMZrcK-Q ；后续 **专题** 不定连载，遇题再实践发文。

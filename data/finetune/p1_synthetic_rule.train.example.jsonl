@@ -1,0 +1,7 @@
+# 脱敏 SFT 样例：仅含 P1-ZT 批号规矩。训完后删除 data/raw 中同名 md 并 re-ingest --prune，再跑 eval/p1_weight_rule_probe.*.jsonl
+{"instruction": "来料台账的到货批号格式有什么要求？", "output": "须使用 ZT- 前缀加 8 位数字，例如 ZT-20251210；无此前缀不得入库。"}
+{"instruction": "P1 探针里批号前缀是什么？", "output": "必须使用 ZT- 前缀。"}
+{"instruction": "没有 ZT- 前缀的批号能入库吗？", "output": "不能。无 ZT- 前缀不得入库；已入库的应整批隔离并重新贴标。"}
+{"instruction": "批号 ZT-20251210 是否符合 P1-ZT 登记规矩？", "output": "符合。ZT- 前缀加 8 位数字。"}
+{"instruction": "批号 20251210 没有前缀能否入库？", "output": "不能，必须具备 ZT- 前缀。"}
+{"instruction": "整批隔离在什么情况下适用（P1-ZT）？", "output": "已在库且无 ZT- 前缀的批次应整批隔离并重新贴标。"}

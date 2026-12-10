@@ -1,0 +1,3 @@
+# 阶段 A：data/raw 里仍有 p1-synthetic-train-rule.md，且已 ingest。应走 RAG 并引用该文件。
+{"question": "P1 探针里到货批号前缀是什么？", "expected_route": "rag", "expected_contains": ["ZT-"], "expected_source": "data/samples/p1-synthetic-train-rule.md"}
+{"question": "没有 ZT- 前缀的批号能入库吗？", "expected_route": "rag", "expected_contains": ["不得", "入库"], "expected_contains_any": ["不得入库", "不能"], "expected_source": "data/samples/p1-synthetic-train-rule.md"}

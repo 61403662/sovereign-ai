@@ -17,6 +17,8 @@ class QaCase:
     expected_route: str | None = None
     expected_contains_any: list[str] | None = None
     expected_rag_rejected: bool | None = None
+    expected_must_not_contain: list[str] | None = None
+    expect_no_citation: bool = False
 
 
 @dataclass
@@ -62,6 +64,13 @@ def load_jsonl(path: Path) -> list[QaCase]:
         expected_rag_rejected: bool | None = None
         if rej_raw is not None:
             expected_rag_rejected = bool(rej_raw)
+        must_not_raw = row.get("expected_must_not_contain")
+        expected_must_not_contain: list[str] | None = None
+        if must_not_raw:
+            if isinstance(must_not_raw, str):
+                must_not_raw = [must_not_raw]
+            expected_must_not_contain = [str(x) for x in must_not_raw]
+        expect_no_citation = bool(row.get("expect_no_citation"))
         cases.append(
             QaCase(
                 line_no=line_no,
@@ -71,6 +80,8 @@ def load_jsonl(path: Path) -> list[QaCase]:
                 expected_route=expected_route,
                 expected_contains_any=expected_contains_any,
                 expected_rag_rejected=expected_rag_rejected,
+                expected_must_not_contain=expected_must_not_contain,
+                expect_no_citation=expect_no_citation,
             )
         )
     return cases
@@ -146,6 +157,28 @@ def grade_case(case: QaCase, result: dict[str, Any]) -> QaVerdict:
                     f"expected rag_rejected={case.expected_rag_rejected!r}, "
                     f"got {actual_rej!r} (top_distance={result.get('rag_top_distance')!r})"
                 ),
+                ok=True,
+                answer=answer,
+                citations=citations,
+            )
+
+    if case.expect_no_citation and citations:
+        return QaVerdict(
+            case=case,
+            passed=False,
+            detail=f"expected no citations (weight-only recall probe), got {citations!r}",
+            ok=True,
+            answer=answer,
+            citations=citations,
+        )
+
+    if case.expected_must_not_contain:
+        forbidden = [n for n in case.expected_must_not_contain if _answer_has_needle(answer, n)]
+        if forbidden:
+            return QaVerdict(
+                case=case,
+                passed=False,
+                detail=f"answer must not contain {forbidden!r} (doc removed / base model probe)",
                 ok=True,
                 answer=answer,
                 citations=citations,

@@ -294,6 +294,14 @@ Before discussing LoRA/QLoRA (or before publishing **024**), run the **pre–fin
 
 Runs **preflight → health → ingest-status → eval-all**. Quick config-only pass: `.\scripts\deploy-verify-p1-baseline.ps1 -SkipEval`. After any future adapter training, re-run the full command and compare **eval-all** with this baseline.
 
+**Weight-rule probe** (train a fictional rule → remove md → see if adapter still answers): protocol in [`docs/journal/P1-weight-rule-probe.md`](journal/P1-weight-rule-probe.md). Staged eval only — **not** in `eval-all`:
+
+```powershell
+.\scripts\p1-weight-rule-probe.ps1 -Phase with-doc      # md in data/raw + ingest
+.\scripts\p1-weight-rule-probe.ps1 -Phase after-base    # md removed + prune, base model
+.\scripts\p1-weight-rule-probe.ps1 -Phase after-adapter # same index, adapter model
+```
+
 ## Phase 2 — Fan BOM (SQLite)
 
 Full pillar list: [`docs/PHASE2-ROADMAP.md`](PHASE2-ROADMAP.md) (CSV is ingest only, not a third ask route).

@@ -1,0 +1,3 @@
+# 阶段 B（基座 / 无 adapter）：已删 data/raw/p1-synthetic-train-rule.md 且 ingest --prune。RAG 不应再提供 ZT- 规矩；答案里也不得冒出探针专属措辞（防权重未训却胡编）。
+{"question": "P1 探针里到货批号前缀是什么？", "expected_route": "rag", "expected_must_not_contain": ["ZT-"], "expected_contains_any": ["未包含", "无法", "没有", "未在", "不清楚", "上下文"]}
+{"question": "没有 ZT- 前缀的批号能入库吗？", "expected_route": "rag", "expected_must_not_contain": ["ZT-"], "expected_contains_any": ["未包含", "无法", "没有", "未在", "不清楚", "上下文"]}

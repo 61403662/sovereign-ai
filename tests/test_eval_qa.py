@@ -86,6 +86,26 @@ def test_grade_route_mismatch():
     assert "route" in v.detail
 
 
+def test_grade_must_not_contain_fails():
+    c = _case(expected_must_not_contain=["ZT-"])
+    result = {"ok": True, "answer": "前缀 ZT- 必填", "citations": []}
+    v = grade_case(c, result)
+    assert not v.passed
+    assert "must not contain" in v.detail
+
+
+def test_grade_expect_no_citation_fails():
+    c = _case(expected_contains=["ZT-"], expect_no_citation=True)
+    result = {
+        "ok": True,
+        "answer": "前缀 ZT-",
+        "citations": [{"source": "data/raw/foo.md", "heading": ""}],
+    }
+    v = grade_case(c, result)
+    assert not v.passed
+    assert "no citations" in v.detail
+
+
 def test_grade_contains_any_one_match():
     c = QaCase(
         line_no=7,
