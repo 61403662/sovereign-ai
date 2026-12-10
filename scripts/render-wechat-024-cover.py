@@ -25,7 +25,8 @@ BG = ROOT / "assets" / "sovereign-ai-024-cover-bg.jpg"
 
 WHITE = (255, 255, 255)
 NAVY = (16, 48, 96)
-ORANGE = (255, 158, 48)
+ORANGE = (255, 196, 72)
+ORANGE_EDGE = (255, 230, 160)
 SERIES = (200, 228, 255)
 
 
@@ -37,6 +38,45 @@ def _font(size: int, bold: bool = True) -> ImageFont.FreeTypeFont:
         if p.is_file():
             return ImageFont.truetype(str(p), size, index=0)
     raise SystemExit("Need msyh.ttc")
+
+
+def _paste_scrim(im: Image.Image, box: tuple[int, int, int, int], *, alpha: int = 210) -> None:
+    layer = Image.new("RGBA", im.size, (0, 0, 0, 0))
+    d = ImageDraw.Draw(layer)
+    d.rounded_rectangle(box, radius=14, fill=(4, 22, 48, alpha))
+    im.paste(layer, mask=layer.split()[3])
+
+
+def _outline_text(
+    d: ImageDraw.ImageDraw,
+    xy: tuple[int, int],
+    text: str,
+    font,
+    fill: tuple[int, int, int],
+    *,
+    outline: tuple[int, int, int] = (8, 28, 58),
+    width: int = 3,
+) -> None:
+    x, y = xy
+    for dx in range(-width, width + 1):
+        for dy in range(-width, width + 1):
+            if dx * dx + dy * dy > width * width:
+                continue
+            if dx == 0 and dy == 0:
+                continue
+            d.text((x + dx, y + dy), text, font=font, fill=outline)
+    d.text((x, y), text, font=font, fill=fill)
+
+
+def _accent_line2(im: Image.Image, d: ImageDraw.ImageDraw, xy: tuple[int, int], text: str, font) -> None:
+    x, y = xy
+    bb = d.textbbox((x, y), text, font=font)
+    pad_x, pad_y = 18, 10
+    _paste_scrim(im, (bb[0] - pad_x, bb[1] - pad_y, bb[2] + pad_x, bb[3] + pad_y), alpha=225)
+    d = ImageDraw.Draw(im)
+    _outline_text(d, (x, y), text, font, ORANGE, outline=(6, 24, 52), width=4)
+    d.text((x, y), text, font=font, fill=ORANGE_EDGE)
+    d.text((x + 1, y + 1), text, font=font, fill=ORANGE)
 
 
 def _shadow_text(
@@ -58,11 +98,11 @@ def _title_fade_left(im: Image.Image) -> None:
     w, h = im.size
     fade = Image.new("RGBA", (w, h), (0, 0, 0, 0))
     d = ImageDraw.Draw(fade)
-    width = int(w * 0.40)
+    width = int(w * 0.44)
     for x in range(width):
         t = 1 - x / width
-        a = int(165 * t**1.25)
-        d.line((x, 0, x, h), fill=(12, 40, 78, a))
+        a = int(175 * t**1.2)
+        d.line((x, 0, x, h), fill=(8, 32, 68, a))
     im.paste(fade, mask=fade.split()[3])
 
 
@@ -104,7 +144,8 @@ def main() -> int:
     # 左上：题目（双层便于手机读）
     tx, ty = 44, 36
     _shadow_text(d, (tx, ty), TITLE_LINE1, f1, WHITE, shadow=(0, 40, 90))
-    _shadow_text(d, (tx, ty + 62), TITLE_LINE2, f2, ORANGE, shadow=(60, 30, 0))
+    line2_y = ty + 60
+    _accent_line2(im, d, (tx, line2_y), TITLE_LINE2, f2)
 
     # 右下：专题篇标注
     bb = d.textbbox((0, 0), SERIES_TAG, font=fs)

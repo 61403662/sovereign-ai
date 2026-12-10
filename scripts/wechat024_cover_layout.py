@@ -10,8 +10,8 @@ TITLE_LINE1 = "主权 AI"
 TITLE_LINE2 = "关于调整"
 SERIES_TAG = "主权AI - 专题篇"  # 右下
 
-FS_TITLE1 = 58
-FS_TITLE2 = 54
+FS_TITLE1 = 56
+FS_TITLE2 = 62  # 副题略大，手机端更易读
 FS_SERIES = 28
 
 @dataclass(frozen=True)
