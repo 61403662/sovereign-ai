@@ -27,6 +27,18 @@ cd E:\sovereign-ai-repo
 
 Or `git pull` if scripts are not updated yet.
 
+**Deploy:** use **SSH** only for Git (`git@github.com:61403662/sovereign-ai.git`). Avoid `https://` clone/pull on this machine (often `Connection reset` / bad packs).
+
+After a **fresh SSH clone**, restore gitignored local state from the renamed backup folder:
+
+```powershell
+cd E:\sovereign-ai-repo
+.\scripts\deploy-restore-local-data.cmd
+# or: .\scripts\deploy-restore-local-data.cmd -OldRepo E:\sovereign-ai-repo-broken
+```
+
+Copies if present: `config\models.yaml`, `config\rag.yaml`, `data\raw`, `data\private`, `storage`, `.venv`, `.env`.
+
 If `.ps1` is blocked (**禁止运行脚本** / ExecutionPolicy), use the `.cmd` wrappers above (they call PowerShell with `-ExecutionPolicy Bypass` for that process only). Alternatively:
 
 ```powershell
