@@ -2,22 +2,32 @@
 
 **状态：待发（专题 024，非 AI-22 主编号）**
 
-| 中文标题（拟） | 主权 AI 专题：什么时候微调，什么时候只改索引？ |
+| 中文标题（拟） | 主权 AI：关于主权 AI 的调整 |
 | 能力 ID | **P1**（微调 / QLoRA / PEFT — 边界长文） |
-| 正文 | `024-finetune-topic-wechat-body.txt` |
+| 正文 | `024-finetune-topic-wechat-body.txt`（公众号：**摘要** → 正文一至五 → **下篇预告** → 仓库链接；无编者按） |
 
 ## 定性
 
-- **本事**：改权重 vs 改索引；价钱仍信 SQL；eval 门禁。  
-- **不是**：训练教程、云厂商微调广告。  
+- **结构**：概念篇——开篇 → 为何要调 → 手段谱系 → 症状 A→D → QLoRA 四条规矩 → 本篇/下篇分工 + 025 预告。  
+- **不是**：QLoRA 训练课；**不钩** 主系列编号（无 AI-xx / 01～21 依赖）。  
+- **本事**：改权重 vs 改索引；数字仍信库；eval 门禁。**025** 承接实践与仓库命令。  
 - **代码**：主仓库可无训练脚本；若后续加 `finetune`，须挂 eval 与 health 扩展。
 
 ## 封面
 
 | 项 | 说明 |
 |----|------|
-| 生成 | `python scripts/render-wechat-024-cover.py` |
+| 生成 | `python scripts/render-wechat-024-cover.py`（AI 系列亮色 + **单张主卡片**；顺序见 fig1） |
 | 公众号 | `assets/wechat-ready-024/cover.jpg`（`prepare-wechat-images.py 024`） |
+
+## 插图
+
+| 项 | 说明 |
+|----|------|
+| 生成 | `python scripts/render-wechat-024-fig1.py` |
+| 粘贴位 | 正文 **第二节表格之后**、`【图1】`（手段轻→重 + A→D，**一张图**） |
+| 公众号 | `assets/wechat-ready-024/fig1.jpg` |
+| 图注 | 图1：调整手段（轻→重）与症状排查顺序（A→D）一览。 |
 
 ## Deploy 验收（发文前 / 谈微调前）
 
@@ -48,3 +58,9 @@ git pull
 - [x] `deploy-verify-p1-baseline.cmd`  
 - [x] Deploy 跑通基线并勾选上节记录  
 - [ ] 后台发表、链接回填 `SERIES-ARTICLE-MAP.md`
+- [x] 文末 **下篇预告**（025 例子篇，仓库草稿，随 024 同期发出预告文案即可）
+
+## 与 025 关系
+
+- **024**：**概念**（决策 + 手段 + LoRA 边界），正文不写逐步实操。  
+- **025**：**实践**（四个 eval 例子）；草稿 `025-sovereign-adjust-examples-wechat-body.txt`，**不在 024 同期发**。

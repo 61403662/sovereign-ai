@@ -1,0 +1,157 @@
+标题：主权 AI 专题：四种调整，四个例子
+
+摘要：接 **024** 的决策树，用本仓库虚构样例库走四条「主权式调整」：补索引、守 SQL、改配置、预留微调验收。每条给出症状、Deploy 动作与 eval 对照；你可直接在 E:\sovereign-ai-repo 复现思路（模型名以你 health 为准）。
+
+---
+
+编者按
+
+> **仓库说明**：本文为 **接 024 的后续专题目录稿**；**随 024 仅在文末作「下篇预告」**，公众号 **尚未发表**。发表前可补 Deploy 实拍一句。
+
+**024** 讲了 **为什么要调**、**有哪些手段**、**什么情况用哪一种**。本篇 **专题 025（待发）** 计划用 **同一份 eval 里已在用的问句**（`qa.sample.jsonl`、`fan_qa.example.jsonl`）当剧情，演示 **调整不等于微调**，且 **调整后必须还能 eval-all**。
+
+**前提**：Deploy 已跑通 **`deploy-verify-p1-baseline.cmd`**（你处的基线例如 **13/13**、`qwen2.5:7b-instruct-q4_K_M`）。下文例子 **不教 LoRA 训练**；第 4 例只演示 **若将来有 adapter，怎么验收**。
+
+---
+
+开篇：例子的共同规矩
+
+1. **先写清症状**（哪条 eval 会红、或 `ingest-status` 报什么）。  
+2. **选 024 里的手段**（A ingest → B SQL/路由 → C 配置 → D 微调）。  
+3. **动完后**：`health` 能说出改了什么 → **`eval-all`** 或单条 `ask` 验证。  
+4. **价钱类**：合计只信 **SQLite**；调整 **不能** 把 26.7 训进权重。
+
+---
+
+例 1 · 调整索引（RAG / ingest）——规矩答旧了
+
+**症状**  
+你改过 `data/raw/incoming-inspection-sample.md`（例如抽检件数从 5 改成 6），但 **没 re-ingest**。问：**「每批尺寸抽检至少几件？」** 仍像旧版；或 `ingest-status` 出现 **`stale_on_disk`**。
+
+**判断（024·A）**  
+这是 **文档与索引不一致**，不是基座「需要微调」。
+
+**调整**
+
+```powershell
+cd E:\sovereign-ai-repo
+.\scripts\ingest-status.cmd          # 确认 stale 路径
+.\scripts\ingest.cmd                 # 重索引
+.\scripts\ingest-status.cmd          # stale_on_disk: none
+.\.venv\Scripts\python.exe -m sovereign_ai.ask "每批尺寸抽检至少几件？"
+```
+
+**验收**  
+`eval-all` 里 **L2** 应仍 **PASS**；答案 **引用** 应指向更新后的 md。  
+**主权点**：规矩在 **manifest + Chroma**，不在模型_weights。
+
+---
+
+例 2 · 调整检索边界（拒答）——不该答的别硬答
+
+**症状**  
+问：**「火星上风机检验标准是什么？」**（eval **L7**）若模型 **胡编火星标准**，说明 **检索信任闸** 太松或没开拒答。
+
+**判断（024·A/C）**  
+先 **rag.yaml** 里 **`rag_max_distance`** / 环境变量 **`SOVEREIGN_RAG_MAX_DISTANCE`**（**AI-17**），而不是换 70B 模型。
+
+**调整（示意）**
+
+```powershell
+# 在 config/rag.yaml 设合理阈，或临时：
+$env:SOVEREIGN_RAG_MAX_DISTANCE = "0.35"   # 按你库距离分布微调，需自行 probe
+.\scripts\sovereign-health.cmd             # 看 rag_max_distance_effective / rag_reject_enabled
+.\.venv\Scripts\python.exe -m sovereign_ai.ask "火星上风机检验标准是什么？"
+```
+
+**期望**  
+答案含 **「未包含 / 无法 / 没有」** 一类诚实拒答（与 **L7** 的 `expected_contains_any` 一致）。
+
+**验收**  
+开拒答后跑 **`eval-all`**：确保 **样例 RAG 题仍 PASS**（阈过猛会伤到 **L1～L6**，这就是为何要 **eval 回退**）。
+
+**主权点**：**答「不知道」** 也是主权——比瞎编强。
+
+---
+
+例 3 · 调整路由与 SQL——价钱不能靠「润色」改数
+
+**症状**  
+问：**「做一台 XF-120 材料费多少钱？」**（eval **fan L2**）若 **没有 26.7/CNY**、或走成 RAG，是 **路由/SQL/库** 问题。
+
+**判断（024·B）**  
+**绝不是** 微调_FIRST。查 **BOM DB**、**route: sql**。
+
+**调整**
+
+```powershell
+.\scripts\sovereign-health.cmd   # bom_db_path、models 正常
+.\.venv\Scripts\python.exe -m sovereign_ai.ask "做一台 XF-120 材料费多少钱？"
+# 答案应带 route sql，合计与库一致
+.\.venv\Scripts\python.exe -m sovereign_ai.eval eval/fan_qa.example.jsonl
+```
+
+**复合变体（仍属 SQL+RAG，不是微调）**  
+**「XF-120检验时材料费多少钱？」**（eval **L6**，复合路）——若失败，先查 **AI-12** 复合触发与 **SQL 段是否仍模板**，不是加 LoRA。
+
+**主权点**：**调整的是「数从哪张表来」**；模型只读模板结果。
+
+---
+
+例 4 · 调整配置（换基座 / NL 润色）——话说得更像人话
+
+**症状**  
+**fan L2** 数字 **对**，但现场运维嫌 SQL 模板答 **太生硬**；想在 **不改合计** 的前提下略润色（**024·C**）。
+
+**手段 1：只改开关（仍须 eval）**  
+在 `config/rag.yaml` 或 env 开 **`sql_nl_format: true`**（**AI-20** health 里见 `sql_nl_format`）。注意：**`eval-all` 会强制关润色** 以稳定关键词断言——这是故意设计，避免润色把 **CNY** 润没。
+
+```powershell
+.\scripts\sovereign-health.cmd
+.\.venv\Scripts\python.exe -m sovereign_ai.ask "做一台 XF-120 材料费多少钱？"
+.\scripts\eval-all.cmd    # 仍应 13/13；生产门禁看 eval，不看口语
+```
+
+**手段 2：换具名基座**  
+在 **`config/models.yaml`** 换 `chat` 模型 → **`health` 前后各存一份 JSON** → 再 `eval-all`。换模型 **不等于** 微调；仍是 **Ollama 拉取的整模**。
+
+**主权点**：**配置调整必须 health 可见**；**行为回归仍靠 jsonl**。
+
+---
+
+例 5 · （预留）若做 LoRA——只演示「怎么验收」
+
+**场景（虚构后续）**  
+你已用 **脱敏对话** 训了一个小 LoRA，目的是 **RAG 答案段落格式更固定**，**不碰 SQL**。
+
+**调整（024·D + 四条规矩）**  
+1. Ollama 载入 **具名** 自定义模型（勿覆盖唯一生产 tag）。  
+2. **`deploy-verify-p1-baseline.cmd`** 再跑一遍，与 **训前 13/13** 对比。  
+3. **硬性要求**：**fan L2/L5/L6** 数字仍 **26.7 / 26.8**；若变好看了但 **26.7→「大约三十」**，**adapter 作废**。  
+4. **RAG L7** 仍须能拒答火星题。
+
+本篇 **不提供** 训练命令；只把 **验收故事** 钉死，避免「训完更好看 eval 却挂了」。
+
+---
+
+收尾对照表
+
+| 例子 | 症状关键词 | 首选手段 | 一键验收 |
+|------|------------|----------|----------|
+| 1 | stale / 规矩旧 | re-ingest | ingest-status + L2 |
+| 2 | 胡编火星 | 拒答阈 | L7 + 全量 eval |
+| 3 | 价钱不对 / 路由错 | SQL/库/复合 | fan jsonl |
+| 4 | 数字对、话术丑 | sql_nl_format / 换基座 | health + eval-all |
+| 5 | 格式强迫症（预留） | LoRA（最后） | 与训前 baseline 比 |
+
+---
+
+文末
+
+上一篇决策：**024**《主权 AI：关于主权 AI 的调整》  
+
+**022** https://mp.weixin.qq.com/s/hpya8vfnZUDteoMTUwwFig · **023** https://mp.weixin.qq.com/s/3VfO2qXC-S8zbZ1qKwrhbA  
+
+基线脚本：`.\scripts\deploy-verify-p1-baseline.cmd`  
+
+主权 AI 仓库：https://github.com/61403662/sovereign-ai  
