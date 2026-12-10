@@ -57,8 +57,10 @@ def main() -> int:
     _shadow_text(d, (tx, ty), TITLE_LINE1, f1, WHITE)
     _shadow_text(d, (tx, ty + 62), TITLE_LINE2, f2, ORANGE)
 
-    # 左下：专题篇标注
-    _shadow_text(d, (44, H - 56), SERIES_TAG, fs, CYAN)
+    # 右下：专题篇标注
+    bb = d.textbbox((0, 0), SERIES_TAG, font=fs)
+    tw = bb[2] - bb[0]
+    _shadow_text(d, (W - 44 - tw, H - 56), SERIES_TAG, fs, CYAN)
 
     OUT.parent.mkdir(parents=True, exist_ok=True)
     im.save(OUT, "JPEG", quality=95, optimize=True)

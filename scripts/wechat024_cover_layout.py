@@ -8,7 +8,7 @@ W, H = 1200, 512
 
 TITLE_LINE1 = "主权 AI"
 TITLE_LINE2 = "关于调整"
-SERIES_TAG = "主权AI - 专题篇"
+SERIES_TAG = "主权AI - 专题篇"  # 右下
 
 FS_TITLE1 = 58
 FS_TITLE2 = 54
@@ -23,6 +23,6 @@ class Zone:
 
 ZONES = (
     Zone("title", "主标题（左上）", (32, 24, 520, 150)),
-    Zone("series", "专题标注（左下）", (32, H - 72, 400, H - 24)),
+    Zone("series", "专题标注（右下）", (W - 420, H - 72, W - 32, H - 24)),
     Zone("scene", "画面区（无字）", (200, 40, W - 40, H - 90)),
 )
