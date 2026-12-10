@@ -270,6 +270,16 @@ New machine, after `git pull`, or before debugging — one command to see what i
 
 Exit **0** when no `[FAIL]` lines. `[WARN]` on missing `ingest_manifest` is OK if you plan to run `ingest` next.
 
+## P1 fine-tune baseline (专题 024)
+
+Before discussing LoRA/QLoRA (or before publishing **024**), run the **pre–fine-tune** gate on Deploy — same chain the article describes:
+
+```powershell
+.\scripts\deploy-verify-p1-baseline.cmd
+```
+
+Runs **preflight → health → ingest-status → eval-all**. Quick config-only pass: `.\scripts\deploy-verify-p1-baseline.ps1 -SkipEval`. After any future adapter training, re-run the full command and compare **eval-all** with this baseline.
+
 ## Phase 2 — Fan BOM (SQLite)
 
 Full pillar list: [`docs/PHASE2-ROADMAP.md`](PHASE2-ROADMAP.md) (CSV is ingest only, not a third ask route).
