@@ -54,8 +54,9 @@
 | 稿 | 标题 | 链接 |
 |----|------|------|
 | **022** | 开放权重与本机 AI - 从产业链看「黄仁勋国会听证」 | **已发布** https://mp.weixin.qq.com/s/hpya8vfnZUDteoMTUwwFig |
+| **023** | 你更愿意生活在哪种未来？ | **已发布** https://mp.weixin.qq.com/s/3VfO2qXC-S8zbZ1qKwrhbA |
 
-（ESR X 长帖读书笔记 + 01～21 对照；封面 Wikimedia 听证图。）
+（022：ESR 产业观察 + 01～21 对照；023：ESR 全文译，汽车/汽油价值链 + 两种未来。）
 
 ---
 
