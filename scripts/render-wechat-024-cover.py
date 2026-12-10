@@ -1,8 +1,7 @@
-"""WeChat cover · 024 — AI series look: one hero card + circuit bg."""
+"""WeChat cover · 024 — hero card; large type for 900×383 WeChat thumb."""
 
 from __future__ import annotations
 
-import math
 import os
 from pathlib import Path
 
@@ -14,41 +13,42 @@ OUT = ROOT / "assets" / "sovereign-ai-024-cover-v1.jpg"
 W, H = 1200, 512
 BG_TOP = (10, 22, 48)
 BG_BOT = (18, 42, 78)
-CYAN = (56, 210, 235)
-CYAN_DIM = (35, 140, 175)
-ORANGE = (255, 158, 62)
-WHITE = (248, 252, 255)
-MUTED = (175, 190, 210)
+CYAN = (70, 220, 255)
+CYAN_DIM = (40, 150, 185)
+ORANGE = (255, 168, 72)
+WHITE = (255, 255, 255)
+TEXT_BRIGHT = (235, 245, 255)
 CARD_FILL = (14, 32, 58)
 CARD_BORDER = (48, 185, 215)
 
 TITLE_MAIN = "主权 "
 TITLE_ACCENT = "关于调整"
-SUB = "跑通之后还要会「调」—— 先索引与配置，最后才动权重"
-ROW = ("规矩 · 索引", "数字 · SQL 库", "口吻 · 配置到 LoRA")
-ROW_SUB = ("ingest · 引用", "价钱勿训进模型", "轻 → 重")
-TAG = "概念篇 · 下篇四个实操例子"
-FOOT = "数字信库 · 规矩信索引 · eval 守门"
+SUB = "先索引与配置 · 最后才动权重"
+ROW = ("规矩 · 索引", "数字 · SQL", "口吻 · LoRA")
+ROW_SUB = ("ingest", "只信库", "轻→重")
+TAG = "概念篇"
 BRAND = "主权 AI 专题"
 
-CARD_MARGIN_X = 52
-CARD_Y1, CARD_Y2 = 58, 438
+CARD_MARGIN_X = 44
+CARD_Y1, CARD_Y2 = 48, 448
+
+# 源图 1200 宽；公众号缩到 900×383 后仍可读 → 副文偏大
+FS_TITLE = 56
+FS_SUB = 32
+FS_ROW = 28
+FS_ROW_SUB = 24
+FS_TAG = 28
+FS_BRAND = 24
 
 
-def _fonts() -> tuple:
+def _font(size: int, bold: bool = True) -> ImageFont.FreeTypeFont:
+    name = "msyhbd.ttc" if bold else "msyh.ttc"
     windir = os.environ.get("WINDIR", r"C:\Windows")
-    paths = []
     for base in (Path(windir) / "Fonts", Path("/mnt/c/Windows/Fonts")):
-        paths.extend([base / "msyhbd.ttc", base / "msyh.ttc"])
-    bold = next(p for p in paths if p.name == "msyhbd.ttc" and p.is_file())
-    regular = next(p for p in paths if p.name == "msyh.ttc" and p.is_file())
-    return (
-        ImageFont.truetype(str(bold), 50, index=0),
-        ImageFont.truetype(str(bold), 24, index=0),
-        ImageFont.truetype(str(bold), 18, index=0),
-        ImageFont.truetype(str(regular), 15, index=0),
-        ImageFont.truetype(str(bold), 16, index=0),
-    )
+        p = base / name
+        if p.is_file():
+            return ImageFont.truetype(str(p), size, index=0)
+    raise SystemExit("Need msyh.ttc")
 
 
 def _gradient_bg() -> Image.Image:
@@ -71,14 +71,12 @@ def _gradient_bg() -> Image.Image:
 
 def _circuit_overlay(d: ImageDraw.ImageDraw) -> None:
     def corner(cx: int, cy: int, flip_x: int, flip_y: int) -> None:
-        for i in range(12):
+        for i in range(10):
             x0 = cx + flip_x * (16 + i * 16)
             y0 = cy + flip_y * (12 + (i % 4) * 10)
-            x1 = x0 + flip_x * (36 + (i % 3) * 22)
-            y1 = y0 + flip_y * (22 - (i % 3) * 7)
+            x1 = x0 + flip_x * (34 + (i % 3) * 20)
+            y1 = y0 + flip_y * (20 - (i % 3) * 7)
             d.line((x0, y0, x1, y1), fill=CYAN, width=2 if i % 3 == 0 else 1)
-            if i % 2 == 0:
-                d.ellipse((x1 - 4, y1 - 4, x1 + 4, y1 + 4), fill=CYAN_DIM)
 
     corner(0, 0, 1, 1)
     corner(W, 0, -1, 1)
@@ -86,19 +84,14 @@ def _circuit_overlay(d: ImageDraw.ImageDraw) -> None:
     corner(W, H, -1, -1)
 
 
-def _gear_icon(d: ImageDraw.ImageDraw, cx: int, cy: int, r: int) -> None:
-    d.ellipse((cx - r, cy - r, cx + r, cy + r), outline=CYAN, width=2)
-    for a in range(0, 360, 45):
-        rad = math.radians(a)
-        d.line(
-            (cx + int((r + 4) * math.cos(rad)), cy + int((r + 4) * math.sin(rad)),
-             cx + int((r + 12) * math.cos(rad)), cy + int((r + 12) * math.sin(rad))),
-            fill=CYAN, width=2,
-        )
-
-
 def main() -> int:
-    f_title, f_sub, f_row, f_small, f_tag = _fonts()
+    f_title = _font(FS_TITLE)
+    f_sub = _font(FS_SUB)
+    f_row = _font(FS_ROW)
+    f_row_sub = _font(FS_ROW_SUB)
+    f_tag = _font(FS_TAG)
+    f_brand = _font(FS_BRAND)
+
     im = _gradient_bg()
     d = ImageDraw.Draw(im)
     _circuit_overlay(d)
@@ -108,60 +101,45 @@ def main() -> int:
     d.rounded_rectangle((x1 - 3, y1 - 3, x2 + 3, y2 + 3), radius=22, outline=(28, 95, 125), width=3)
     d.rounded_rectangle((x1, y1, x2, y2), radius=20, fill=CARD_FILL, outline=CARD_BORDER, width=3)
 
-    # title inside card, centered
     tw0 = d.textbbox((0, 0), TITLE_MAIN, font=f_title)[2]
     tw1 = d.textbbox((0, 0), TITLE_ACCENT, font=f_title)[2]
     ttx = (W - tw0 - tw1) // 2
-    tty = y1 + 28
+    tty = y1 + 22
     d.text((ttx, tty), TITLE_MAIN, font=f_title, fill=WHITE)
     d.text((ttx + tw0, tty), TITLE_ACCENT, font=f_title, fill=ORANGE)
 
     sw = d.textbbox((0, 0), SUB, font=f_sub)[2]
-    d.text(((W - sw) // 2, tty + 58), SUB, font=f_sub, fill=CYAN)
+    d.text(((W - sw) // 2, tty + 64), SUB, font=f_sub, fill=CYAN)
 
-    div_y = tty + 100
-    d.line((x1 + 40, div_y, x2 - 40, div_y), fill=CYAN_DIM, width=2)
-    d.ellipse((W // 2 - 5, div_y - 5, W // 2 + 5, div_y + 5), fill=ORANGE)
+    div_y = tty + 118
+    d.line((x1 + 36, div_y, x2 - 36, div_y), fill=CYAN_DIM, width=3)
+    d.ellipse((W // 2 - 6, div_y - 6, W // 2 + 6, div_y + 6), fill=ORANGE)
 
-    # one card — three topics as columns (not separate boxes)
-    col_w = (x2 - x1 - 80) // 3
-    base_y = div_y + 28
-    icons_x = [x1 + 40 + col_w // 2, x1 + 40 + col_w + col_w // 2, x1 + 40 + 2 * col_w + col_w // 2]
+    col_w = (x2 - x1 - 72) // 3
+    base_y = div_y + 32
     for i, (title, sub) in enumerate(zip(ROW, ROW_SUB)):
-        cx = icons_x[i]
-        if i == 0:
-            for j, w in enumerate((36, 28, 20)):
-                d.rounded_rectangle((cx - w // 2, base_y + j * 12, cx + w // 2, base_y + j * 12 + 8), radius=2, outline=CYAN, width=1, fill=(22, 50, 78))
-        elif i == 1:
-            d.rounded_rectangle((cx - 28, base_y, cx + 28, base_y + 34), radius=4, outline=CYAN, width=2, fill=(22, 50, 78))
-            d.text((cx - 18, base_y + 6), "SQL", font=f_tag, fill=ORANGE)
-        else:
-            _gear_icon(d, cx, base_y + 18, 16)
-
-        col_x = x1 + 40 + i * col_w
+        col_x = x1 + 36 + i * col_w
         tw = d.textbbox((0, 0), title, font=f_row)[2]
-        d.text((col_x + (col_w - tw) // 2, base_y + 52), title, font=f_row, fill=WHITE)
-        stw = d.textbbox((0, 0), sub, font=f_small)[2]
-        d.text((col_x + (col_w - stw) // 2, base_y + 78), sub, font=f_small, fill=MUTED)
+        d.text((col_x + (col_w - tw) // 2, base_y), title, font=f_row, fill=WHITE)
+        stw = d.textbbox((0, 0), sub, font=f_row_sub)[2]
+        d.text((col_x + (col_w - stw) // 2, base_y + 40), sub, font=f_row_sub, fill=TEXT_BRIGHT)
         if i < 2:
-            vx = x1 + 40 + (i + 1) * col_w
-            d.line((vx, base_y + 8, vx, base_y + 95), fill=(40, 100, 130), width=1)
+            vx = x1 + 36 + (i + 1) * col_w
+            d.line((vx, base_y - 4, vx, base_y + 72), fill=(50, 110, 145), width=2)
 
-    # bottom of hero card
-    pill_y = y2 - 88
-    d.rounded_rectangle((W // 2 - 260, pill_y, W // 2 + 260, pill_y + 36), radius=18, fill=(18, 48, 72), outline=CYAN_DIM, width=2)
+    pill_y = y2 - 58
     ptw = d.textbbox((0, 0), TAG, font=f_tag)[2]
-    d.text((W // 2 - ptw // 2, pill_y + 9), TAG, font=f_tag, fill=WHITE)
+    pw = ptw + 48
+    px = (W - pw) // 2
+    d.rounded_rectangle((px, pill_y, px + pw, pill_y + 44), radius=22, fill=(18, 48, 72), outline=CYAN_DIM, width=2)
+    d.text((px + (pw - ptw) // 2, pill_y + 8), TAG, font=f_tag, fill=WHITE)
 
-    ftw = d.textbbox((0, 0), FOOT, font=f_small)[2]
-    d.text((W // 2 - ftw // 2, pill_y + 44), FOOT, font=f_small, fill=MUTED)
-
-    bb = d.textbbox((0, 0), BRAND, font=f_tag)
+    bb = d.textbbox((0, 0), BRAND, font=f_brand)
     bw = bb[2] - bb[0]
-    d.text((W - 44 - bw, H - 34), BRAND, font=f_tag, fill=ORANGE)
+    d.text((W - 40 - bw, H - 38), BRAND, font=f_brand, fill=ORANGE)
 
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    im.save(OUT, "JPEG", quality=93, optimize=True)
+    im.save(OUT, "JPEG", quality=95, optimize=True)
     print(f"Wrote {OUT} ({W}x{H})")
     return 0
 
