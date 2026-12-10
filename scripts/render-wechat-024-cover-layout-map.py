@@ -1,4 +1,4 @@
-"""Layout map for 024 cover — zone labels for editors (not for WeChat publish)."""
+"""Layout map for 024 cover (title top-left, series bottom-left)."""
 
 from __future__ import annotations
 
@@ -25,29 +25,20 @@ def _font(size: int):
 
 
 def main() -> int:
-    im = Image.new("RGB", (W, H), (8, 16, 32))
+    im = Image.new("RGB", (W, H), (12, 28, 55))
     draw_datacenter_scene(im)
     d = ImageDraw.Draw(im, "RGBA")
     colors = {
-        "brand": (255, 180, 80, 120),
-        "tag": (255, 120, 180, 120),
-        "center": (100, 255, 200, 60),
-        "sub": (80, 200, 255, 130),
-        "title": (255, 220, 100, 130),
-        "chips": (180, 140, 255, 130),
+        "title": (255, 200, 80, 120),
+        "series": (80, 220, 255, 130),
+        "scene": (100, 255, 180, 50),
     }
-    f_label = _font(20)
-    f_small = _font(16)
-
-    d.text((36, 8), "024 封面 · 文字版式地图（勿作公众号头图）", font=_font(22), fill=(255, 255, 255))
-
+    d.text((36, 8), "024 封面版式（仅题目左上 + 左下专题标注）", font=_font(20), fill=(255, 255, 255))
     for z in ZONES:
         x1, y1, x2, y2 = z.box
-        col = colors.get(z.id, (255, 255, 255, 80))
-        d.rounded_rectangle((x1, y1, x2, y2), radius=10, outline=col[:3] + (255,), width=3, fill=col)
-        d.text((x1 + 10, y1 + 8), f"{z.id.upper()}", font=f_label, fill=(255, 255, 255))
-        d.text((x1 + 10, y1 + 34), z.label, font=f_small, fill=(240, 248, 255))
-
+        c = colors.get(z.id, (255, 255, 255, 80))
+        d.rounded_rectangle((x1, y1, x2, y2), radius=10, outline=c[:3] + (255,), width=3, fill=c)
+        d.text((x1 + 10, y1 + 10), z.label, font=_font(18), fill=(255, 255, 255))
     im.convert("RGB").save(OUT, "JPEG", quality=93, optimize=True)
     print(f"Wrote {OUT}")
     return 0
