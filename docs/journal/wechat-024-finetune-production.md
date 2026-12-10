@@ -17,7 +17,8 @@
 
 | 项 | 说明 |
 |----|------|
-| 生成 | `python scripts/render-wechat-024-cover.py`（机房全息底图 + 版式区文字） |
+| 底图 | `assets/sovereign-ai-024-cover-bg.jpg`（可用 `assets/cover-bg.jpg` 覆盖后重跑） |
+| 生成 | `python scripts/render-wechat-024-cover.py`（底图 + 左上/右下文字；无底图时走 `wechat024_cover_scene.py`） |
 | 版式地图 | `python scripts/render-wechat-024-cover-layout-map.py` → `assets/sovereign-ai-024-cover-layout-map.jpg`（编辑对照，不上公众号） |
 | 公众号 | `assets/wechat-ready-024/cover.jpg`（`prepare-wechat-images.py 024`） |
 

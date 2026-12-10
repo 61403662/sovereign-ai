@@ -1,158 +1,255 @@
-"""Bright tech scene: model layers + tuning / LoRA-style adjustment (024 cover)."""
+"""Bright editorial cover scene — base model orb, LoRA ring, glass weight stack."""
 
 from __future__ import annotations
 
 import math
-import random
 
 from PIL import Image, ImageDraw, ImageFilter
 
+# Palette — bright, restrained (one warm accent)
+SKY_TOP = (236, 245, 255)
+SKY_MID = (198, 222, 250)
+SKY_BOTTOM = (170, 198, 238)
+NAVY = (18, 52, 108)
+BLUE = (55, 145, 235)
+BLUE_SOFT = (120, 190, 255)
+WARM = (255, 132, 58)
+WARM_SOFT = (255, 190, 130)
+
 
 def draw_datacenter_scene(im: Image.Image) -> None:
-    """Alias used by cover renderer."""
     draw_training_adjust_scene(im)
 
 
 def draw_training_adjust_scene(im: Image.Image) -> None:
     w, h = im.size
-    px = im.load()
-    # 明亮电离背景：上浅下深，整体高亮度
+    _paint_sky(im, w, h)
+    _paint_title_clearance(im, w, h)
+
+    art = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    cx, cy = int(w * 0.68), int(h * 0.50)
+    _draw_hex_field(art, w, h, cx, cy)
+    stack_x, stack_y = cx - 118, cy + 38
+    _draw_glass_stack(art, stack_x, stack_y)
+    _draw_flow_paths(art, stack_x + 90, stack_y - 40, cx + 6, cy + 12)
+    _draw_orb_glow(art, cx + 10, cy - 5)
+    _draw_lora_orbit(art, cx + 10, cy - 5)
+    _draw_loss_ribbon(art, cx - 55, cy + 38, cx + 10, cy + 28)
+
+    art = art.filter(ImageFilter.GaussianBlur(0.45))
+    im.paste(art, mask=art.split()[3])
+
+    sharp = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    _draw_lora_orbit(sharp, cx + 10, cy - 5, emphasis=True)
+    _draw_loss_ribbon(sharp, cx - 55, cy + 38, cx + 10, cy + 28, emphasis=True)
+    im.paste(sharp, mask=sharp.split()[3])
+
+    _paint_soft_bloom(im, cx, cy)
+
+
+def _paint_sky(im: Image.Image, w: int, h: int) -> None:
+    strip = Image.new("RGB", (1, h))
+    px = strip.load()
     for y in range(h):
-        for x in range(w):
-            t = y / (h - 1)
-            u = x / (w - 1)
-            r = int(140 + 80 * (1 - t) + 30 * math.sin(u * math.pi))
-            g = int(185 + 60 * (1 - t) + 40 * u)
-            b = int(255 - 20 * t)
-            px[x, y] = (min(255, r), min(255, g), min(255, b))
-
-    overlay = Image.new("RGBA", (w, h), (0, 0, 0, 0))
-    d = ImageDraw.Draw(overlay)
-
-    cx, cy = int(w * 0.58), int(h * 0.48)
-    _draw_sunburst(d, cx, cy, w, h)
-    _draw_circuit_mesh(d, w, h)
-    _draw_layer_stack(d, cx, cy)
-    _draw_tune_console(d, cx - 200, cy + 40)
-    _draw_neural_graph(d, cx + 120, cy - 30, w, h)
-    _draw_loss_sparkline(d, cx + 80, cy + 95, w)
-    _draw_data_streams(d, w, h, cx, cy)
-
-    overlay = overlay.filter(ImageFilter.GaussianBlur(0.35))
-    im.paste(overlay, mask=overlay.split()[3])
-
-    bloom = overlay.copy().filter(ImageFilter.GaussianBlur(12))
-    im.paste(bloom, mask=bloom.split()[3])
-
-    # 左上留浅区给标题，轻微渐变罩（不压暗）
-    shade = Image.new("RGBA", (w, h), (0, 0, 0, 0))
-    sd = ImageDraw.Draw(shade)
-    for i in range(280):
-        a = int(35 * (1 - i / 280))
-        sd.line([(i, 0), (i, 160)], fill=(255, 255, 255, a))
-    im.paste(shade, mask=shade.split()[3])
+        t = y / max(h - 1, 1)
+        if t < 0.55:
+            u = t / 0.55
+            col = _lerp3(SKY_TOP, SKY_MID, u)
+        else:
+            u = (t - 0.55) / 0.45
+            col = _lerp3(SKY_MID, SKY_BOTTOM, u)
+        px[0, y] = col
+    grad = strip.resize((w, h))
+    im.paste(grad)
+    wash = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    d = ImageDraw.Draw(wash)
+    for x in range(0, w, 4):
+        u = x / max(w - 1, 1)
+        a = int(22 * math.sin(u * math.pi))
+        d.line((x, 0, x, h), fill=(255, 255, 255, a))
+    im.paste(wash, mask=wash.split()[3])
+    tint = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    td = ImageDraw.Draw(tint)
+    td.ellipse((int(w * 0.55), -int(h * 0.35), int(w * 1.15), int(h * 0.85)), fill=(120, 90, 220, 28))
+    im.paste(tint, mask=tint.split()[3])
 
 
-def _draw_sunburst(d: ImageDraw.ImageDraw, cx: int, cy: int, w: int, h: int) -> None:
-    for ang in range(0, 360, 10):
-        rad = math.radians(ang)
-        x2 = cx + int(math.cos(rad) * max(w, h) * 0.55)
-        y2 = cy + int(math.sin(rad) * max(w, h) * 0.35)
-        d.line((cx, cy, x2, y2), fill=(255, 255, 255, 28), width=2)
-    for r in range(220, 30, -25):
-        a = int(15 + (220 - r) * 0.25)
-        d.ellipse((cx - r, cy - r // 2, cx + r, cy + r // 2), fill=(100, 200, 255, a))
+def _paint_title_clearance(im: Image.Image, w: int, h: int) -> None:
+    fade = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    d = ImageDraw.Draw(fade)
+    width = int(w * 0.38)
+    for x in range(width):
+        t = 1 - x / width
+        a = int(245 * t**1.45)
+        d.line((x, 0, x, h), fill=(255, 255, 255, a))
+    im.paste(fade, mask=fade.split()[3])
 
 
-def _draw_circuit_mesh(d: ImageDraw.ImageDraw, w: int, h: int) -> None:
-    random.seed(7)
-    pts = [(random.randint(0, w), random.randint(0, h)) for _ in range(24)]
-    for i, p1 in enumerate(pts):
-        for j, p2 in enumerate(pts):
-            if i >= j:
+def _paint_soft_bloom(im: Image.Image, cx: int, cy: int) -> None:
+    w, h = im.size
+    glow = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    d = ImageDraw.Draw(glow)
+    for r in range(200, 40, -18):
+        a = int(8 + (200 - r) * 0.22)
+        d.ellipse((cx - r, cy - r // 2, cx + r, cy + r // 2), fill=(*BLUE_SOFT, a))
+    glow = glow.filter(ImageFilter.GaussianBlur(16))
+    im.paste(glow, mask=glow.split()[3])
+
+
+def _draw_hex_field(layer: Image.Image, w: int, h: int, cx: int, cy: int) -> None:
+    d = ImageDraw.Draw(layer)
+    step = 52
+    for y in range(-step, h + step, step):
+        for x in range(-step, w + step, step):
+            ox = x + (step // 2 if (y // step) % 2 else 0)
+            if ox < w * 0.32:
                 continue
-            dist = math.hypot(p1[0] - p2[0], p1[1] - p2[1])
-            if dist < 220:
-                a = int(90 * (1 - dist / 220))
-                d.line((p1[0], p1[1], p2[0], p2[1]), fill=(0, 140, 255, a), width=2)
-    for x, y in pts:
-        d.ellipse((x - 5, y - 5, x + 5, y + 5), fill=(255, 160, 60, 200), outline=(255, 255, 255, 220))
+            dist = math.hypot(ox - cx, y - cy)
+            if dist > 340:
+                continue
+            a = int(26 * (1 - dist / 340))
+            _hex_outline(d, ox, y, 22, (*BLUE, a))
 
 
-def _draw_layer_stack(d: ImageDraw.ImageDraw, cx: int, cy: int) -> None:
-    """Weight stack + glowing LoRA top layer (tune metaphor)."""
-    layers = [
-        ((80, 160, 255), 200),
-        ((60, 220, 200), 180),
-        ((120, 200, 255), 160),
-        ((255, 140, 60), 140),
-    ]
-    y = cy + 70
-    for li, (col, width) in enumerate(layers):
-        h_layer = 36
-        x0 = cx - width // 2
-        y0 = y - h_layer
-        glow = 255 if li == 3 else 160
-        d.rounded_rectangle((x0 - 2, y0 - 2, x0 + width + 2, y + 2), radius=10, outline=(*col, glow), width=4)
-        d.rounded_rectangle((x0, y0, x0 + width, y), radius=8, fill=(*col, 100))
-        d.rectangle((x0 + 8, y0 + 8, x0 + width - 8, y - 8), fill=(255, 255, 255, 60))
-        # mini weight grid
-        for row in range(3):
-            for col_i in range(10):
-                bx = x0 + 16 + col_i * ((width - 32) // 10)
-                by = y0 + 12 + row * 8
-                c = 200 if li == 3 else 120
-                d.rectangle((bx, by, bx + 6, by + 5), fill=(col[0], col[1], col[2], c + row * 20))
-        y -= h_layer + 14
-    # 向上调参箭头
-    ax = cx + layers[-1][1] // 2 + 24
-    d.polygon([(ax, cy - 10), (ax + 14, cy + 30), (ax - 14, cy + 30)], fill=(255, 180, 80, 230))
-    d.line((ax, cy + 30, ax, cy + 75), fill=(255, 120, 40, 255), width=4)
-
-
-def _draw_tune_console(d: ImageDraw.ImageDraw, x: int, y: int) -> None:
-    d.rounded_rectangle((x, y, x + 150, y + 150), radius=14, fill=(255, 255, 255, 220), outline=(0, 120, 220, 255), width=3)
-    d.rectangle((x + 14, y + 14, x + 80, y + 22), fill=(0, 100, 180, 255))
-    vals = (0.55, 0.7, 0.35)
-    for i, v in enumerate(vals):
-        ly = y + 38 + i * 36
-        sx = x + 12
-        d.rounded_rectangle((sx, ly + 18, sx + 120, ly + 26), radius=4, fill=(180, 210, 235, 255))
-        d.rounded_rectangle((sx, ly + 18, sx + int(120 * v), ly + 26), radius=4, fill=(255, 150, 50, 255))
-        d.ellipse((sx + int(120 * v) - 6, ly + 14, sx + int(120 * v) + 6, ly + 30), fill=(255, 255, 255, 255), outline=(255, 140, 40, 255), width=2)
-
-
-def _draw_neural_graph(d: ImageDraw.ImageDraw, ox: int, oy: int, w: int, h: int) -> None:
-    layers_x = [ox, ox + 55, ox + 110, ox + 165]
-    nodes = []
-    for li, lx in enumerate(layers_x):
-        n = 4 if li in (0, 3) else 5
-        for j in range(n):
-            ny = oy + j * 28
-            nodes.append((lx, ny))
-            d.ellipse((lx - 8, ny - 8, lx + 8, ny + 8), fill=(0, 160, 255, 220), outline=(255, 255, 255, 255), width=2)
-    for i, a in enumerate(nodes):
-        for b in nodes[i + 1 :]:
-            if abs(a[0] - b[0]) == 55:
-                d.line((*a, *b), fill=(80, 200, 255, 90), width=1)
-
-
-def _draw_loss_sparkline(d: ImageDraw.ImageDraw, ox: int, oy: int, w: int) -> None:
-    d.rounded_rectangle((ox, oy, ox + 200, oy + 70), radius=10, fill=(255, 255, 255, 180), outline=(0, 200, 140, 255), width=2)
+def _hex_outline(d: ImageDraw.ImageDraw, cx: float, cy: float, r: float, fill: tuple) -> None:
     pts = []
-    for i in range(12):
-        t = i / 11
-        px = ox + 12 + int(176 * t)
-        py = oy + 18 + int(35 * (0.9 - t * 0.75 + 0.1 * math.sin(i * 2)))
+    for i in range(6):
+        ang = math.radians(60 * i - 30)
+        pts.append((cx + r * math.cos(ang), cy + r * math.sin(ang)))
+    d.polygon(pts, outline=fill)
+
+
+def _draw_glass_stack(layer: Image.Image, ox: int, oy: int) -> None:
+    """Isometric sheets — frozen base weights; top sheet = being tuned."""
+    d = ImageDraw.Draw(layer)
+    sheets = (
+        ((100, 165, 230), 0.55),
+        ((120, 180, 240), 0.62),
+        ((145, 200, 248), 0.72),
+        ((255, 150, 80), 0.88),
+    )
+    w_sheet, h_sheet = 200, 44
+    dx, dy = 18, -11
+    x, y = ox, oy
+    for i, (col, alpha) in enumerate(sheets):
+        top = _iso_quad(x, y, w_sheet, h_sheet, dx, dy)
+        fill = (*col, int(55 + 35 * alpha))
+        d.polygon(top, fill=fill, outline=(*col, int(160 * alpha)))
+        # 顶面高光
+        if i >= 2:
+            hi = _iso_quad(x + 6, y + 4, w_sheet - 18, 10, dx, dy)
+            d.polygon(hi, fill=(255, 255, 255, int(50 * alpha)))
+        y -= 22
+        x += 10
+    # 微调方向：极细箭头
+    ax = ox + w_sheet + 36
+    ay = oy - 66
+    d.line((ax, ay + 40, ax, ay + 8), fill=(*WARM, 200), width=3)
+    d.polygon([(ax, ay), (ax + 9, ay + 16), (ax - 9, ay + 16)], fill=(*WARM, 230))
+
+
+def _iso_quad(x: int, y: int, w: int, h: int, dx: int, dy: int) -> list[tuple[float, float]]:
+    return [(x, y), (x + w, y), (x + w + dx, y + dy), (x + dx, y + h + dy)]
+
+
+def _draw_orb_glow(layer: Image.Image, cx: int, cy: int) -> None:
+    d = ImageDraw.Draw(layer)
+    for r in range(142, 0, -3):
+        t = r / 142
+        col = _lerp3((25, 95, 205), (220, 238, 255), 1 - t)
+        a = int(18 + 200 * (1 - t) ** 1.45)
+        d.ellipse((cx - r, cy - int(r * 0.92), cx + r, cy + int(r * 0.92)), fill=(*col, a))
+    d.ellipse((cx - 58, cy - 62, cx + 18, cy + 6), fill=(255, 255, 255, 95))
+    d.ellipse((cx - 88, cy - 28, cx - 62, cy - 4), fill=(255, 255, 255, 45))
+    d.ellipse((cx - 28, cy - 18, cx + 28, cy + 18), fill=(80, 160, 255, 120), outline=(255, 255, 255, 80))
+
+
+def _draw_lora_orbit(layer: Image.Image, cx: int, cy: int, *, emphasis: bool = False) -> None:
+    d = ImageDraw.Draw(layer)
+    rx, ry = 132, 46
+    start, end = 200, 350
+    width = 7 if emphasis else 16
+    color = WARM if emphasis else (*WARM, 140)
+    _thick_ellipse_arc(d, cx, cy, rx, ry, start, end, color, width)
+    if not emphasis:
+        _thick_ellipse_arc(d, cx, cy - 2, rx + 10, ry + 5, start + 10, end - 8, (*WARM_SOFT, 110), 26)
+    for deg in range(start + 6, end - 6, 14):
+        rad = math.radians(deg)
+        x = cx + rx * math.cos(rad)
+        y = cy + ry * math.sin(rad)
+        r = 4 if emphasis else 5
+        fill = (255, 240, 220) if emphasis else (255, 255, 255, 200)
+        d.ellipse((x - r, y - r, x + r, y + r), fill=fill)
+
+
+def _thick_ellipse_arc(
+    d: ImageDraw.ImageDraw,
+    cx: int,
+    cy: int,
+    rx: float,
+    ry: float,
+    start_deg: float,
+    end_deg: float,
+    color: tuple,
+    width: int,
+) -> None:
+    step = 2 if width < 10 else 3
+    for deg in range(int(start_deg), int(end_deg), step):
+        rad = math.radians(deg)
+        x = cx + rx * math.cos(rad)
+        y = cy + ry * math.sin(rad)
+        r = width / 2
+        d.ellipse((x - r, y - r, x + r, y + r), fill=color)
+
+
+def _draw_loss_ribbon(
+    layer: Image.Image,
+    ox: int,
+    oy: int,
+    tx: int,
+    ty: int,
+    *,
+    emphasis: bool = False,
+) -> None:
+    """Loss 收敛曲线，终点落到模型球上（无坐标框）。"""
+    d = ImageDraw.Draw(layer)
+    pts: list[tuple[float, float]] = []
+    steps = 22
+    for i in range(steps):
+        t = i / (steps - 1)
+        px = ox + (tx - ox) * t
+        wave = 14 * math.sin(i * 0.85) * (1 - t) ** 1.4
+        py = oy + (ty - oy) * t + wave
         pts.append((px, py))
+    col = (30, 175, 155) if emphasis else (30, 175, 155, 100)
+    wline = 3 if emphasis else 6
     for k in range(len(pts) - 1):
-        d.line((*pts[k], *pts[k + 1]), fill=(0, 220, 160, 255), width=3)
-    d.polygon([(ox + 170, oy + 55), (ox + 186, oy + 45), (ox + 186, oy + 65)], fill=(0, 200, 130, 255))
+        d.line((*pts[k], *pts[k + 1]), fill=col, width=wline)
 
 
-def _draw_data_streams(d: ImageDraw.ImageDraw, w: int, h: int, cx: int, cy: int) -> None:
-    random.seed(3)
-    for _ in range(30):
-        x0 = random.randint(0, w // 3)
-        y0 = random.randint(h // 3, h)
-        d.line((x0, y0, cx - 80, cy + 20), fill=(255, 200, 80, 40), width=2)
+def _draw_flow_paths(layer: Image.Image, sx: int, sy: int, tx: int, ty: int) -> None:
+    d = ImageDraw.Draw(layer)
+    for i, lift in enumerate((12, -8, 22)):
+        mx = (sx + tx) // 2 + 40
+        my = (sy + ty) // 2 + lift
+        pts = _bezier_chain(sx, sy, mx, my, tx, ty, n=16)
+        a = 70 + i * 25
+        for k in range(len(pts) - 1):
+            d.line((*pts[k], *pts[k + 1]), fill=(*BLUE_SOFT, a), width=2)
+
+
+def _bezier_chain(
+    x0: float, y0: float, x1: float, y1: float, x2: float, y2: float, *, n: int
+) -> list[tuple[float, float]]:
+    pts: list[tuple[float, float]] = []
+    for i in range(n):
+        t = i / (n - 1)
+        u = 1 - t
+        x = u * u * x0 + 2 * u * t * x1 + t * t * x2
+        y = u * u * y0 + 2 * u * t * y1 + t * t * y2
+        pts.append((x, y))
+    return pts
+
+
+def _lerp3(a: tuple[int, int, int], b: tuple[int, int, int], t: float) -> tuple[int, int, int]:
+    return tuple(int(a[i] + (b[i] - a[i]) * t) for i in range(3))
