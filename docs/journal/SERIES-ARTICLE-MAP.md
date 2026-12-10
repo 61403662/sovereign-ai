@@ -55,8 +55,9 @@
 |----|------|------|
 | **022** | 开放权重与本机 AI - 从产业链看「黄仁勋国会听证」 | **已发布** https://mp.weixin.qq.com/s/hpya8vfnZUDteoMTUwwFig |
 | **023** | 你更愿意生活在哪种未来？ | **已发布** https://mp.weixin.qq.com/s/3VfO2qXC-S8zbZ1qKwrhbA |
+| **024** | 主权 AI：关于主权 AI 的调整（**P1** 概念篇） | **已发布** https://mp.weixin.qq.com/s/X_qZ7md1zz0WcvnWl3o4Lw |
 
-（022：ESR 产业观察 + 01～21 对照；023：ESR 全文译，汽车/汽油价值链 + 两种未来。）
+（022：ESR 产业观察 + 01～21 对照；023：ESR 全文译；024：调整决策树 + QLoRA 边界，下篇预告 025 四例。）
 
 ---
 
