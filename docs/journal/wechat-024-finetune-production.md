@@ -22,12 +22,13 @@
 
 ## 插图
 
-| 项 | 说明 |
-|----|------|
-| 生成 | `python scripts/render-wechat-024-fig1.py` |
-| 粘贴位 | 正文 **第二节表格之后**、`【图1】`（手段轻→重 + A→D，**一张图**） |
-| 公众号 | `assets/wechat-ready-024/fig1.jpg` |
-| 图注 | 图1：调整手段（轻→重）与症状排查顺序（A→D）一览。 |
+| 图 | 生成 | 粘贴位 | 导出 |
+|----|------|--------|------|
+| 图1 | `python scripts/render-wechat-024-fig1.py` | 第二节（替代表格） | `wechat-ready-024/fig1.jpg` |
+| 图2 | `python scripts/render-wechat-024-fig2.py` | 第三节开篇 | `wechat-ready-024/fig2.jpg` |
+| 图3 | `python scripts/render-wechat-024-fig3.py` | 第四节开篇 | `wechat-ready-024/fig3.jpg` |
+
+一键：`python scripts/render-wechat-024-fig1.py && python scripts/render-wechat-024-fig2.py && python scripts/render-wechat-024-fig3.py && python scripts/prepare-wechat-images.py 024`
 
 ## Deploy 验收（发文前 / 谈微调前）
 
