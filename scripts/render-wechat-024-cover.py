@@ -23,8 +23,8 @@ ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "assets" / "sovereign-ai-024-cover-v1.jpg"
 
 WHITE = (255, 255, 255)
-ORANGE = (255, 190, 90)
-CYAN = (120, 235, 255)
+ORANGE = (230, 95, 20)
+CYAN = (0, 110, 180)
 
 
 def _font(size: int, bold: bool = True) -> ImageFont.FreeTypeFont:
@@ -39,7 +39,7 @@ def _font(size: int, bold: bool = True) -> ImageFont.FreeTypeFont:
 
 def _shadow_text(d: ImageDraw.ImageDraw, xy: tuple[int, int], text: str, font, fill, offset: int = 2) -> None:
     x, y = xy
-    d.text((x + offset, y + offset), text, font=font, fill=(0, 30, 50))
+    d.text((x + offset, y + offset), text, font=font, fill=(0, 80, 120))
     d.text((x, y), text, font=font, fill=fill)
 
 
