@@ -1,10 +1,23 @@
-"""Fig2 · 024 section 3 — symptom order A→D."""
+"""Fig2 · 024 section 3 — symptom order A→D (large type)."""
 
 from __future__ import annotations
 
 from pathlib import Path
 
-from wechat024_figure_util import PAD, W, font, new_figure
+from wechat024_figure_util import (
+    FS_BODY,
+    FS_SMALL,
+    FS_SUB,
+    FS_TITLE,
+    ORANGE,
+    PAD,
+    TEXT_BODY,
+    TEXT_TITLE,
+    content_width,
+    draw_wrapped,
+    font,
+    new_figure,
+)
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "assets" / "sovereign-ai-024-fig2.jpg"
@@ -33,41 +46,41 @@ SKIP = "勿微调：背表背价 · 无 jsonl 回归 · 权重不在本机"
 
 
 def _arrow_v(d, x: int, y0: int, y1: int) -> None:
-    d.line((x, y0, x, y1 - 8), fill=(190, 205, 225), width=3)
-    d.polygon([(x - 5, y1 - 8), (x, y1), (x + 5, y1 - 8)], fill=(190, 205, 225))
+    d.line((x, y0, x, y1 - 10), fill=(220, 230, 245), width=4)
+    d.polygon([(x - 7, y1 - 10), (x, y1), (x + 7, y1 - 10)], fill=ORANGE)
 
 
 def main() -> int:
-    step_h = 118
-    gap = 16
-    h = PAD + 22 + 40 + 28 + len(STEPS) * (step_h + gap) + 56 + PAD
+    step_h = 152
+    gap = 20
+    h = PAD + 28 + 56 + 40 + len(STEPS) * (step_h + gap) + 64 + PAD
     im, d, inner = new_figure(h)
-    y = PAD + 22
-    d.text((inner, y), "图2 · 按症状开调整（从上往下试）", font=font(24, True), fill=(255, 255, 255))
-    y += 40
-    d.text((inner, y), "不要一跳就上 LoRA", font=font(16, True), fill=(255, 158, 62))
-    y += 36
+    cw = content_width(inner)
+    y = PAD + 28
+    d.text((inner, y), "图2 · 按症状开调整", font=font(FS_TITLE, True), fill=TEXT_TITLE)
+    y += 56
+    d.text((inner, y), "从上往下试 · 不要一跳就上 LoRA", font=font(FS_SUB, True), fill=ORANGE)
+    y += 44
 
-    step_w = W - 2 * inner - 8
-    ax = inner + 36
+    ax = inner + 44
     for i, (letter, title, col, bullets) in enumerate(STEPS):
-        d.rounded_rectangle((inner, y, inner + step_w, y + step_h), radius=12, fill=(18, 32, 52), outline=col, width=2)
-        d.ellipse((inner + 14, y + 38, inner + 52, y + 76), fill=col)
-        d.text((inner + 26, y + 46), letter, font=font(17, True), fill=(22, 38, 55))
-        d.text((inner + 64, y + 18), title, font=font(16, True), fill=(245, 248, 255))
-        by = y + 44
+        d.rounded_rectangle((inner, y, inner + cw, y + step_h), radius=16, fill=(14, 28, 48), outline=col, width=3)
+        d.ellipse((inner + 18, y + 48, inner + 62, y + 92), fill=col)
+        d.text((inner + 32, y + 58), letter, font=font(FS_SUB, True), fill=(20, 35, 50))
+        d.text((inner + 76, y + 18), title, font=font(FS_BODY, True), fill=TEXT_TITLE)
+        by = y + 52
+        bw = cw - 88
         for b in bullets:
-            d.text((inner + 64, by), "· " + b, font=font(13), fill=(175, 195, 220))
-            by += 22
+            by = draw_wrapped(d, inner + 76, by, "· " + b, bw, font(FS_BODY), TEXT_BODY, line_gap=6) + 4
         if i < len(STEPS) - 1:
             _arrow_v(d, ax, y + step_h + 2, y + step_h + gap + 2)
         y += step_h + gap
 
-    d.rounded_rectangle((inner, y + 8, inner + step_w, y + 44), radius=10, fill=(50, 30, 40), outline=(255, 120, 140), width=2)
-    d.text((inner + 16, y + 18), SKIP, font=font(14, True), fill=(255, 200, 210))
+    d.rounded_rectangle((inner, y + 10, inner + cw, y + 56), radius=12, fill=(55, 28, 38), outline=(255, 130, 150), width=3)
+    d.text((inner + 20, y + 26), SKIP, font=font(FS_SMALL, True), fill=(255, 220, 228))
 
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    im.save(OUT, "JPEG", quality=92, optimize=True)
+    im.save(OUT, "JPEG", quality=95, optimize=True)
     print(f"Wrote {OUT}")
     return 0
 
