@@ -1,4 +1,4 @@
-"""WeChat cover · 024 — hero card; large type for 900×383 WeChat thumb."""
+"""WeChat cover · 024 — datacenter scene + mapped text zones."""
 
 from __future__ import annotations
 
@@ -7,38 +7,32 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont
 
+from wechat024_cover_layout import (
+    BRAND,
+    FS_BRAND,
+    FS_ROW,
+    FS_ROW_SUB,
+    FS_SUB,
+    FS_TAG,
+    FS_TITLE,
+    H,
+    ROW,
+    ROW_SUB,
+    SUB,
+    TAG,
+    TITLE_ACCENT,
+    TITLE_MAIN,
+    W,
+)
+from wechat024_cover_scene import draw_datacenter_scene
+
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "assets" / "sovereign-ai-024-cover-v1.jpg"
 
-W, H = 1200, 512
-BG_TOP = (10, 22, 48)
-BG_BOT = (18, 42, 78)
-CYAN = (70, 220, 255)
-CYAN_DIM = (40, 150, 185)
-ORANGE = (255, 168, 72)
+CYAN = (90, 225, 255)
+ORANGE = (255, 175, 85)
 WHITE = (255, 255, 255)
-TEXT_BRIGHT = (235, 245, 255)
-CARD_FILL = (14, 32, 58)
-CARD_BORDER = (48, 185, 215)
-
-TITLE_MAIN = "主权 "
-TITLE_ACCENT = "关于调整"
-SUB = "先索引与配置 · 最后才动权重"
-ROW = ("规矩 · 索引", "数字 · SQL", "口吻 · LoRA")
-ROW_SUB = ("ingest", "只信库", "轻→重")
-TAG = "概念篇"
-BRAND = "主权 AI 专题"
-
-CARD_MARGIN_X = 44
-CARD_Y1, CARD_Y2 = 48, 448
-
-# 源图 1200 宽；公众号缩到 900×383 后仍可读 → 副文偏大
-FS_TITLE = 56
-FS_SUB = 32
-FS_ROW = 28
-FS_ROW_SUB = 24
-FS_TAG = 28
-FS_BRAND = 24
+TEXT_BRIGHT = (230, 242, 255)
 
 
 def _font(size: int, bold: bool = True) -> ImageFont.FreeTypeFont:
@@ -51,40 +45,16 @@ def _font(size: int, bold: bool = True) -> ImageFont.FreeTypeFont:
     raise SystemExit("Need msyh.ttc")
 
 
-def _gradient_bg() -> Image.Image:
-    im = Image.new("RGB", (W, H))
-    px = im.load()
-    for y in range(H):
-        t = y / (H - 1)
-        r = int(BG_TOP[0] + (BG_BOT[0] - BG_TOP[0]) * t)
-        g = int(BG_TOP[1] + (BG_BOT[1] - BG_TOP[1]) * t)
-        b = int(BG_TOP[2] + (BG_BOT[2] - BG_TOP[2]) * t)
-        for x in range(W):
-            u = x / (W - 1)
-            px[x, y] = (
-                min(255, r + int(10 * u)),
-                min(255, g + int(8 * u)),
-                min(255, b + int(12 * (1 - u * 0.25))),
-            )
-    return im
-
-
-def _circuit_overlay(d: ImageDraw.ImageDraw) -> None:
-    def corner(cx: int, cy: int, flip_x: int, flip_y: int) -> None:
-        for i in range(10):
-            x0 = cx + flip_x * (16 + i * 16)
-            y0 = cy + flip_y * (12 + (i % 4) * 10)
-            x1 = x0 + flip_x * (34 + (i % 3) * 20)
-            y1 = y0 + flip_y * (20 - (i % 3) * 7)
-            d.line((x0, y0, x1, y1), fill=CYAN, width=2 if i % 3 == 0 else 1)
-
-    corner(0, 0, 1, 1)
-    corner(W, 0, -1, 1)
-    corner(0, H, 1, -1)
-    corner(W, H, -1, -1)
+def _text_scrim(d: ImageDraw.ImageDraw, box: tuple[int, int, int, int]) -> None:
+    x1, y1, x2, y2 = box
+    d.rounded_rectangle((x1, y1, x2, y2), radius=12, fill=(5, 14, 28))
 
 
 def main() -> int:
+    im = Image.new("RGB", (W, H), (8, 16, 32))
+    draw_datacenter_scene(im)
+    d = ImageDraw.Draw(im)
+
     f_title = _font(FS_TITLE)
     f_sub = _font(FS_SUB)
     f_row = _font(FS_ROW)
@@ -92,51 +62,45 @@ def main() -> int:
     f_tag = _font(FS_TAG)
     f_brand = _font(FS_BRAND)
 
-    im = _gradient_bg()
-    d = ImageDraw.Draw(im)
-    _circuit_overlay(d)
+    # 系列 · 左上
+    _text_scrim(d, (32, 24, 320, 78))
+    d.text((44, 36), BRAND, font=f_brand, fill=ORANGE)
 
-    x1, y1 = CARD_MARGIN_X, CARD_Y1
-    x2, y2 = W - CARD_MARGIN_X, CARD_Y2
-    d.rounded_rectangle((x1 - 3, y1 - 3, x2 + 3, y2 + 3), radius=22, outline=(28, 95, 125), width=3)
-    d.rounded_rectangle((x1, y1, x2, y2), radius=20, fill=CARD_FILL, outline=CARD_BORDER, width=3)
+    # 概念篇 · 右上
+    tb = d.textbbox((0, 0), TAG, font=f_tag)
+    tw = tb[2] - tb[0]
+    px = W - 44 - tw - 20
+    _text_scrim(d, (px - 8, 24, W - 32, 78))
+    d.text((px, 36), TAG, font=f_tag, fill=WHITE)
 
-    tw0 = d.textbbox((0, 0), TITLE_MAIN, font=f_title)[2]
-    tw1 = d.textbbox((0, 0), TITLE_ACCENT, font=f_title)[2]
-    ttx = (W - tw0 - tw1) // 2
-    tty = y1 + 22
-    d.text((ttx, tty), TITLE_MAIN, font=f_title, fill=WHITE)
-    d.text((ttx + tw0, tty), TITLE_ACCENT, font=f_title, fill=ORANGE)
+    # 副标 · 左下
+    _text_scrim(d, (32, H - 132, 580, H - 66))
+    d.text((44, H - 118), SUB, font=f_sub, fill=CYAN)
 
-    sw = d.textbbox((0, 0), SUB, font=f_sub)[2]
-    d.text(((W - sw) // 2, tty + 64), SUB, font=f_sub, fill=CYAN)
+    # 主标题 · 右下（参考图位置）
+    line1 = TITLE_MAIN
+    line2 = TITLE_ACCENT
+    b1 = d.textbbox((0, 0), line1, font=f_title)
+    b2 = d.textbbox((0, 0), line2, font=f_title)
+    w1, w2 = b1[2] - b1[0], b2[2] - b2[0]
+    max_w = max(w1, w2)
+    tx = W - 48 - max_w
+    ty = H - 128
+    _text_scrim(d, (tx - 16, ty - 12, W - 28, H - 28))
+    d.text((tx + max_w - w1, ty), line1, font=f_title, fill=WHITE)
+    d.text((tx + max_w - w2, ty + 58), line2, font=f_title, fill=ORANGE)
 
-    div_y = tty + 118
-    d.line((x1 + 36, div_y, x2 - 36, div_y), fill=CYAN_DIM, width=3)
-    d.ellipse((W // 2 - 6, div_y - 6, W // 2 + 6, div_y + 6), fill=ORANGE)
-
-    col_w = (x2 - x1 - 72) // 3
-    base_y = div_y + 32
+    # 三列 · 底栏中段
+    chip_y = H - 188
+    _text_scrim(d, (100, chip_y - 10, W - 100, chip_y + 52))
+    n = len(ROW)
+    cw = (W - 200) // n
     for i, (title, sub) in enumerate(zip(ROW, ROW_SUB)):
-        col_x = x1 + 36 + i * col_w
-        tw = d.textbbox((0, 0), title, font=f_row)[2]
-        d.text((col_x + (col_w - tw) // 2, base_y), title, font=f_row, fill=WHITE)
-        stw = d.textbbox((0, 0), sub, font=f_row_sub)[2]
-        d.text((col_x + (col_w - stw) // 2, base_y + 40), sub, font=f_row_sub, fill=TEXT_BRIGHT)
-        if i < 2:
-            vx = x1 + 36 + (i + 1) * col_w
-            d.line((vx, base_y - 4, vx, base_y + 72), fill=(50, 110, 145), width=2)
-
-    pill_y = y2 - 58
-    ptw = d.textbbox((0, 0), TAG, font=f_tag)[2]
-    pw = ptw + 48
-    px = (W - pw) // 2
-    d.rounded_rectangle((px, pill_y, px + pw, pill_y + 44), radius=22, fill=(18, 48, 72), outline=CYAN_DIM, width=2)
-    d.text((px + (pw - ptw) // 2, pill_y + 8), TAG, font=f_tag, fill=WHITE)
-
-    bb = d.textbbox((0, 0), BRAND, font=f_brand)
-    bw = bb[2] - bb[0]
-    d.text((W - 40 - bw, H - 38), BRAND, font=f_brand, fill=ORANGE)
+        cx = 100 + i * cw + cw // 2
+        tt = d.textbbox((0, 0), title, font=f_row)
+        st = d.textbbox((0, 0), sub, font=f_row_sub)
+        d.text((cx - (tt[2] - tt[0]) // 2, chip_y), title, font=f_row, fill=WHITE)
+        d.text((cx - (st[2] - st[0]) // 2, chip_y + 32), sub, font=f_row_sub, fill=TEXT_BRIGHT)
 
     OUT.parent.mkdir(parents=True, exist_ok=True)
     im.save(OUT, "JPEG", quality=95, optimize=True)

@@ -17,7 +17,8 @@
 
 | 项 | 说明 |
 |----|------|
-| 生成 | `python scripts/render-wechat-024-cover.py`（AI 系列亮色 + **单张主卡片**；顺序见 fig1） |
+| 生成 | `python scripts/render-wechat-024-cover.py`（机房全息底图 + 版式区文字） |
+| 版式地图 | `python scripts/render-wechat-024-cover-layout-map.py` → `assets/sovereign-ai-024-cover-layout-map.jpg`（编辑对照，不上公众号） |
 | 公众号 | `assets/wechat-ready-024/cover.jpg`（`prepare-wechat-images.py 024`） |
 
 ## 插图
