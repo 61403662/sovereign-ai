@@ -1,20 +1,42 @@
 标题：主权 AI 专题：四种调整，四个例子
 
-摘要：接 **024** 的决策树，用本仓库虚构样例库走四条「主权式调整」：补索引、守 SQL、改配置、预留微调验收。每条给出症状、Deploy 动作与 eval 对照；你可直接在 E:\sovereign-ai-repo 复现思路（模型名以你 health 为准）。
+摘要：接 **024** 的决策树，本篇先把「调整」与「权重训练」动的是哪一层讲透，再用本仓库虚构样例走五条路：补索引、拒答、守 SQL、改配置、权重探针。每条对应症状、Deploy 动作与 eval；**不教 LoRA 训练命令**（模型名以你 health 为准）。
 
 ---
 
-编者按
+**024** 讲了 **为什么要调**、**手段轻重顺序 A→D**。很多读者卡在一点：**微调 / QLoRA 到底改的是什么？** 会不会连 SQLite 里的 26.7 一起「训进去」？本篇先用一张对照表说清楚，再用 **`qa.sample.jsonl`、`fan_qa.example.jsonl`** 里的问句当剧情演示——**多数调整根本不动权重**；动权重时也必须 **eval-all** 守门。
 
-> **仓库说明**：本文为 **接 024 的后续专题目录稿**；**随 024 仅在文末作「下篇预告」**，公众号 **尚未发表**。发表前可补 Deploy 实拍一句。
-
-**024** 讲了 **为什么要调**、**有哪些手段**、**什么情况用哪一种**。本篇 **专题 025（待发）** 计划用 **同一份 eval 里已在用的问句**（`qa.sample.jsonl`、`fan_qa.example.jsonl`）当剧情，演示 **调整不等于微调**，且 **调整后必须还能 eval-all**。
-
-**前提**：Deploy 已跑通 **`deploy-verify-p1-baseline.cmd`**（你处的基线例如 **13/13**、`qwen2.5:7b-instruct-q4_K_M`）。下文例子 **不教 LoRA 训练**；第 4 例只演示 **若将来有 adapter，怎么验收**。
+**前提**：Deploy 已跑通 **`deploy-verify-p1-baseline.cmd`**（例如 **13/13**、`qwen2.5:7b-instruct-q4_K_M`）。
 
 ---
 
-开篇：例子的共同规矩
+一、先分清：五种「调整」，动的是哪一层
+
+「调整」不是同一件事。下面这张表建议对照 **024 图1**，每次动手前先问自己：**我要改的是索引、路由、配置，还是模型权重？**
+
+| 手段 | 你实际改的是什么 | 答对时靠什么 | 怎么验 |
+|------|------------------|--------------|--------|
+| **A · re-ingest** | **Chroma 里存的文档切块**（向量索引） | 检索到 md + **文末引用** | `ingest-status`、RAG 题有 `expected_source` |
+| **A/C · 拒答阈** | **RAG 离题时是否还调 chat**（`rag_max_distance` 等） | 规矩不够就 **明说不知道** | L7、全量 eval 防误伤 |
+| **B · SQL / 路由** | **走哪条路、查哪张 BOM 库** | **SQLite 模板 + 合计** | `route: sql`、fan jsonl **26.7** |
+| **C · 配置 / 换基座** | **`models.yaml`、润色开关、Modelfile** | **整包 Ollama 模型** 或「模板 ± 润色」 | `health` 前后存档、eval-all |
+| **D · LoRA / QLoRA** | **基座之上的一小包 adapter 权重**（大部分基座参数冻结） | 模型 **生成时的习惯用法**（可能没有引用） | 训前训后 baseline；专用探针 |
+
+三句话单独记：
+
+1. **改索引（例 1）**：规矩还在 **文件 + 向量库** 里；没 re-ingest，答错是 **索引旧**，不是基座笨。  
+2. **改配置 / 换基座（例 4）**：换的是 **整模 tag 或开关**，**不是** 在旧模上另加一小包可摘 adapter；数字仍来自 SQL。  
+3. **训 LoRA（例 5）**：改的是 **本机大模型里那一小块可插拔权重**；**不改** BOM 表、**不自动改** Chroma 里有没有某篇 md。价钱 **永远只信库**——训如果把 26.7 润成「大约三十」，adapter **作废**。
+
+**怎么判断「规矩是在文档里还是在权重里」？**  
+文档在 `data/raw` 且已 ingest → 答得出、**有引用** → 规矩在 **索引**。  
+把该 md **删掉并 prune** 之后：基座 **不应**再答出专属内容；若 **挂上 adapter 仍能答、且无引用** → 规矩已被 **训进权重**（见例 5）。这正是 **024** D 层与图3「价钱仍只信 SQL」要配在一起读的原因。
+
+**主权底线（与 024 一致）**：用 LoRA **背表、背价、背整本规程** 是错路；可变数字、须审计的条文应留在 **库 + ingest**。权重训练只适合 **你接受无引用、且 eval 守得住** 的少数场景（口吻、固定登记格式等）。
+
+---
+
+二、例子的共同规矩
 
 1. **先写清症状**（哪条 eval 会红、或 `ingest-status` 报什么）。  
 2. **选 024 里的手段**（A ingest → B SQL/路由 → C 配置 → D 微调）。  
@@ -23,7 +45,7 @@
 
 ---
 
-例 1 · 调整索引（RAG / ingest）——规矩答旧了
+例 1 · 调整索引（RAG / ingest）——规矩答旧了（动的是索引，不是权重）
 
 **症状**  
 你改过 `data/raw/incoming-inspection-sample.md`（例如抽检件数从 5 改成 6），但 **没 re-ingest**。问：**「每批尺寸抽检至少几件？」** 仍像旧版；或 `ingest-status` 出现 **`stale_on_disk`**。
@@ -43,7 +65,7 @@ cd E:\sovereign-ai-repo
 
 **验收**  
 `eval-all` 里 **L2** 应仍 **PASS**；答案 **引用** 应指向更新后的 md。  
-**主权点**：规矩在 **manifest + Chroma**，不在模型_weights。
+**主权点**：规矩在 **manifest + Chroma**；**没训模型**，只是索引与磁盘不一致。
 
 ---
 
@@ -119,17 +141,23 @@ $env:SOVEREIGN_RAG_MAX_DISTANCE = "0.35"   # 按你库距离分布微调，需�
 
 ---
 
-例 5 · 权重探针：训规矩 → 删文档 → 看权重是否还记得
+例 5 · 权重探针：训规矩 → 删文档 → 看权重是否还记得（动的是 adapter）
 
-**场景（虚构 · 与 A～C 不同层）**  
-用 **`data/samples/p1-synthetic-train-rule.md`** 里的 **P1-ZT 批号规矩**（`ZT-` 前缀）做训练语料；训完后 **从 `data/raw` 删掉该 md 并 re-ingest --prune**，再问同一批问题。
+**和上表的关系**  
+例 1～4 动的都不是 **D 层权重**；本例对应 **第一节表格最后一行**：验证 **QLoRA 改的是 adapter，不是向量库**。
 
-**判读（024·D）**  
-- **基座**：文档已删时，**不应**再答出 `ZT-`（规矩不在索引里）。  
-- **挂 adapter**：文档仍删时，**应**答出 `ZT-` 且 **无引用** —— 说明规矩进了权重。  
-- 无论哪步：**`deploy-verify-p1-baseline.cmd`** 仍 **13/13**；价钱不能漂。
+**场景（虚构）**  
+用 **`data/samples/p1-synthetic-train-rule.md`** 里的 **P1-ZT 批号规矩**（`ZT-` 前缀）做 **脱敏训练语料**（样例：`data/finetune/p1_synthetic_rule.train.example.jsonl`）。训完后 **从 `data/raw` 删掉该 md** 并 **`ingest --prune`**，索引里不再有此章。
 
-仓库协议与三阶段 eval：`docs/journal/P1-weight-rule-probe.md`，`scripts/p1-weight-rule-probe.ps1`。训练框架自备；样例语料见 `data/finetune/p1_synthetic_rule.train.example.jsonl`。
+**三阶段判读（024·D）**  
+1. **文档还在时**：问「P1 探针里批号前缀是什么？」→ 应答 **ZT-**，且 **引用** 探针 md（规矩在 **RAG**）。  
+2. **删文档、不挂 adapter**：**不应**再出现 **ZT-**（或应诚实拒答）——说明没靠权重偷跑。  
+3. **删文档、挂 adapter**：应能答 **ZT-**，且 **无引用** —— 规矩进了 **权重**；即 **训练改的是生成习惯那一层**。
+
+**仍不变的东西**  
+**fan L2/L5/L6** 的 **26.7 / 26.8** 仍只来自 **SQL**；全程 **`deploy-verify-p1-baseline.cmd`** 须 **13/13**。训出会改数的 adapter **作废**。
+
+仓库逐步命令：`docs/journal/P1-weight-rule-probe.md`，`scripts/p1-weight-rule-probe.ps1`（**不进** eval-all 门禁）。**本篇不绑** 具体 QLoRA 训练框架。
 
 ---
 
@@ -141,13 +169,13 @@ $env:SOVEREIGN_RAG_MAX_DISTANCE = "0.35"   # 按你库距离分布微调，需�
 | 2 | 胡编火星 | 拒答阈 | L7 + 全量 eval |
 | 3 | 价钱不对 / 路由错 | SQL/库/复合 | fan jsonl |
 | 4 | 数字对、话术丑 | sql_nl_format / 换基座 | health + eval-all |
-| 5 | 格式强迫症（预留） | LoRA（最后） | 与训前 baseline 比 |
+| 5 | 删 doc 仍记得 ZT- | LoRA 探针（D） | p1-weight-rule-probe + baseline |
 
 ---
 
 文末
 
-上一篇决策：**024**《主权 AI：关于主权 AI 的调整》  
+上一篇决策：**024**《主权 AI：关于主权 AI 的调整》https://mp.weixin.qq.com/s/X_qZ7md1zz0WcvnWl3o4Lw  
 
 **022** https://mp.weixin.qq.com/s/hpya8vfnZUDteoMTUwwFig · **023** https://mp.weixin.qq.com/s/3VfO2qXC-S8zbZ1qKwrhbA  
 

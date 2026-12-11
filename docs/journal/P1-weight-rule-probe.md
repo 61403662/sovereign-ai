@@ -54,6 +54,10 @@ del data\raw\p1-synthetic-train-rule.md
 .\scripts\p1-weight-rule-probe.ps1 -Phase all
 ```
 
+## 公众号正文（025）
+
+读者向说明见 **`025-sovereign-adjust-examples-wechat-body.txt` 第一节 + 例 5**；已发 **024** 读者以 025 补读「训练改的是什么」。
+
 ## 主权含义（写进文里用）
 
 - **故意**把少数「固定话术 / 登记格式」训进权重、并从文档下架 — 等价于接受 **无引用不可审计**；只适合 **你明确允许 offline 记牢** 的条目。  

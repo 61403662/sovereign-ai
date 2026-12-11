@@ -1,7 +1,9 @@
 # 专题稿 · 微调边界（P1）— 制作清单
 
 **状态：已发表（专题 024，非 AI-22 主编号）**  
-**链接**：https://mp.weixin.qq.com/s/X_qZ7md1zz0WcvnWl3o4Lw
+**链接**：https://mp.weixin.qq.com/s/X_qZ7md1zz0WcvnWl3o4Lw  
+
+**读者补读**：已发正文 D 节偏决策顺序；「训练改的是什么」在 **025** 第一节与例 5 写透（仓库 `025-sovereign-adjust-examples-wechat-body.txt`）。
 
 | 中文标题（拟） | 主权 AI：关于主权 AI 的调整 |
 | 能力 ID | **P1**（微调 / QLoRA / PEFT — 边界长文） |
@@ -55,13 +57,13 @@ git pull
 - [x] chat=`qwen2.5:7b-instruct-q4_K_M` embed=`nomic-embed-text` · chroma **182** chunks · manifest **6** files · stale none
 - [x] **eval-all 13/13**（`qa.sample.jsonl` 7/7 + `fan_qa.example.jsonl` 6/6）— 微调前基线
 
-## 待发
+## 发表记录
 
 - [x] 正文 + 制作清单  
 - [x] 封面 `wechat-ready-024/cover.jpg`  
 - [x] `deploy-verify-p1-baseline.cmd`  
 - [x] Deploy 跑通基线并勾选上节记录  
-- [ ] 后台发表、链接回填 `SERIES-ARTICLE-MAP.md`
+- [x] 后台发表、链接回填 `SERIES-ARTICLE-MAP.md`（2025-12-10）
 - [x] 文末 **下篇预告**（025 例子篇，仓库草稿，随 024 同期发出预告文案即可）
 
 ## 与 025 关系
