@@ -20,6 +20,12 @@
 .\scripts\deploy-verify-025-walkthrough.cmd
 ```
 
+逻辑在 **`scripts/deploy_verify_025_walkthrough.py`**（UTF-8），避免 WinPS 5.1 把含中文的 `.ps1` 按 GBK 解析报 ParserError。也可直接：
+
+```powershell
+.\.venv\Scripts\python.exe scripts\deploy_verify_025_walkthrough.py
+```
+
 自动执行各例并 **复原** `incoming-inspection-sample.md`（5 件），末尾 **复跑 P1 baseline**。日志：`storage\logs\025-walkthrough-last.txt`（自建 `logs` 目录）。
 
 **不含** QLoRA 训练与探针阶段 C；训完 adapter 后手动：`p1-weight-rule-probe.ps1 -Phase after-adapter`。
