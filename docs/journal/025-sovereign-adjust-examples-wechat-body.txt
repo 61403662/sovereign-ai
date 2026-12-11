@@ -181,4 +181,7 @@ $env:SOVEREIGN_RAG_MAX_DISTANCE = "0.35"   # 按你库距离分布微调，需�
 
 基线脚本：`.\scripts\deploy-verify-p1-baseline.cmd`  
 
+**下篇预告（026）**  
+本篇把 **手段与例子** 钉在 eval 上；若你还问：「**系统会不会自动告诉我**，这句话来自私有数据还是训过的权重？」——**不会**；但可以用 **route、引用、拒答、探针** 做运维判断。专题 **026** 拟题：**《答案从哪来——私有数据与调整后的权重》**，接本篇进一步探讨（草稿：`026-answer-source-vs-weights-wechat-body.txt`）。
+
 主权 AI 仓库：https://github.com/61403662/sovereign-ai  

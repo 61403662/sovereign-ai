@@ -65,5 +65,5 @@ del data\raw\p1-synthetic-train-rule.md
 
 ## 与 025 / 026
 
-- **025** 四例仍覆盖 A～C（索引 / SQL / 配置）。  
-- 本探针 = **P1 权重闭环** 的验收芯；可单开 **026** 发文（训练命令 + 你处 Deploy 实录），或并入 025 扩为「例 5」。
+- **025** 例 1～5（含本探针实操）。  
+- **026** 专文：运行时 **不自动判别** 数据 vs 权重；如何用 route、citations、探针做运维判断（`026-answer-source-vs-weights-wechat-body.txt`）。

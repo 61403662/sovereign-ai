@@ -1,0 +1,27 @@
+# 专题稿 · 答案来源 vs 权重（接 025）— 制作清单
+
+**状态：待发（专题 026，进一步探讨；非 AI-22+ 主编号）**
+
+| 中文标题（拟） | 主权 AI 专题：答案从哪来——私有数据与调整后的权重 |
+| 正文 | `026-answer-source-vs-weights-wechat-body.txt` |
+| 前篇 | **024** 概念 · **025** 例子（含权重探针） |
+
+## 定性
+
+- **本事**：说清 **ask 路由不判别权重**；用 route / citations / 探针 / eval 做运维判断；与 SQL、RAG、adapter 边界对齐。  
+- **不是**：新功能发布；不教 LoRA 训练；不替代 025 操作实录。
+
+## 封面
+
+`python scripts/render-wechat-026-cover.py` → `prepare-wechat-images.py 026`
+
+## 待发
+
+- [x] 正文草稿  
+- [ ] 封面 `wechat-ready-026/cover.jpg`  
+- [ ] **025 发完后** 发表、回填 `SERIES-ARTICLE-MAP.md`  
+- [ ] 可选：025 文末链到 026 预告句
+
+## 与 P1 能力表
+
+- 衔接 **P1-D 探针** 与未来 **audit/health 加深**（正文第六节为规划）。

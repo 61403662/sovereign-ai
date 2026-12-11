@@ -20,4 +20,5 @@
 - [x] 正文草稿（随 024 **文末预告** 对外；公众号 **后发**）
 - [x] 封面稿 `wechat-ready-025/cover.jpg`（发表前可再改）
 - [x] **024 已发**（https://mp.weixin.qq.com/s/X_qZ7md1zz0WcvnWl3o4Lw）— 可开始润色 025、Deploy 实拍补一句
-- [ ] 发表、回填 `SERIES-ARTICLE-MAP.md`
+- [ ] 发表、回填 `SERIES-ARTICLE-MAP.md`  
+- [x] 文末预告 **026**（来源辨析；见 `026-answer-source-vs-weights-wechat-body.txt`）
