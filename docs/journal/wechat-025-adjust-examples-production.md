@@ -15,6 +15,23 @@
 
 `python scripts/render-wechat-025-cover.py` → `prepare-wechat-images.py 025`
 
+## Deploy 验证（对照正文例 1～5 + 算力）
+
+完整清单：**[`025-deploy-verification.md`](025-deploy-verification.md)**  
+
+| 级别 | 内容 |
+|------|------|
+| **必做** | `deploy-verify-p1-baseline.cmd` → **13/13** |
+| **建议实拍** | 例 1 stale/re-ingest、例 2 拒答+L7、例 3 fan jsonl、例 4 health+eval-all |
+| **可选** | 例 5 权重探针 + QLoRA（算力独占窗口，见清单「微调算力」） |
+
+## Deploy 记录
+
+- [ ] 日期 · git rev · chat/embed 模型  
+- [ ] 门禁 0：**13/13**  
+- [ ] 例 1～4 哪几条已在 Deploy 实拍（简述一句即可）  
+- [ ] 若做例 5：GPU 型号 / 峰值 VRAM / adapter tag / 探针 B+C 结果  
+
 ## 待发
 
 - [x] 正文草稿（随 024 **文末预告** 对外；公众号 **后发**）

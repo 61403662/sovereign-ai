@@ -294,6 +294,8 @@ Before discussing LoRA/QLoRA (or before publishing **024**), run the **pre–fin
 
 Runs **preflight → health → ingest-status → eval-all**. Quick config-only pass: `.\scripts\deploy-verify-p1-baseline.ps1 -SkipEval`. After any future adapter training, re-run the full command and compare **eval-all** with this baseline.
 
+**025 Deploy walkthrough** (examples 1–5 + compute notes): [`docs/journal/025-deploy-verification.md`](journal/025-deploy-verification.md).
+
 **Weight-rule probe** (train a fictional rule → remove md → see if adapter still answers): protocol in [`docs/journal/P1-weight-rule-probe.md`](journal/P1-weight-rule-probe.md). Staged eval only — **not** in `eval-all`:
 
 ```powershell

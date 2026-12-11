@@ -22,6 +22,11 @@
 - C 不过、B 过：**adapter 未学到** 或 Modelfile 未指向 adapter。  
 - **无论哪阶段**：`deploy-verify-p1-baseline.cmd` / **fan 价钱题** 必须仍 **26.7 / 26.8**；训出会改数的 adapter **作废**。
 
+## 算力（与 Ollama 推理分开）
+
+- **QLoRA 训练**通常需要 **NVIDIA GPU**（7B 小实验常见 **8 GB+ VRAM**）；与 **Ollama** 同时占显存易 OOM，建议 **停 Ollama 或换机训练**，训完再导入具名 tag 做阶段 C。  
+- **门禁 eval-all** 是 **推理负载**（13 次 ask）；详表见 **`025-deploy-verification.md` → 微调时的算力使用**。
+
 ## 操作顺序（Deploy）
 
 ```powershell
