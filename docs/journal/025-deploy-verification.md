@@ -6,6 +6,14 @@
 
 ---
 
+## 检验样例 md 坏了 / EX1 找不到「5 件」
+
+```powershell
+.\scripts\restore-incoming-inspection-sample.cmd
+```
+
+从 `data\samples\incoming-inspection-sample.md` 覆盖 `data\raw\` 同名文件并 **re-ingest**（勿用乱码或改乱的版本做 eval）。
+
 ## 一条龙（例 1～4 + 探针 A/B）
 
 ```powershell

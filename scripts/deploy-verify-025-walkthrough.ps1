@@ -57,12 +57,16 @@ function Set-SampleCountSix([string]$Text) {
 }
 
 # --- EX1 · stale + re-ingest -----------------------------------------------
-Write-Banner "025 EX1 re-ingest (5 -> 6 -> restore 5)"
-if (-not (Test-Path $rawMd)) { throw "Missing $rawMd" }
-$ex1Backup = [System.IO.File]::ReadAllText($rawMd)
-$ex1Backup = Set-SampleCountFive $ex1Backup
+Write-Banner "025 EX1 re-ingest (5 to 6, restore 5)"
+$sampleMd = Join-Path $root "data\samples\incoming-inspection-sample.md"
+if (-not (Test-Path $sampleMd)) { throw "Missing $sampleMd" }
+Copy-Item -Force $sampleMd $rawMd
+$ex1Backup = [System.IO.File]::ReadAllText($rawMd, [System.Text.UTF8Encoding]::new($false))
+if ($ex1Backup -notmatch '每批至少抽检\s*5\s*件') {
+    throw "EX1: sample md missing expected 5-piece line; fix data/samples/incoming-inspection-sample.md"
+}
 $ex1Edited = Set-SampleCountSix $ex1Backup
-if ($ex1Edited -eq $ex1Backup) { throw "EX1: could not find '每批至少抽检 5 件' line to edit" }
+if ($ex1Edited -eq $ex1Backup) { throw "EX1: replace 5 to 6 failed" }
 Write-Utf8NoBom $rawMd $ex1Edited
 & (Join-Path $root "scripts\ingest-status.ps1")
 Write-Host "EX1: expect stale_on_disk for incoming-inspection-sample.md above" -ForegroundColor Yellow
