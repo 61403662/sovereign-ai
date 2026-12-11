@@ -27,10 +27,14 @@
 
 ## Deploy 记录
 
-- [ ] 日期 · git rev · chat/embed 模型  
-- [ ] 门禁 0：**13/13**  
-- [ ] 例 1～4 哪几条已在 Deploy 实拍（简述一句即可）  
+- [x] **2026-12-11** · `E:\sovereign-ai-repo` · `deploy-verify-p1-baseline.cmd` 退出码 0（实拍归档）  
+- [x] chat=`qwen2.5:7b-instruct-q4_K_M` embed=`nomic-embed-text` · chroma **182** chunks · manifest **6** files · stale **none**  
+- [x] **eval-all 13/13**（qa 7/7 + fan 6/6）— **025 门禁 0 通过**  
+- [ ] `git rev`（下次 `git pull` 后补 `git log -1 --oneline`）  
+- [ ] 例 1～4 分项实拍（当前仅全量 baseline；`rag_reject_enabled: false`，发 025 前建议补 **例 2** 开阈演示）  
 - [ ] 若做例 5：GPU 型号 / 峰值 VRAM / adapter tag / 探针 B+C 结果  
+
+**health 快照要点**：`sql_nl_format: false`，`rag_max_distance: null`，`ask_audit: false`，Ollama `127.0.0.1:11434` local_only=False。
 
 ## 待发
 
