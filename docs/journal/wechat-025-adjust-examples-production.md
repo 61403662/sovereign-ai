@@ -22,8 +22,8 @@
 | 级别 | 内容 |
 |------|------|
 | **必做** | `deploy-verify-p1-baseline.cmd` → **13/13** |
-| **建议实拍** | 例 1 stale/re-ingest、例 2 拒答+L7、例 3 fan jsonl、例 4 health+eval-all |
-| **可选** | 例 5 权重探针 + QLoRA（算力独占窗口，见清单「微调算力」） |
+| **发文前建议** | `deploy-verify-025-walkthrough.cmd`（例 1～4 + 探针 A/B，自动复原） |
+| **可选** | 例 5 阶段 C + QLoRA（GPU 窗口，见清单「微调算力」） |
 
 ## Deploy 记录
 
@@ -31,8 +31,8 @@
 - [x] chat=`qwen2.5:7b-instruct-q4_K_M` embed=`nomic-embed-text` · chroma **182** chunks · manifest **6** files · stale **none**  
 - [x] **eval-all 13/13**（qa 7/7 + fan 6/6）— **025 门禁 0 通过**  
 - [ ] `git rev`（下次 `git pull` 后补 `git log -1 --oneline`）  
-- [ ] 例 1～4 分项实拍（当前仅全量 baseline；`rag_reject_enabled: false`，发 025 前建议补 **例 2** 开阈演示）  
-- [ ] 若做例 5：GPU 型号 / 峰值 VRAM / adapter tag / 探针 B+C 结果  
+- [ ] `deploy-verify-025-walkthrough.cmd` 跑通（贴 `storage\logs\025-walkthrough-last.txt` 摘要到 `025-deploy-walkthrough-transcript.md`）  
+- [ ] 若做例 5C：GPU 型号 / 峰值 VRAM / adapter tag / after-adapter eval  
 
 **health 快照要点**：`sql_nl_format: false`，`rag_max_distance: null`，`ask_audit: false`，Ollama `127.0.0.1:11434` local_only=False。
 

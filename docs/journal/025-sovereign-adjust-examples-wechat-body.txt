@@ -45,6 +45,33 @@
 
 ---
 
+三、Deploy 一条龙实录（E:\sovereign-ai-repo）
+
+**门禁 0**（**2026-12-11** 已通过）：`deploy-verify-p1-baseline.cmd` → **13/13**，chroma **182** chunks，stale **none**，chat **`qwen2.5:7b-instruct-q4_K_M`**。
+
+**例 1～4 + 探针 A/B** 建议发表前跑一遍（脚本会自动 **复原** 检验 md，避免 eval 永远变成「6 件」）：
+
+```powershell
+cd E:\sovereign-ai-repo
+git pull
+.\scripts\deploy-verify-025-walkthrough.cmd
+```
+
+| 段 | 正文 | 脚本做什么 |
+|----|------|------------|
+| EX1 | 例 1 | 抽检 **5→6 件** → **stale** → re-ingest → `ask` → **恢复 5 件** |
+| EX2 | 例 2 | `rag_probe` → 临时 **`SOVEREIGN_RAG_MAX_DISTANCE`** → 火星 `ask` → **qa 7/7** |
+| EX3 | 例 3 | 材料费 **`[route: sql]`** + **fan 6/6** |
+| EX4 | 例 4 | **`SOVEREIGN_SQL_NL_FORMAT=1`** 看润色 → **eval-all 13/13** |
+| EX5A/B | 例 5 | 探针 md **with-doc** → 删 md **prune** → **base**（**不训 LoRA**） |
+| 收尾 | — | 再跑 **`deploy-verify-p1-baseline`** |
+
+日志：`.\scripts\deploy-verify-025-walkthrough.ps1 *> storage\logs\025-walkthrough-last.txt`
+
+**例 5 阶段 C**（adapter）需 **GPU QLoRA**，与 Ollama 争显存时宜 **停 Ollama 或换机训**；训完 `p1-weight-rule-probe.ps1 -Phase after-adapter` + baseline。详见 **`025-deploy-verification.md`**。
+
+---
+
 例 1 · 调整索引（RAG / ingest）——规矩答旧了（动的是索引，不是权重）
 
 **症状**  
@@ -65,6 +92,7 @@ cd E:\sovereign-ai-repo
 
 **验收**  
 `eval-all` 里 **L2** 应仍 **PASS**；答案 **引用** 应指向更新后的 md。  
+**Deploy 实拍**：第三节 **EX1** 会短暂改成 **6 件** 给你看 stale/`ask`，再 **改回 5 件** 与 jsonl 对齐。  
 **主权点**：规矩在 **manifest + Chroma**；**没训模型**，只是索引与磁盘不一致。
 
 ---
@@ -92,6 +120,7 @@ $env:SOVEREIGN_RAG_MAX_DISTANCE = "0.35"   # 按你库距离分布微调，需�
 **验收**  
 开拒答后跑 **`eval-all`**：确保 **样例 RAG 题仍 PASS**（阈过猛会伤到 **L1～L6**，这就是为何要 **eval 回退**）。
 
+**Deploy 实拍**：第三节 **EX2** 用 `rag_probe` 在你库上算阈，再跑 **qa 7/7**（勿长期留 env，脚本会清掉）。  
 **主权点**：**答「不知道」** 也是主权——比瞎编强。
 
 ---
@@ -116,6 +145,7 @@ $env:SOVEREIGN_RAG_MAX_DISTANCE = "0.35"   # 按你库距离分布微调，需�
 **复合变体（仍属 SQL+RAG，不是微调）**  
 **「XF-120检验时材料费多少钱？」**（eval **L6**，复合路）——若失败，先查 **AI-12** 复合触发与 **SQL 段是否仍模板**，不是加 LoRA。
 
+**Deploy 实拍**：第三节 **EX3**；baseline 已 **fan 6/6**，walkthrough 再验一遍 route。  
 **主权点**：**调整的是「数从哪张表来」**；模型只读模板结果。
 
 ---
@@ -137,6 +167,7 @@ $env:SOVEREIGN_RAG_MAX_DISTANCE = "0.35"   # 按你库距离分布微调，需�
 **手段 2：换具名基座**  
 在 **`config/models.yaml`** 换 `chat` 模型 → **`health` 前后各存一份 JSON** → 再 `eval-all`。换模型 **不等于** 微调；仍是 **Ollama 拉取的整模**。
 
+**Deploy 实拍**：第三节 **EX4** 演示润色 `ask`；**eval-all 仍 13/13** 说明门禁盯的是 **数字与关键词**，不是口语。  
 **主权点**：**配置调整必须 health 可见**；**行为回归仍靠 jsonl**。
 
 ---
@@ -157,7 +188,8 @@ $env:SOVEREIGN_RAG_MAX_DISTANCE = "0.35"   # 按你库距离分布微调，需�
 **仍不变的东西**  
 **fan L2/L5/L6** 的 **26.7 / 26.8** 仍只来自 **SQL**；全程 **`deploy-verify-p1-baseline.cmd`** 须 **13/13**。训出会改数的 adapter **作废**。
 
-仓库逐步命令：`docs/journal/P1-weight-rule-probe.md`，`scripts/p1-weight-rule-probe.ps1`（**不进** eval-all 门禁）。**本篇不绑** 具体 QLoRA 训练框架。
+**Deploy 实拍**：第三节 **EX5** 已跑 **阶段 A（有引用）+ B（基座无 ZT-）**；**阶段 C** 等你 **GPU 训完 adapter** 再补一篇短_note 或 026 附录即可。  
+仓库：`P1-weight-rule-probe.md`，`p1-weight-rule-probe.ps1`（**不进** eval-all）。**本篇不绑** QLoRA 训练框架。
 
 ---
 

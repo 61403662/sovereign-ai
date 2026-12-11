@@ -6,6 +6,18 @@
 
 ---
 
+## 一条龙（例 1～4 + 探针 A/B）
+
+```powershell
+.\scripts\deploy-verify-025-walkthrough.cmd
+```
+
+自动执行各例并 **复原** `incoming-inspection-sample.md`（5 件），末尾 **复跑 P1 baseline**。日志：`storage\logs\025-walkthrough-last.txt`（自建 `logs` 目录）。
+
+**不含** QLoRA 训练与探针阶段 C；训完 adapter 后手动：`p1-weight-rule-probe.ps1 -Phase after-adapter`。
+
+---
+
 ## 门禁 0 · 训前 / 发文前基线（必做）
 
 与 **024**、**025 前提** 相同：
