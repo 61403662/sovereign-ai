@@ -2,7 +2,8 @@
 # Usage:  cd E:\sovereign-ai-repo; .\scripts\deploy-verify-025-walkthrough.ps1
 
 param(
-    [switch]$SkipFinalBaseline
+    [switch]$SkipFinalBaseline,
+    [switch]$SkipEx5
 )
 
 $ErrorActionPreference = "Stop"
@@ -10,6 +11,8 @@ $root = if ($PSScriptRoot) { Resolve-Path (Join-Path $PSScriptRoot "..") } else 
 Set-Location $root
 $py = Join-Path $root ".venv\Scripts\python.exe"
 if (-not (Test-Path $py)) { throw "Missing $py" }
+$env:PYTHONUTF8 = "1"
+$env:PYTHONIOENCODING = "utf-8"
 
 $rawMd = Join-Path $root "data\raw\incoming-inspection-sample.md"
 $probeSrc = Join-Path $root "data\samples\p1-synthetic-train-rule.md"
@@ -121,17 +124,28 @@ if ($LASTEXITCODE -ne 0) { throw "EX4 eval-all failed" }
 Write-Host "EX4: eval-all 13/13 with sql_nl_format off during eval" -ForegroundColor Green
 
 # --- EX5 · probe with-doc + after-base (no LoRA train) -----------------------
-Write-Banner "025 EX5 weight-rule probe phases A + B (no adapter training)"
-if (-not (Test-Path $probeSrc)) { throw "Missing $probeSrc" }
-Copy-Item -Force $probeSrc $probeRaw
-& $py -m sovereign_ai.ingest
-if ($LASTEXITCODE -ne 0) { throw "EX5 ingest probe md failed" }
-Invoke-PyEval "eval\p1_weight_rule_probe.with_doc.example.jsonl"
-Remove-Item -Force $probeRaw -ErrorAction SilentlyContinue
-& $py -m sovereign_ai.ingest --prune
-if ($LASTEXITCODE -ne 0) { throw "EX5 prune failed" }
-Invoke-PyEval "eval\p1_weight_rule_probe.after_doc_removed.base.example.jsonl"
-Write-Host "EX5: phase C (adapter) skipped — train LoRA then p1-weight-rule-probe.ps1 -Phase after-adapter" -ForegroundColor Yellow
+if ($SkipEx5) {
+    Write-Host "SKIP EX5 (-SkipEx5)" -ForegroundColor Yellow
+} else {
+    Write-Banner "025 EX5 weight-rule probe phases A + B (no adapter training)"
+    if (-not (Test-Path $probeSrc)) { throw "Missing $probeSrc" }
+    $probePy = Join-Path $root "scripts\verify_p1_probe_walkthrough.py"
+    if (-not (Test-Path $probePy)) { throw "Missing verify_p1_probe_walkthrough.py — git pull" }
+    try {
+        Copy-Item -Force $probeSrc $probeRaw
+        & $py -m sovereign_ai.ingest
+        if ($LASTEXITCODE -ne 0) { throw "EX5 ingest probe md failed" }
+        & $py $probePy --phase with-doc
+        if ($LASTEXITCODE -ne 0) { throw "EX5 with-doc probe failed (RAG should cite p1-synthetic-train-rule.md and mention ZT-)" }
+    } finally {
+        if (Test-Path $probeRaw) { Remove-Item -Force -LiteralPath $probeRaw }
+        & $py -m sovereign_ai.ingest --prune
+        if ($LASTEXITCODE -ne 0) { throw "EX5 prune failed" }
+    }
+    & $py $probePy --phase after-base
+    if ($LASTEXITCODE -ne 0) { throw "EX5 after-base probe failed (base must not answer ZT- without doc)" }
+    Write-Host "EX5: phase C (adapter) skipped — train LoRA then p1-weight-rule-probe.ps1 -Phase after-adapter" -ForegroundColor Yellow
+}
 
 # --- Final baseline ---------------------------------------------------------
 if (-not $SkipFinalBaseline) {
