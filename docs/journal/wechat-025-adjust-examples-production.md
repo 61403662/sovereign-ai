@@ -30,9 +30,12 @@
 - [x] **2026-12-11** · `E:\sovereign-ai-repo` · `deploy-verify-p1-baseline.cmd` 退出码 0（实拍归档）  
 - [x] chat=`qwen2.5:7b-instruct-q4_K_M` embed=`nomic-embed-text` · chroma **182** chunks · manifest **6** files · stale **none**  
 - [x] **eval-all 13/13**（qa 7/7 + fan 6/6）— **025 门禁 0 通过**  
-- [ ] `git rev`（下次 `git pull` 后补 `git log -1 --oneline`）  
-- [ ] `deploy-verify-025-walkthrough.cmd` 跑通（贴 `storage\logs\025-walkthrough-last.txt` 摘要到 `025-deploy-walkthrough-transcript.md`）  
+- [x] **`deploy-verify-025-walkthrough` exit=0**（2026-12-11/12 · EX1～EX5 + 收尾 baseline；日志中文若乱码见下）  
+- [ ] `git rev`（`git log -1 --oneline` 补一行）  
+- [ ] 摘要贴 `025-deploy-walkthrough-transcript.md`（可复制 tail 里 13/13 + FINISHED，不必纠结问句乱码）  
 - [ ] 若做例 5C：GPU 型号 / 峰值 VRAM / adapter tag / after-adapter eval  
+
+**日志乱码说明**：用 `cmd *> file` 时 eval 问句在记事本里可能显示为 `澶栬…`，是 **PowerShell 捕获编码** 问题；**PASS 与 13/13 仍有效**。新版 cmd 内置 `--log` 写 UTF-8。
 
 **health 快照要点**：`sql_nl_format: false`，`rag_max_distance: null`，`ask_audit: false`，Ollama `127.0.0.1:11434` local_only=False。
 

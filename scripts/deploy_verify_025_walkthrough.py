@@ -137,6 +137,30 @@ def ex5() -> None:
     print("EX5 OK (phase C adapter skipped)", flush=True)
 
 
+class _Utf8Tee:
+    """Mirror stdout/stderr to a UTF-8 log (fixes WinPS *> capturing as ANSI)."""
+
+    def __init__(self, stream, file):
+        self._stream = stream
+        self._file = file
+
+    def write(self, data: str) -> int:
+        self._stream.write(data)
+        self._file.write(data)
+        return len(data)
+
+    def flush(self) -> None:
+        self._stream.flush()
+        self._file.flush()
+
+
+def _attach_log(path: Path) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fh = path.open("w", encoding="utf-8", newline="\n")
+    sys.stdout = _Utf8Tee(sys.stdout, fh)  # type: ignore[assignment]
+    sys.stderr = _Utf8Tee(sys.stderr, fh)  # type: ignore[assignment]
+
+
 def main() -> int:
     os.chdir(ROOT)
     os.environ.setdefault("PYTHONUTF8", "1")
@@ -144,7 +168,15 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--skip-ex5", action="store_true")
     ap.add_argument("--skip-final-baseline", action="store_true")
+    ap.add_argument(
+        "--log",
+        type=Path,
+        default=None,
+        help="UTF-8 log file (prefer over PowerShell *> redirect on Windows)",
+    )
     args = ap.parse_args()
+    if args.log:
+        _attach_log(args.log if args.log.is_absolute() else ROOT / args.log)
 
     ex1()
     ex2()

@@ -20,10 +20,14 @@
 .\scripts\deploy-verify-025-walkthrough.cmd
 ```
 
-逻辑在 **`scripts/deploy_verify_025_walkthrough.py`**（UTF-8），避免 WinPS 5.1 把含中文的 `.ps1` 按 GBK 解析报 ParserError。也可直接：
+逻辑在 **`scripts/deploy_verify_025_walkthrough.py`**（UTF-8），避免 WinPS 5.1 把含中文的 `.ps1` 按 GBK 解析报 ParserError。
+
+`deploy-verify-025-walkthrough.cmd` 会写 **`storage\logs\025-walkthrough-last.txt`**（UTF-8）。勿用 `*>` 重定向覆盖该日志——在中文 Windows 上会把问句显示成乱码，但 **不影响 exit 码与 13/13**。
 
 ```powershell
-.\.venv\Scripts\python.exe scripts\deploy_verify_025_walkthrough.py
+.\scripts\deploy-verify-025-walkthrough.cmd
+# 或
+.\.venv\Scripts\python.exe scripts\deploy_verify_025_walkthrough.py --log storage\logs\025-walkthrough-last.txt
 ```
 
 自动执行各例并 **复原** `incoming-inspection-sample.md`（5 件），末尾 **复跑 P1 baseline**。日志：`storage\logs\025-walkthrough-last.txt`（自建 `logs` 目录）。
