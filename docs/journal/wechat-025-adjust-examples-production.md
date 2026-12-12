@@ -9,11 +9,16 @@
 ## 定性
 
 - **本事**：**第一节**对照表讲清「训练改 adapter、不改库与索引」；例 1～5 接 eval；例 5 权重探针。  
-- **不是**：LoRA 训练实操（命令自备）。
+- **不是**：LoRA 训练实操（见专题 **027**）。
 
-## 封面
+## 封面与正文图
 
-`python scripts/render-wechat-025-cover.py` → `prepare-wechat-images.py 025`
+| 图 | 生成 | 正文位置 | 发布路径 |
+|----|------|----------|----------|
+| 封面 | `python scripts/render-wechat-025-cover.py` | 头图 | `wechat-ready-025/cover.jpg` |
+| 图1 | `python scripts/render-wechat-025-fig1.py` | **§一**（替代表格） | `wechat-ready-025/fig1.jpg` |
+
+一键：`python scripts/render-wechat-025-cover.py && python scripts/render-wechat-025-fig1.py && python scripts/prepare-wechat-images.py 025`
 
 ## Deploy 验证（对照正文例 1～5 + 算力）
 
@@ -23,7 +28,7 @@
 |------|------|
 | **必做** | `deploy-verify-p1-baseline.cmd` → **13/13** |
 | **发文前建议** | `deploy-verify-025-walkthrough.cmd`（例 1～4 + 探针 A/B，自动复原） |
-| **可选** | 例 5 阶段 C + QLoRA（GPU 窗口，见清单「微调算力」） |
+| **027 前置** | 例 5 阶段 C + QLoRA（GPU 窗口；runbook **`027-qlora-train-runbook.md`**） |
 
 ## Deploy 记录
 
@@ -33,7 +38,7 @@
 - [x] **`deploy-verify-025-walkthrough` exit=0**（2026-12-11/12 · EX1～EX5 + 收尾 baseline；日志中文若乱码见下）  
 - [ ] `git rev`（Deploy 机 `git log -1 --oneline` 补一行）  
 - [x] 摘要已写 `025-deploy-walkthrough-transcript.md`（exit=0 · 13/13 · EX1～5 表）  
-- [ ] 若做例 5C：GPU 型号 / 峰值 VRAM / adapter tag / after-adapter eval  
+- [ ] **027**：GPU 型号 / 峰值 VRAM / adapter tag / 探针 C / after-adapter baseline（见 `wechat-027-qlora-production.md`）  
 
 **日志乱码说明**：用 `cmd *> file` 时 eval 问句在记事本里可能显示为 `澶栬…`，是 **PowerShell 捕获编码** 问题；**PASS 与 13/13 仍有效**。新版 cmd 内置 `--log` 写 UTF-8。
 

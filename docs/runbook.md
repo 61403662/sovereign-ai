@@ -304,6 +304,8 @@ Runs **preflight → health → ingest-status → eval-all**. Quick config-only 
 .\scripts\p1-weight-rule-probe.ps1 -Phase after-adapter # same index, adapter model
 ```
 
+**027 QLoRA hands-on** (train adapter → Ollama tag → phase C): [`docs/journal/027-qlora-train-runbook.md`](journal/027-qlora-train-runbook.md). Fill [`027-qlora-walkthrough-transcript.md`](journal/027-qlora-walkthrough-transcript.md) before publishing article **027**.
+
 ## Phase 2 — Fan BOM (SQLite)
 
 Full pillar list: [`docs/PHASE2-ROADMAP.md`](PHASE2-ROADMAP.md) (CSV is ingest only, not a third ask route).

@@ -115,7 +115,7 @@ git pull
 1. **门禁 0**  
 2. `copy data\samples\p1-synthetic-train-rule.md data\raw\` → `ingest.cmd` →  
    `p1-weight-rule-probe.ps1 -Phase with-doc`  
-3. **训练**（本仓库无脚本；见下节 **算力**）  
+3. **训练**（逐步见 **`027-qlora-train-runbook.md`**；公众号 **027**）  
 4. 删 raw 探针 md → `python -m sovereign_ai.ingest --prune` → `ingest-status.cmd` →  
    `p1-weight-rule-probe.ps1 -Phase after-base`  
 5. `models.yaml` 指向 **具名 adapter 模型** →  

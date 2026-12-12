@@ -120,8 +120,9 @@
 文末
 
 - **024**《关于主权 AI 的调整》https://mp.weixin.qq.com/s/X_qZ7md1zz0WcvnWl3o4Lw  
-- **025**（待发）《四种调整，四个例子》— eval 与权重探针  
-- 探针协议：`docs/journal/P1-weight-rule-probe.md`  
+- **025**（待发）《四种调整，四个例子》— eval 与权重探针 A/B  
+- **027**（规划）《本机 QLoRA 一扇窗》— 脱敏 jsonl、训 adapter、Ollama 具名 tag、探针 **阶段 C** + 训后 **13/13**  
+- 探针协议：`docs/journal/P1-weight-rule-probe.md`；训练逐步：`docs/journal/027-qlora-train-runbook.md`  
 - 基线：`.\scripts\deploy-verify-p1-baseline.cmd`  
 
 主权 AI 仓库：https://github.com/61403662/sovereign-ai

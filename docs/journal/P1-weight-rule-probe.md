@@ -68,7 +68,8 @@ del data\raw\p1-synthetic-train-rule.md
 - **故意**把少数「固定话术 / 登记格式」训进权重、并从文档下架 — 等价于接受 **无引用不可审计**；只适合 **你明确允许 offline 记牢** 的条目。  
 - **规程正文、价钱、可变更数** 仍应 **只信 ingest + SQL**；探针只证明 **D 层能起作用**，不是鼓励用 LoRA 背全库。
 
-## 与 025 / 026
+## 与 025 / 026 / 027
 
-- **025** 例 1～5（含本探针实操）。  
-- **026** 专文：运行时 **不自动判别** 数据 vs 权重；如何用 route、citations、探针做运维判断（`026-answer-source-vs-weights-wechat-body.txt`）。
+- **025** 例 1～5（探针 **A/B** 实录；**不训** LoRA）。  
+- **026** 专文：运行时 **不自动判别** 数据 vs 权重；如何用 route、citations、探针做运维判断（`026-answer-source-vs-weights-wechat-body.txt`）。  
+- **027** 动手篇：QLoRA 训练 + Ollama **ADAPTER** 具名 tag + 探针 **阶段 C**（`027-p1-qlora-hands-on-wechat-body.txt`，逐步见 `027-qlora-train-runbook.md`）。

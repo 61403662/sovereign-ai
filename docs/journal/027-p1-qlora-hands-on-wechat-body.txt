@@ -1,0 +1,112 @@
+标题（拟）：主权 AI 专题：本机 QLoRA 一扇窗——训 adapter、挂 Ollama、跑探针 C
+
+摘要：接 **024** 四条规矩与 **025** 权重探针 **A/B**，本篇是 **P1 动手篇**：用仓库脱敏 jsonl 做一次 **7B QLoRA**，导出 **具名 Ollama tag**（基座名以你 **health** 为准），完成 **删文档后仍答 ZT-、且无引用** 的阶段 **C**，并再次 **eval-all 13/13**。只训「固定规矩」，不训价表；失败就作废 adapter。
+
+---
+
+开篇
+
+**025** 把「多数调整不动权重」走通了，**026** 讲清「答案从哪来」。仍有读者要问：**我自己怎么训那一小包 adapter？** 本篇只开 **一扇窗**——用 **`p1-synthetic-train-rule.md` / `ZT-`** 虚构探针走完 **024** 图3 顺序：**门禁 → 离线训 → 挂 tag → 探针 C → 门禁**。企业真实语料、更长训练另论；这里目标是 **本机可复述、可验收**。
+
+**主权底线（与 024 一致）**：不把 BOM 价、可变数字、须审计全文塞进 LoRA；本篇语料 **只有** 批号格式规矩。**fan 价钱题**若训坏 → **adapter 作废**。
+
+---
+
+一、你和本篇要对齐的前置
+
+| 项 | 说明 |
+|----|------|
+| 环境 | 已能跑通 **`deploy-verify-p1-baseline.cmd`**（**13/13**） |
+| 探针 A/B | 读过 **025** 或跑过 walkthrough；知「有 md 有引用 / 删 md 基座无 ZT-」 |
+| 基座 | 与日常问答同一 instruct 系（示例：`qwen2.5:7b-instruct-q4_K_M`） |
+| 算力 | **NVIDIA GPU**，7B QLoRA 小 rank 常见 **8 GB+ VRAM**；训练前 **停 Ollama** 或换机训 |
+| 仓库 | `git pull` 后见 `data/finetune/p1_synthetic_rule.train.example.jsonl`、`027-qlora-train-runbook.md` |
+
+---
+
+二、训前：门禁 0 与语料
+
+1. **`.\scripts\deploy-verify-p1-baseline.cmd`** → **13/13**，记下 **health** 里当前 **chat** tag（训后对比用）。  
+2. 语料：**6 条**脱敏 SFT，仅 **ZT-** 规矩；路径 **`data/finetune/p1_synthetic_rule.train.example.jsonl`**。  
+3. **不要**把价目、真实客户名扩进 jsonl；扩语料 = 新实验，须重做 **fan** 回归。
+
+（图示建议：jsonl 一条样例 + 与 `p1-synthetic-train-rule.md` 的对应关系。）
+
+---
+
+三、离线训练窗口（不占 Ollama 推理）
+
+训练与 **Ollama 同时占显存** 易 OOM。建议：
+
+1. 结束或暂停本机 **Ollama 服务**（仅训练窗口）。  
+2. 在 **独立 venv**（可与 `E:\sovereign-ai-repo\.venv` 分开）装 **PyTorch + PEFT/QLoRA** 工具链；示范路径见仓库 **`027-qlora-train-runbook.md`**（可用 Unsloth / Axolotl / 自写脚本，**输出须是 Ollama 可挂的 adapter 目录**）。  
+3. 超参取向：**小 rank、短序列、少 epoch**——探针语料分钟级跑通即可，不是炼大模型。  
+4. 记录：**GPU 型号、峰值 VRAM、步数、语料条数**（写入 Deploy 实录）。
+
+**本文不绑定某一云训练**；权重文件须能 **拷回本机**，符合主权主线。
+
+---
+
+四、导入 Ollama：具名 tag，勿覆盖生产
+
+1. 用 **Modelfile** 从 **同一基座 tag** 派生，例如：
+
+   ```text
+   FROM qwen2.5:7b-instruct-q4_K_M
+   ADAPTER ./path/to/adapter
+   ```
+
+2. **`ollama create`** 得到 **新 tag**（示例命名：`qwen2.5:7b-instruct-q4_K_M-p1-zt`，以你为准）。  
+3. **不要**覆盖日常生产的 chat tag。  
+4. 将 **`config/models.yaml`**（或你 Deploy 实际路径）的 **chat** 指到 **仅用于验证的 adapter tag**；验完可改回基座。  
+5. **`health`** 应能区分 **基座** 与 **adapter 模型名**（产品级分开展示见 **026** 第六节规划）。
+
+---
+
+五、探针 C + 训后门禁（与 025 例 5 闭环）
+
+索引里 **已无** 探针 md（与 **025 EX5B** 相同：`del` raw 文件 + **`ingest --prune`**）：
+
+1. **`p1-weight-rule-probe.ps1 -Phase after-base`** 仍应 **无 ZT-**（若已有，先别挂 adapter）。  
+2. 切换 **chat** 到 **adapter tag**，跑 **`p1-weight-rule-probe.ps1 -Phase after-adapter`**：  
+   - 问 **「P1 探针里批号前缀是什么？」** → 应含 **ZT-**；  
+   - **无引用** 到已删 md → 规矩在 **权重**。  
+3. 再跑 **`deploy-verify-p1-baseline.cmd`** → 仍须 **13/13**（尤其 **fan L2/L5/L6** 的 **26.7 / 26.8**）。
+
+| 阶段 | 索引 | 模型 | 期望 |
+|------|------|------|------|
+| B | 无探针 md | 基座 | 无 ZT- |
+| C | 无探针 md | **adapter** | 有 ZT-，**无引用** |
+
+---
+
+六、失败与作废（别硬上线）
+
+| 现象 | 处理 |
+|------|------|
+| 阶段 C 仍无 ZT- | 查语料、训练是否收敛、Modelfile **ADAPTER** 路径、models.yaml |
+| **fan** 价钱错 | **adapter 作废**；回滚 chat 到基座 tag |
+| 阶段 B 仍有 ZT- | 先查 **ingest-status / prune**，不要误读为「训好了」 |
+| 显存 OOM | 停 Ollama、减 rank/序列、换独占 GPU 窗口 |
+
+训进权重的条目 = **你接受无引用、 offline 记牢** 的少数格式；与 **026**「来源 = 权重」判读一致。
+
+---
+
+七、Deploy 实录（发表前必填）
+
+在 **`E:\sovereign-ai-repo`**（或你的 Deploy 路径）跑通后，把数字填入仓库 **`027-qlora-walkthrough-transcript.md`**：门禁前后 **13/13**、GPU、adapter **tag**、探针 C 一句判读、`git log -1`。正文第三节可摘 **一两句** 给读者信心，细节以实录为准。
+
+（**占位**：本篇发稿前须有一次 **exit=0** 的完整链条；当前为 **稿骨架**，实录待 GPU 窗口填写。）
+
+---
+
+文末
+
+- **024**《关于主权 AI 的调整》https://mp.weixin.qq.com/s/X_qZ7md1zz0WcvnWl3o4Lw  
+- **025**《四种调整，四个例子》— 探针 A/B  
+- **026**《答案从哪来》— 路由、引用与权重  
+- 逐步命令：**`docs/journal/027-qlora-train-runbook.md`** · 探针：**`P1-weight-rule-probe.md`**  
+- 基线：**`.\scripts\deploy-verify-p1-baseline.cmd`**
+
+主权 AI 仓库：https://github.com/61403662/sovereign-ai
