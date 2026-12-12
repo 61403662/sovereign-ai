@@ -2,20 +2,20 @@
 
 **状态：预告后续稿（专题 025，接 024；暂不发）**
 
-| 中文标题（拟） | 主权 AI 专题：四种调整，四个例子 |
+| 中文标题（拟） | 主权AI：五条调整路径 |
 | 正文 | `025-sovereign-adjust-examples-wechat-body.txt` |
 | 前篇 | **024** 决策树 · `024-finetune-topic-wechat-body.txt` |
 
 ## 定性
 
-- **本事**：**第一节**对照表讲清「训练改 adapter、不改库与索引」；例 1～5 接 eval；例 5 权重探针。  
+- **本事**：**图1** 五层对照 + **图2** 本机 walkthrough PASS；**正文不写分例长文**（细节在 `025-deploy-walkthrough-transcript.md`）。  
 - **不是**：LoRA 训练实操（见专题 **027**）。
 
 ## 封面与正文图
 
 | 图 | 生成 | 正文位置 | 发布路径 |
 |----|------|----------|----------|
-| 封面 | `python scripts/render-wechat-025-cover.py` | 头图 | `wechat-ready-025/cover.jpg` |
+| 封面 | `python scripts/render-wechat-025-cover.py` | 头图（**AI-15** 版式 1280×720） | `wechat-ready-025/cover.jpg` |
 | 图1 | `python scripts/render-wechat-025-fig1.py` | **§一**（替代表格） | `wechat-ready-025/fig1.jpg` |
 | 图2 | `python scripts/render-wechat-025-fig2.py` | **§二**（五条路本机 PASS） | `wechat-ready-025/fig2.jpg` |
 

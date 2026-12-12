@@ -56,7 +56,7 @@
 | **022** | 开放权重与本机 AI - 从产业链看「黄仁勋国会听证」 | **已发布** https://mp.weixin.qq.com/s/hpya8vfnZUDteoMTUwwFig |
 | **023** | 你更愿意生活在哪种未来？ | **已发布** https://mp.weixin.qq.com/s/3VfO2qXC-S8zbZ1qKwrhbA |
 | **024** | 主权 AI：关于主权 AI 的调整（**P1** 概念篇） | **已发布** https://mp.weixin.qq.com/s/X_qZ7md1zz0WcvnWl3o4Lw |
-| **025** | 四种调整，四个例子（eval + 权重探针 A/B） | **待发** |
+| **025** | 五条调整路径（eval + 权重探针 A/B） | **待发** |
 | **026** | 答案从哪来——私有数据与调整后的权重 | **待发**（接 025，路由/引用/探针判来源） |
 | **027** | 本机 QLoRA 一扇窗（训 adapter + 探针阶段 C） | **规划**（**P1** 动手篇；接 026 或紧接 025 实拍后） |
 

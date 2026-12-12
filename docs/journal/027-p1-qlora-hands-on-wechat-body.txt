@@ -104,7 +104,7 @@
 文末
 
 - **024**《关于主权 AI 的调整》https://mp.weixin.qq.com/s/X_qZ7md1zz0WcvnWl3o4Lw  
-- **025**《四种调整，四个例子》— 探针 A/B  
+- **025**《五条调整路径》— 探针 A/B  
 - **026**《答案从哪来》— 路由、引用与权重  
 - 逐步命令：**`docs/journal/027-qlora-train-runbook.md`** · 探针：**`P1-weight-rule-probe.md`**  
 - 基线：**`.\scripts\deploy-verify-p1-baseline.cmd`**

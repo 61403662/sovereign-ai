@@ -1,56 +1,60 @@
-"""WeChat cover · 025 sovereign adjust examples (follows 024)."""
+"""WeChat cover · 025 — pixel-match AI-15 layout density and type scale."""
 
 from __future__ import annotations
 
-import os
 from pathlib import Path
 
-from PIL import Image, ImageDraw, ImageFont
+from PIL import ImageDraw
+
+from wechat15_cover_style import (
+    W,
+    H,
+    SUB,
+    dot_matrix,
+    draw_eval_shield,
+    draw_layers,
+    font,
+    gradient_bg,
+    icon_pair_ai15,
+    title_block_ai15,
+)
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "assets" / "sovereign-ai-025-cover-v1.jpg"
-W, H = 1200, 512
-
-TITLE_L1 = "四种调整，"
-TITLE_L2 = "四个例子"
-SUB = "接 024 · eval 问句 walkthrough"
-BRAND = "主权 AI 专题"
-
-
-def _font(size: int, bold: bool = False) -> ImageFont.FreeTypeFont:
-    name = "msyhbd.ttc" if bold else "msyh.ttc"
-    windir = os.environ.get("WINDIR", r"C:\Windows")
-    for base in (Path(windir) / "Fonts", Path("/mnt/c/Windows/Fonts")):
-        p = base / name
-        if p.is_file():
-            return ImageFont.truetype(str(p), size, index=0)
-    raise SystemExit("Need msyh.ttc")
 
 
 def main() -> int:
-    im = Image.new("RGB", (W, H), (42, 62, 95))
+    im = gradient_bg()
     d = ImageDraw.Draw(im)
-    for i, (label, color, x) in enumerate(
-        [
-            ("① ingest", (100, 220, 255), 520),
-            ("② 拒答", (255, 180, 100), 680),
-            ("③ SQL", (120, 255, 180), 840),
-            ("④ 配置", (255, 220, 240), 1000),
-        ]
-    ):
-        y = 200 + (i % 2) * 20
-        d.rounded_rectangle((x, y, x + 150, y + 100), radius=12, outline=color, width=2, fill=(30, 45, 70))
-        d.text((x + 16, y + 38), label, font=_font(17, True), fill=color)
+    dot_matrix(d, W - 420, 200, 20, 28, 16)
+    dot_matrix(d, W - 220, 380, 10, 14, 16)
 
-    f1, f2, fs = _font(32, True), _font(44, True), _font(17, True)
-    d.text((40, 32), TITLE_L1, font=f1, fill=(255, 255, 255))
-    d.text((40, 72), TITLE_L2, font=f2, fill=(255, 175, 85))
-    d.text((40, 130), SUB, font=fs, fill=(200, 230, 255))
-    d.text((40, H - 44), BRAND, font=_font(17, True), fill=(255, 240, 210))
+    text_bottom = title_block_ai15(
+        d,
+        headline="主权AI：五条调整路径",
+        subtitle="接 024 · 本机 walkthrough · eval 13/13",
+        align="left",
+        head_size=52,
+        sub_size=30,
+    )
+    icon_pair_ai15(
+        d,
+        text_bottom + 52,
+        draw_layers,
+        "五条路径",
+        draw_eval_shield,
+        "walkthrough",
+    )
+
+    tag = "主权AI-专题篇"
+    ft = font(22)
+    bb = d.textbbox((0, 0), tag, font=ft)
+    tw = bb[2] - bb[0]
+    d.text((W - 36 - tw, H - 44), tag, font=ft, fill=SUB)
 
     OUT.parent.mkdir(parents=True, exist_ok=True)
     im.save(OUT, "JPEG", quality=93, optimize=True)
-    print(f"Wrote {OUT}")
+    print(f"Wrote {OUT} ({W}x{H})")
     return 0
 
 
