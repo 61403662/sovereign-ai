@@ -17,8 +17,9 @@
 |----|------|----------|----------|
 | 封面 | `python scripts/render-wechat-025-cover.py` | 头图 | `wechat-ready-025/cover.jpg` |
 | 图1 | `python scripts/render-wechat-025-fig1.py` | **§一**（替代表格） | `wechat-ready-025/fig1.jpg` |
+| 图2 | `python scripts/render-wechat-025-fig2.py` | **§二**（五条路本机 PASS） | `wechat-ready-025/fig2.jpg` |
 
-一键：`python scripts/render-wechat-025-cover.py && python scripts/render-wechat-025-fig1.py && python scripts/prepare-wechat-images.py 025`
+一键：`python scripts/render-wechat-025-cover.py && python scripts/render-wechat-025-fig1.py && python scripts/render-wechat-025-fig2.py && python scripts/prepare-wechat-images.py 025`
 
 ## Deploy 验证（对照正文例 1～5 + 算力）
 

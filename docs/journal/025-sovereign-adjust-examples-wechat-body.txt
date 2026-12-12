@@ -8,58 +8,27 @@
 
 一、先分清：五种「调整」，动的是哪一层
 
-「调整」不是同一件事。建议对照 **024** 手段谱系与下图，每次动手前先问自己：**我要改的是索引、路由、配置，还是模型权重？**
+主权 AI 系统回答不对或漂移时，就要考虑「调整」。**「调整」不止一件事。** 下图按我本机主权 AI 的 Deploy 实践，把常见手段归纳为 **五条路**（补索引、拒答、守 SQL、改配置、权重探针）——每条对应「改什么、靠什么答对、怎么验」。**对照下图，每次动手前先问自己：我要改的是索引、路由、配置，还是模型权重？**
 
 【图1：`assets/wechat-ready-025/fig1.jpg` — 图题「五种调整：动的是哪一层」（改什么 · 靠什么 · 怎么验）；正文不插表格】
 
-三句话单独记：
+**三句话总结：**
 
-1. **改索引（例 1）**：规矩还在 **文件 + 向量库** 里；没 re-ingest，答错是 **索引旧**，不是基座笨。  
-2. **改配置 / 换基座（例 4）**：换的是 **整模 tag 或开关**，**不是** 在旧模上另加一小包可摘 adapter；数字仍来自 SQL。  
-3. **训 LoRA（例 5）**：改的是 **本机大模型里那一小块可插拔权重**；**不改** BOM 表、**不自动改** Chroma 里有没有某篇 md。价钱 **永远只信库**——训如果把 26.7 润成「大约三十」，adapter **作废**。
+**改索引（例 1）**：规矩还在 **文件 + 向量库** 里；没 re-ingest，答错是 **索引旧**，不是基座笨。  
 
-**怎么判断「规矩是在文档里还是在权重里」？**  
-文档在 `data/raw` 且已 ingest → 答得出、**有引用** → 规矩在 **索引**。  
-把该 md **删掉并 prune** 之后：基座 **不应**再答出专属内容；若 **挂上 adapter 仍能答、且无引用** → 规矩已被 **训进权重**（见例 5）。这正是 **024** D 层与图3「价钱仍只信 SQL」要配在一起读的原因。
+**改配置 / 换基座（例 4）**：换的是 **整模 tag 或开关**，**不是** 在旧模上另加一小包可摘 adapter；数字仍来自 SQL。  
 
-**主权底线（与 024 一致）**：用 LoRA **背表、背价、背整本规程** 是错路；可变数字、须审计的条文应留在 **库 + ingest**。权重训练只适合 **你接受无引用、且 eval 守得住** 的少数场景（口吻、固定登记格式等）。
+**训 LoRA（例 5）**：改的是 **本机大模型里那一小块可插拔权重**；**不改** BOM 表、**不自动改** Chroma 里有没有某篇 md。价钱 **永远只信库**。
 
 ---
 
-二、例子的共同规矩
+二、本机五条路能跑通吗？
 
-1. **先写清症状**（哪条 eval 会红、或 `ingest-status` 报什么）。  
-2. **选 024 里的手段**（A ingest → B SQL/路由 → C 配置 → D 微调）。  
-3. **动完后**：`health` 能说出改了什么 → **`eval-all`** 或单条 `ask` 验证。  
-4. **价钱类**：合计只信 **SQLite**；调整 **不能** 把 26.7 训进权重。
+图 1 是「该怎么分」。我在 **`E:\sovereign-ai-repo`** 用 **`deploy-verify-025-walkthrough.cmd`** 串跑五条路，**exit=0** 表示本机都能用 **eval** 验收（非嘴炮）。
 
----
+【图2：`assets/wechat-ready-025/fig2.jpg` — 图题「本机五条路能跑通吗？」（例 1～5 本机 PASS）；细节见仓库 `025-deploy-walkthrough-transcript.md`】
 
-三、Deploy 一条龙实录（E:\sovereign-ai-repo）
-
-**门禁 0**（**2026-12-11** 已通过）：`deploy-verify-p1-baseline.cmd` → **13/13**，chroma **182** chunks，stale **none**，chat **`qwen2.5:7b-instruct-q4_K_M`**。
-
-**例 1～4 + 探针 A/B** 建议发表前跑一遍（脚本会自动 **复原** 检验 md，避免 eval 永远变成「6 件」）：
-
-```powershell
-cd E:\sovereign-ai-repo
-git pull
-.\scripts\deploy-verify-025-walkthrough.cmd
-```
-
-| 段 | 正文 | 脚本做什么 |
-|----|------|------------|
-| EX1 | 例 1 | 抽检 **5→6 件** → **stale** → re-ingest → `ask` → **恢复 5 件** |
-| EX2 | 例 2 | `rag_probe` → 临时 **`SOVEREIGN_RAG_MAX_DISTANCE`** → 火星 `ask` → **qa 7/7** |
-| EX3 | 例 3 | 材料费 **`[route: sql]`** + **fan 6/6** |
-| EX4 | 例 4 | **`SOVEREIGN_SQL_NL_FORMAT=1`** 看润色 → **eval-all 13/13** |
-| EX5A/B | 例 5 | 探针 md **with-doc** → 删 md **prune** → **base**（**不训 LoRA**） |
-| 收尾 | — | 再跑 **`deploy-verify-p1-baseline`** |
-
-日志：跑 **`deploy-verify-025-walkthrough.cmd`** 会写入 `storage\logs\025-walkthrough-last.txt`（UTF-8）；勿用 PowerShell `*>` 重定向，否则问句在日志里可能乱码（**不影响 exit 与 13/13**）。
-
-**Deploy 实录（本机已跑通）**  
-在 `E:\sovereign-ai-repo` 执行上述 walkthrough，**exit=0**；依次完成 EX1（stale/re-ingest/复原 5 件）、EX2（拒答阈 + qa 7/7）、EX3（sql + fan 6/6）、EX4（润色开关 + eval-all 13/13）、EX5（探针 with-doc / after-base，**未训 adapter**），收尾再次 **P1 baseline 13/13**。模型：`qwen2.5:7b-instruct-q4_K_M`。阶段 C（挂 adapter 训权重）留待 GPU 窗口；算力与命令见仓库 **`025-deploy-verification.md`**。
+复现：`git pull` 后先 **`deploy-verify-p1-baseline.cmd`**，再跑 walkthrough。
 
 ---
 
@@ -83,7 +52,7 @@ cd E:\sovereign-ai-repo
 
 **验收**  
 `eval-all` 里 **L2** 应仍 **PASS**；答案 **引用** 应指向更新后的 md。  
-**Deploy 实拍**：第三节 **EX1** 会短暂改成 **6 件** 给你看 stale/`ask`，再 **改回 5 件** 与 jsonl 对齐。  
+**Deploy 实拍**：上一节 walkthrough **EX1** 会短暂改成 **6 件** 给你看 stale/`ask`，再 **改回 5 件** 与 jsonl 对齐。  
 **主权点**：规矩在 **manifest + Chroma**；**没训模型**，只是索引与磁盘不一致。
 
 ---
@@ -111,7 +80,7 @@ $env:SOVEREIGN_RAG_MAX_DISTANCE = "0.35"   # 按你库距离分布微调，需�
 **验收**  
 开拒答后跑 **`eval-all`**：确保 **样例 RAG 题仍 PASS**（阈过猛会伤到 **L1～L6**，这就是为何要 **eval 回退**）。
 
-**Deploy 实拍**：第三节 **EX2** 用 `rag_probe` 在你库上算阈，再跑 **qa 7/7**（勿长期留 env，脚本会清掉）。  
+**Deploy 实拍**：walkthrough **EX2** 用 `rag_probe` 在你库上算阈，再跑 **qa 7/7**（勿长期留 env，脚本会清掉）。  
 **主权点**：**答「不知道」** 也是主权——比瞎编强。
 
 ---
@@ -136,7 +105,7 @@ $env:SOVEREIGN_RAG_MAX_DISTANCE = "0.35"   # 按你库距离分布微调，需�
 **复合变体（仍属 SQL+RAG，不是微调）**  
 **「XF-120检验时材料费多少钱？」**（eval **L6**，复合路）——若失败，先查 **AI-12** 复合触发与 **SQL 段是否仍模板**，不是加 LoRA。
 
-**Deploy 实拍**：第三节 **EX3**；baseline 已 **fan 6/6**，walkthrough 再验一遍 route。  
+**Deploy 实拍**：walkthrough **EX3**；baseline 已 **fan 6/6**，walkthrough 再验一遍 route。  
 **主权点**：**调整的是「数从哪张表来」**；模型只读模板结果。
 
 ---
@@ -158,7 +127,7 @@ $env:SOVEREIGN_RAG_MAX_DISTANCE = "0.35"   # 按你库距离分布微调，需�
 **手段 2：换具名基座**  
 在 **`config/models.yaml`** 换 `chat` 模型 → **`health` 前后各存一份 JSON** → 再 `eval-all`。换模型 **不等于** 微调；仍是 **Ollama 拉取的整模**。
 
-**Deploy 实拍**：第三节 **EX4** 演示润色 `ask`；**eval-all 仍 13/13** 说明门禁盯的是 **数字与关键词**，不是口语。  
+**Deploy 实拍**：walkthrough **EX4** 演示润色 `ask`；**eval-all 仍 13/13** 说明门禁盯的是 **数字与关键词**，不是口语。  
 **主权点**：**配置调整必须 health 可见**；**行为回归仍靠 jsonl**。
 
 ---
@@ -166,7 +135,7 @@ $env:SOVEREIGN_RAG_MAX_DISTANCE = "0.35"   # 按你库距离分布微调，需�
 例 5 · 权重探针：训规矩 → 删文档 → 看权重是否还记得（动的是 adapter）
 
 **和上表的关系**  
-例 1～4 动的都不是 **D 层权重**；本例对应 **第一节表格最后一行**：验证 **QLoRA 改的是 adapter，不是向量库**。
+例 1～4 动的都不是 **D 层权重**；本例对应 **第一节图 D 层**：验证 **QLoRA 改的是 adapter，不是向量库**。
 
 **场景（虚构）**  
 用 **`data/samples/p1-synthetic-train-rule.md`** 里的 **P1-ZT 批号规矩**（`ZT-` 前缀）做 **脱敏训练语料**（样例：`data/finetune/p1_synthetic_rule.train.example.jsonl`）。训完后 **从 `data/raw` 删掉该 md** 并 **`ingest --prune`**，索引里不再有此章。
@@ -179,7 +148,7 @@ $env:SOVEREIGN_RAG_MAX_DISTANCE = "0.35"   # 按你库距离分布微调，需�
 **仍不变的东西**  
 **fan L2/L5/L6** 的 **26.7 / 26.8** 仍只来自 **SQL**；全程 **`deploy-verify-p1-baseline.cmd`** 须 **13/13**。训出会改数的 adapter **作废**。
 
-**Deploy 实拍**：第三节 **EX5** 已跑 **阶段 A（有引用）+ B（基座无 ZT-）**；**阶段 C（挂 adapter、无引用仍答 ZT-）** 见下篇 **027**《本机 QLoRA 一扇窗》。  
+**Deploy 实拍**：walkthrough **EX5** 已跑 **阶段 A（有引用）+ B（基座无 ZT-）**；**阶段 C（挂 adapter、无引用仍答 ZT-）** 见下篇 **027**《本机 QLoRA 一扇窗》。  
 仓库：`P1-weight-rule-probe.md`，`p1-weight-rule-probe.ps1`（**不进** eval-all）。**本篇不绑** QLoRA 训练命令。
 
 ---
