@@ -66,9 +66,10 @@ git pull
 | EX5A/B | 例 5 | 探针 md **with-doc** → 删 md **prune** → **base**（**不训 LoRA**） |
 | 收尾 | — | 再跑 **`deploy-verify-p1-baseline`** |
 
-日志：`.\scripts\deploy-verify-025-walkthrough.ps1 *> storage\logs\025-walkthrough-last.txt`
+日志：跑 **`deploy-verify-025-walkthrough.cmd`** 会写入 `storage\logs\025-walkthrough-last.txt`（UTF-8）；勿用 PowerShell `*>` 重定向，否则问句在日志里可能乱码（**不影响 exit 与 13/13**）。
 
-**例 5 阶段 C**（adapter）需 **GPU QLoRA**，与 Ollama 争显存时宜 **停 Ollama 或换机训**；训完 `p1-weight-rule-probe.ps1 -Phase after-adapter` + baseline。详见 **`025-deploy-verification.md`**。
+**Deploy 实录（本机已跑通）**  
+在 `E:\sovereign-ai-repo` 执行上述 walkthrough，**exit=0**；依次完成 EX1（stale/re-ingest/复原 5 件）、EX2（拒答阈 + qa 7/7）、EX3（sql + fan 6/6）、EX4（润色开关 + eval-all 13/13）、EX5（探针 with-doc / after-base，**未训 adapter**），收尾再次 **P1 baseline 13/13**。模型：`qwen2.5:7b-instruct-q4_K_M`。阶段 C（挂 adapter 训权重）留待 GPU 窗口；算力与命令见仓库 **`025-deploy-verification.md`**。
 
 ---
 
