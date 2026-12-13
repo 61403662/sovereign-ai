@@ -1,6 +1,6 @@
 # 专题稿 · 主权调整四例（接 024）— 制作清单
 
-**状态：预告后续稿（专题 025，接 024；暂不发）**
+**状态：已发布（2026-12-13 · 专题 025，接 024）**
 
 | 中文标题（拟） | 主权AI：五条调整路径 |
 | 正文 | `025-sovereign-adjust-examples-wechat-body.txt` |
@@ -45,10 +45,9 @@
 
 **health 快照要点**：`sql_nl_format: false`，`rag_max_distance: null`，`ask_audit: false`，Ollama `127.0.0.1:11434` local_only=False。
 
-## 待发
+## 发布后
 
-- [x] 正文草稿（随 024 **文末预告** 对外；公众号 **后发**）
-- [x] 封面稿 `wechat-ready-025/cover.jpg`（发表前可再改）
-- [x] **024 已发**（https://mp.weixin.qq.com/s/X_qZ7md1zz0WcvnWl3o4Lw）— 可开始润色 025、Deploy 实拍补一句
-- [ ] 发表、回填 `SERIES-ARTICLE-MAP.md`  
-- [x] 文末预告 **026**（来源辨析；见 `026-answer-source-vs-weights-wechat-body.txt`）
+- [x] 公众号：https://mp.weixin.qq.com/s/muao8B9kxFT101epaRhz5g  
+- [x] `SERIES-ARTICLE-MAP.md` 已回填  
+- [x] 封面 / 图1 / 图2：`wechat-ready-025/`  
+- [x] 文末预告 **026** · **027**（草稿在 `026-*` / `027-*`）
