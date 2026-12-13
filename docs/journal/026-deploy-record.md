@@ -23,8 +23,14 @@
 
 ## 探针 after-base（可选）
 
-`p1-weight-rule-probe.ps1 -Phase after-base`：**2026-12-13** 为 **1/2**（L3 问句含 `ZT-`，基座回答复述 token → 误判；仓库已改 L3 问法，`git pull` 后宜 **2/2**）。
+`p1-weight-rule-probe.ps1 -Phase after-base`（**2026-12-13**，`git pull` 含 L3 问句修复 **6b5d03f+**）：
 
-**026 发文**：**不强制** after-base 2/2；**baseline 13/13** 即满足 `026-deploy-verification.md`。
+```text
+[PASS] L2: P1 探针里到货批号前缀是什么？
+[PASS] L3: P1 探针里未按登记前缀的批号允许入库吗？
+2/2 passed — after-base finished.
+```
 
-**git rev**（实录时）：`git log -1 --oneline` → _______________
+**026 Deploy**：baseline **13/13** + 三节 ask + after-base **2/2** → 可发稿。
+
+**git rev**（探针通过时）：Deploy 机 `git log -1 --oneline` → 填此处（应对齐 **6b5d03f** 或更新）

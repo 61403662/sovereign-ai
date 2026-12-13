@@ -29,7 +29,7 @@
 
 - [x] 正文草稿  
 - [ ] 封面 `wechat-ready-026/cover.jpg`  
-- [ ] Deploy baseline 实录（见 `026-deploy-verification.md`）  
+- [x] Deploy baseline + 三节 ask + after-base **2/2**（`026-deploy-record.md`）  
 - [ ] 发表、回填 `SERIES-ARTICLE-MAP.md`  
 - [ ] 可选：025 文末链到 026 预告句  
 - [ ] 文末链到 **027**（动手 QLoRA；见 `027-p1-qlora-hands-on-wechat-body.txt`）
