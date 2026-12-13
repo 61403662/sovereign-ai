@@ -13,7 +13,7 @@
 | **026（本篇）** | **运行时谁决定答案路径**；**你怎么判来源**；权重与私有数据 **为何不自动分开** |
 
 **024** 已发：https://mp.weixin.qq.com/s/X_qZ7md1zz0WcvnWl3o4Lw  
-**025** 待发：五种手段与 eval walkthrough（含例 5 权重探针）。
+**025** 已发：https://mp.weixin.qq.com/s/muao8B9kxFT101epaRhz5g — 五条调整路径与 eval walkthrough（含例 5 探针 A/B）。
 
 ---
 

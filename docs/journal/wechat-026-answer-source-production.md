@@ -15,11 +15,22 @@
 
 `python scripts/render-wechat-026-cover.py` → `prepare-wechat-images.py 026`
 
+## Deploy（发文前）
+
+清单：**[`026-deploy-verification.md`](026-deploy-verification.md)**  
+
+| 级别 | 内容 |
+|------|------|
+| **必做** | `git pull` → **`deploy-verify-p1-baseline.cmd`** → **13/13** |
+| **建议** | 第三节三问各 `ask` 一次（RAG+引用 / SQL / 探针句无 ZT-） |
+| **不必** | 025 全量 walkthrough、027 QLoRA、audit 加深 |
+
 ## 待发
 
 - [x] 正文草稿  
 - [ ] 封面 `wechat-ready-026/cover.jpg`  
-- [ ] **025 发完后** 发表、回填 `SERIES-ARTICLE-MAP.md`  
+- [ ] Deploy baseline 实录（见 `026-deploy-verification.md`）  
+- [ ] 发表、回填 `SERIES-ARTICLE-MAP.md`  
 - [ ] 可选：025 文末链到 026 预告句  
 - [ ] 文末链到 **027**（动手 QLoRA；见 `027-p1-qlora-hands-on-wechat-body.txt`）
 
