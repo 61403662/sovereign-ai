@@ -11,9 +11,14 @@
 - **本事**：说清 **ask 路由不判别权重**；用 route / citations / 探针 / eval 做运维判断；与 SQL、RAG、adapter 边界对齐。  
 - **不是**：新功能发布；不教 LoRA 训练；不替代 025 操作实录。
 
-## 封面
+## 配图
 
-`python scripts/render-wechat-026-cover.py` → `prepare-wechat-images.py 026`
+| 图 | 命令 | 正文位置 | 输出 |
+|----|------|----------|------|
+| 封面 | `python scripts/render-wechat-026-cover.py` | 头图 | `wechat-ready-026/cover.jpg` |
+| 图1 | `python scripts/render-wechat-026-fig1.py` | **§一**（路径 vs 来源决策图） | `wechat-ready-026/fig1.jpg` |
+
+一键：`python scripts/render-wechat-026-cover.py && python scripts/render-wechat-026-fig1.py && python scripts/prepare-wechat-images.py 026`
 
 ## Deploy（发文前）
 
@@ -28,7 +33,8 @@
 ## 待发
 
 - [x] 正文草稿  
-- [ ] 封面 `wechat-ready-026/cover.jpg`  
+- [ ] 封面 `wechat-ready-026/cover.jpg`
+- [x] 图1 决策流 `wechat-ready-026/fig1.jpg`（`render-wechat-026-fig1.py`）  
 - [x] Deploy baseline + 三节 ask + after-base **2/2**（`026-deploy-record.md`）  
 - [ ] 发表、回填 `SERIES-ARTICLE-MAP.md`  
 - [ ] 可选：025 文末链到 026 预告句  
