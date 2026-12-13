@@ -15,7 +15,7 @@
 
 | 图 | 命令 | 正文位置 | 输出 |
 |----|------|----------|------|
-| 封面 | `python scripts/render-wechat-026-cover.py` | 头图 | `wechat-ready-026/cover.jpg` |
+| 封面 | `python scripts/render-wechat-026-cover.py`（AI-15 版式 · 1280×720） | 头图 | `wechat-ready-026/cover.jpg` |
 | 图1 | `python scripts/render-wechat-026-fig1.py` | **§一**（路径 vs 来源决策图） | `wechat-ready-026/fig1.jpg` |
 | 图2 | `python scripts/render-wechat-026-fig2.py` | **§二**（三种来源对照） | `wechat-ready-026/fig2.jpg` |
 | 图3 | `python scripts/render-wechat-026-fig3.py` | **§三**（代理信号表） | `wechat-ready-026/fig3.jpg` |
@@ -46,4 +46,4 @@
 
 ## 与 P1 能力表
 
-- 衔接 **P1-D 探针** 与未来 **audit/health 加深**（正文第六节为规划）。
+- 衔接 **P1-D 探针** 与未来 **audit/health 加深**（正文 §四 为规划）。
