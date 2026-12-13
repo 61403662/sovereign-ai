@@ -33,4 +33,4 @@
 
 **026 Deploy**：baseline **13/13** + 三节 ask + after-base **2/2** → 可发稿。
 
-**git rev**（探针通过时）：Deploy 机 `git log -1 --oneline` → 填此处（应对齐 **6b5d03f** 或更新）
+**git rev**（探针 **2/2** 时 Deploy 机）：`6b5d03f` — docs(026): deploy checklist + record; fix probe after-base L3 wording
