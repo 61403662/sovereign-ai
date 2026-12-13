@@ -17,8 +17,9 @@
 |----|------|----------|------|
 | 封面 | `python scripts/render-wechat-026-cover.py` | 头图 | `wechat-ready-026/cover.jpg` |
 | 图1 | `python scripts/render-wechat-026-fig1.py` | **§一**（路径 vs 来源决策图） | `wechat-ready-026/fig1.jpg` |
+| 图2 | `python scripts/render-wechat-026-fig2.py` | **§二**（三种来源对照） | `wechat-ready-026/fig2.jpg` |
 
-一键：`python scripts/render-wechat-026-cover.py && python scripts/render-wechat-026-fig1.py && python scripts/prepare-wechat-images.py 026`
+一键：`python scripts/render-wechat-026-cover.py && python scripts/render-wechat-026-fig1.py && python scripts/render-wechat-026-fig2.py && python scripts/prepare-wechat-images.py 026`
 
 ## Deploy（发文前）
 
@@ -34,7 +35,8 @@
 
 - [x] 正文草稿  
 - [ ] 封面 `wechat-ready-026/cover.jpg`
-- [x] 图1 决策流 `wechat-ready-026/fig1.jpg`（`render-wechat-026-fig1.py`）  
+- [x] 图1 决策流 `wechat-ready-026/fig1.jpg`（`render-wechat-026-fig1.py`）
+- [x] 图2 三来源 `wechat-ready-026/fig2.jpg`（`render-wechat-026-fig2.py`）  
 - [x] Deploy baseline + 三节 ask + after-base **2/2**（`026-deploy-record.md`）  
 - [ ] 发表、回填 `SERIES-ARTICLE-MAP.md`  
 - [ ] 可选：025 文末链到 026 预告句  
