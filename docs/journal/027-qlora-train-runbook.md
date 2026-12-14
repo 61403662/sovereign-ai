@@ -42,7 +42,24 @@ cd E:\sovereign-ai-repo   # 或你的 Deploy 根
 
 任选一条 **离线** 流水线，**输出**须为 Ollama Modelfile 可引用的 **adapter 目录**（常见：`adapter_config.json` + `adapter_model.safetensors` 或工具导出目录）。
 
-### 3A. 参考路径（自维护脚本）
+### 3A. 仓库示例脚本（8 GB · RTX 2060 量级）
+
+**先停 Ollama**，桌面尽量腾显存（`nvidia-smi` 空闲宜 **>6 GB**）。
+
+```powershell
+cd E:\sovereign-ai-repo
+python -m venv .venv-train
+.\.venv-train\Scripts\Activate.ps1
+pip install -U pip
+pip install torch torchvision --index-url https://download.pytorch.org/whl/cu124
+pip install "unsloth[colab-new] @ git+https://github.com/unslothai/unsloth.git"
+pip install transformers datasets trl accelerate peft
+python scripts\train-p1-zt-qlora.example.py
+```
+
+输出目录：**`storage\adapters\p1-zt`**。若 OOM：关浏览器/微信占用 GPU，或把脚本里 `NUM_EPOCHS` 改为 **2**。
+
+### 3B. 其他路径（自维护）
 
 | 步骤 | 说明 |
 |------|------|
@@ -51,7 +68,7 @@ cd E:\sovereign-ai-repo   # 或你的 Deploy 根
 | 超参 | 小 **rank**（如 8–16）、**1–3 epoch**、短 **max_seq**；探针语料易过拟合，以 **能答探针 + fan 不坏** 为准 |
 | 导出 | 保存 **LoRA adapter**；必要时 merge 为 GGUF 的路径以你所用工具为准 |
 
-### 3B. 记录（写入 `027-qlora-walkthrough-transcript.md`）
+### 3C. 记录（写入 `027-qlora-walkthrough-transcript.md`）
 
 - GPU 型号、峰值 VRAM  
 - 框架名与版本（如 Unsloth x.y）  

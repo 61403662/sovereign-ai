@@ -42,6 +42,22 @@ python scripts/render-wechat-027-fig2.py
 python scripts/prepare-wechat-images.py 027
 ```
 
+## 当前可收口（不等 GPU · 2026-12-14）
+
+在 **索引已无探针 md** 的前提下，Deploy 上 **A/B 验证** 若已 **2/2**，可记 **`027-deploy-record.md`** + **`027-qlora-walkthrough-transcript.md`** 训前与 A/B 段；**阶段 C / 训后 13/13** 留空至训练后。
+
+建议再跑一遍 **收口子**（确认 ingest 变动后仍绿）：
+
+```powershell
+cd E:\sovereign-ai-repo
+git pull
+.\scripts\deploy-verify-p1-baseline.cmd
+.\scripts\p1-weight-rule-probe.ps1 -Phase after-base
+git log -1 --oneline
+```
+
+通过后把 **git rev** 补进实录表头。
+
 ## 027 发文最低标准（编辑自检）
 
 - [ ] `027-qlora-walkthrough-transcript.md` 已填（非占位）  
