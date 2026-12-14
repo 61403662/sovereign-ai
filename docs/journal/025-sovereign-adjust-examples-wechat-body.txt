@@ -38,8 +38,8 @@
 
 基线脚本：`.\scripts\deploy-verify-p1-baseline.cmd`  
 
-**下篇预告（026 · 027）**  
-本篇把 **手段与例子** 钉在 eval 上；若你还问：「**系统会不会自动告诉我**，这句话来自私有数据还是训过的权重？」——**不会**；但可以用 **route、引用、拒答、探针** 做运维判断。专题 **026** 拟题：**《答案从哪来——私有数据与调整后的权重》**。  
-若要 **自己动手训 adapter**、完成本篇例 5 **阶段 C**，见专题 **027**《本机 QLoRA 一扇窗》（`027-qlora-train-runbook.md`）。
+**续读（026 · 027）**  
+**026**《答案从哪来——私有数据与调整后的权重》https://mp.weixin.qq.com/s/huRsUupL_PybeLsLYbJ2qg —— **不会自动标权重**；用 **route、引用、拒答、探针** 做运维判断。  
+若要 **自己动手训 adapter**、完成本篇例 5 **阶段 C**，见专题 **027**《本机 QLoRA 一扇窗》（`027-p1-qlora-hands-on-wechat-body.txt` · `027-qlora-train-runbook.md`）。
 
 主权 AI 仓库：https://github.com/61403662/sovereign-ai  

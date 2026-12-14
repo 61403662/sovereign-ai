@@ -1,6 +1,6 @@
 # 027 · 本机 QLoRA 训练 runbook（P1 探针 ZT-）
 
-供公众号 **027** 与 Deploy 实录使用。与 **`025-deploy-verification.md`**「训练侧」、`P1-weight-rule-probe.md` 一致。
+供公众号 **027** 与 Deploy 实录使用。与 **`027-deploy-verification.md`**、`P1-weight-rule-probe.md` 一致；来源辨析见 **026** https://mp.weixin.qq.com/s/huRsUupL_PybeLsLYbJ2qg 。
 
 **目标**：用 `data/finetune/p1_synthetic_rule.train.example.jsonl` 训一小包 adapter → Ollama **具名 tag** → 探针 **阶段 C** + **`deploy-verify-p1-baseline.cmd` 13/13**。
 
