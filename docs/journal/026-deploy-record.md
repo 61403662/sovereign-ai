@@ -1,5 +1,7 @@
 # 026 · Deploy 实录（发正文前）
 
+**已发布**：2026-12-14 — https://mp.weixin.qq.com/s/huRsUupL_PybeLsLYbJ2qg
+
 **环境**：`E:\sovereign-ai-repo` · **日期**：2026-12-13  
 
 ## 门禁 0

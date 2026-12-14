@@ -58,4 +58,4 @@ python scripts/prepare-wechat-images.py 026
 - [ ] Deploy **baseline 13/13**（日期 + 模型 tag）  
 - [ ] 封面 `assets/wechat-ready-026/cover.jpg`  
 - [ ] 正文 **025** 链接已指向已发 URL（非「待发」）  
-- [ ] 发表后回填 `SERIES-ARTICLE-MAP.md`
+- [x] 发表后回填 `SERIES-ARTICLE-MAP.md`（2026-12-14 · https://mp.weixin.qq.com/s/huRsUupL_PybeLsLYbJ2qg）

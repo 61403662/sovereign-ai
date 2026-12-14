@@ -57,7 +57,7 @@
 | **023** | 你更愿意生活在哪种未来？ | **已发布** https://mp.weixin.qq.com/s/3VfO2qXC-S8zbZ1qKwrhbA |
 | **024** | 主权 AI：关于主权 AI 的调整（**P1** 概念篇） | **已发布** https://mp.weixin.qq.com/s/X_qZ7md1zz0WcvnWl3o4Lw |
 | **025** | 主权AI：五条调整路径（eval + 权重探针 A/B） | **已发布** https://mp.weixin.qq.com/s/muao8B9kxFT101epaRhz5g |
-| **026** | 答案从哪来——私有数据与调整后的权重 | **待发**（接 025，路由/引用/探针判来源） |
+| **026** | 主权 AI 专题：答案从哪来——私有数据与调整后的权重 | **已发布** https://mp.weixin.qq.com/s/huRsUupL_PybeLsLYbJ2qg |
 | **027** | 本机 QLoRA 一扇窗（训 adapter + 探针阶段 C） | **规划**（**P1** 动手篇；接 026 或紧接 025 实拍后） |
 
 （022–023：ESR 专题；024–027：**P1** 调整链 — 概念 → 例子 → 来源辨析 → **动手训练**。）

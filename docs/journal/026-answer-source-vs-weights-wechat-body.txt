@@ -72,6 +72,7 @@
 
 - **024**《关于主权 AI 的调整》https://mp.weixin.qq.com/s/X_qZ7md1zz0WcvnWl3o4Lw  
 - **025**《五条调整路径》https://mp.weixin.qq.com/s/muao8B9kxFT101epaRhz5g — eval 与权重探针 A/B  
+- **本篇（026）** https://mp.weixin.qq.com/s/huRsUupL_PybeLsLYbJ2qg — route · 引用 · 探针判来源  
 - **027**（规划）《本机 QLoRA 一扇窗》— 脱敏 jsonl、训 adapter、Ollama 具名 tag、探针 **阶段 C** + 训后 **13/13**  
 - 探针协议：`docs/journal/P1-weight-rule-probe.md`；训练逐步：`docs/journal/027-qlora-train-runbook.md`  
 - 基线：`.\scripts\deploy-verify-p1-baseline.cmd`  
