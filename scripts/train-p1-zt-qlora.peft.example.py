@@ -31,6 +31,19 @@ LEARNING_RATE = 2e-4
 HF_REPO = "Qwen/Qwen2.5-7B-Instruct"
 
 
+def configure_hf_cache_env() -> None:
+    """Keep Hugging Face metadata/cache off full C: — use repo storage on E:."""
+    cache_root = os.environ.get("SOVEREIGN_HF_HOME", "").strip() or str(ROOT / "storage" / "hf-cache")
+    os.environ.setdefault("HF_HOME", cache_root)
+    os.environ.setdefault("HUGGINGFACE_HUB_CACHE", str(Path(cache_root) / "hub"))
+    os.environ.setdefault("TRANSFORMERS_CACHE", str(Path(cache_root) / "transformers"))
+
+
+def is_local_model_dir(model_id: str) -> bool:
+    path = Path(model_id)
+    return path.is_dir() and (path / "config.json").is_file()
+
+
 def resolve_model_id() -> str:
     override = os.environ.get("SOVEREIGN_TRAIN_BASE_MODEL", "").strip()
     if override:
@@ -53,6 +66,8 @@ def load_jsonl(path: Path) -> list[dict[str, str]]:
 
 
 def main() -> int:
+    configure_hf_cache_env()
+
     if not JSONL.is_file():
         raise SystemExit(f"Missing {JSONL}")
 
@@ -82,7 +97,10 @@ def main() -> int:
             "or download to storage/hf/Qwen2.5-7B-Instruct (see 027-qlora-train-runbook.md).",
             flush=True,
         )
+    local_only = is_local_model_dir(model_id)
     print(f"Base model: {model_id}", flush=True)
+    if local_only:
+        print("Loading with local_files_only=True (no 15GB copy to C: cache).", flush=True)
 
     compute_dtype = torch.float16
     bnb_config = BitsAndBytesConfig(
@@ -92,16 +110,20 @@ def main() -> int:
         bnb_4bit_use_double_quant=True,
     )
 
-    tokenizer = AutoTokenizer.from_pretrained(MODEL_NAME, trust_remote_code=True)
+    pretrained_kw: dict = {"trust_remote_code": True}
+    if local_only:
+        pretrained_kw["local_files_only"] = True
+
+    tokenizer = AutoTokenizer.from_pretrained(model_id, **pretrained_kw)
     if tokenizer.pad_token is None:
         tokenizer.pad_token = tokenizer.eos_token
 
     model = AutoModelForCausalLM.from_pretrained(
-        MODEL_NAME,
+        model_id,
         quantization_config=bnb_config,
         device_map="auto",
         torch_dtype=compute_dtype,
-        trust_remote_code=True,
+        **pretrained_kw,
     )
     model.config.use_cache = False
     model = prepare_model_for_kbit_training(model, use_gradient_checkpointing=True)

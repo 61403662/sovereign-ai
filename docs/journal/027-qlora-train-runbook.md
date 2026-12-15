@@ -76,6 +76,17 @@ $env:HF_ENDPOINT = "https://hf-mirror.com"
 .\.venv-train\Scripts\python.exe scripts\train-p1-zt-qlora.peft.example.py
 ```
 
+**C: 盘空间不足时**：模型已在 **`E:\...\storage\hf\Qwen2.5-7B-Instruct`** 时，先停训练，再设缓存也在 E:（勿让 HF 再往 `C:\Users\...\huggingface` 拷 15GB）：
+
+```powershell
+$env:SOVEREIGN_HF_HOME = "E:\sovereign-ai-repo\storage\hf-cache"
+$env:SOVEREIGN_TRAIN_BASE_MODEL = "E:\sovereign-ai-repo\storage\hf\Qwen2.5-7B-Instruct"
+git pull
+.\.venv-train\Scripts\python.exe scripts\train-p1-zt-qlora.peft.example.py
+```
+
+可选释放 C:：`Remove-Item -Recurse -Force $env:USERPROFILE\.cache\huggingface\hub\* -ErrorAction SilentlyContinue`（仅删未下完的缓存）。
+
 输出：**`storage\adapters\p1-zt`**。OOM → 关 Edge/微信，或脚本里 `NUM_EPOCHS=2`。
 
 ### 3B. Unsloth 脚本（Linux / 已装 VS C++ 的 Windows）
