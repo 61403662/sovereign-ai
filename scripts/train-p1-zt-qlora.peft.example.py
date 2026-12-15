@@ -37,6 +37,8 @@ def configure_hf_cache_env() -> None:
     os.environ.setdefault("HF_HOME", cache_root)
     os.environ.setdefault("HUGGINGFACE_HUB_CACHE", str(Path(cache_root) / "hub"))
     os.environ.setdefault("TRANSFORMERS_CACHE", str(Path(cache_root) / "transformers"))
+    # Newer transformers tries hubs kernels (kernels-community/*) and hits the network / 502 on mirrors.
+    os.environ.setdefault("USE_HUB_KERNELS", "false")
 
 
 def is_local_model_dir(model_id: str) -> bool:
