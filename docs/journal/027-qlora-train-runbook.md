@@ -58,7 +58,23 @@ cd E:\sovereign-ai-repo
 .\.venv-train\Scripts\python.exe scripts\train-p1-zt-qlora.peft.example.py
 ```
 
-首次会从 Hugging Face 拉 **Qwen2.5-7B-Instruct**（体积大，耐心等）。输出：**`storage\adapters\p1-zt`**。OOM → 关 Edge/微信，或脚本里 `NUM_EPOCHS=2`。
+首次会从 Hugging Face 拉 **Qwen2.5-7B-Instruct**（体积大）。**国内直连 `huggingface.co` 常失败（10054/10060）**，同一 PowerShell 先设镜像再训：
+
+```powershell
+$env:HF_ENDPOINT = "https://hf-mirror.com"
+.\.venv-train\Scripts\python.exe scripts\train-p1-zt-qlora.peft.example.py
+```
+
+或先离线下到本地（可断点续传），再训（脚本会自动用该目录）：
+
+```powershell
+$env:HF_ENDPOINT = "https://hf-mirror.com"
+.\.venv-train\Scripts\python.exe -m pip install -U huggingface_hub
+.\.venv-train\Scripts\python.exe -m huggingface_hub.cli download Qwen/Qwen2.5-7B-Instruct --local-dir storage\hf\Qwen2.5-7B-Instruct
+.\.venv-train\Scripts\python.exe scripts\train-p1-zt-qlora.peft.example.py
+```
+
+输出：**`storage\adapters\p1-zt`**。OOM → 关 Edge/微信，或脚本里 `NUM_EPOCHS=2`。
 
 ### 3B. Unsloth 脚本（Linux / 已装 VS C++ 的 Windows）
 

@@ -13,6 +13,7 @@ Output: storage/adapters/p1-zt/
 from __future__ import annotations
 
 import json
+import os
 from pathlib import Path
 
 import torch
@@ -20,13 +21,23 @@ import torch
 ROOT = Path(__file__).resolve().parents[1]
 JSONL = ROOT / "data" / "finetune" / "p1_synthetic_rule.train.example.jsonl"
 OUT = ROOT / "storage" / "adapters" / "p1-zt"
+HF_LOCAL = ROOT / "storage" / "hf" / "Qwen2.5-7B-Instruct"
 
 MAX_SEQ_LENGTH = 512
 LORA_R = 8
 LORA_ALPHA = 16
 NUM_EPOCHS = 3
 LEARNING_RATE = 2e-4
-MODEL_NAME = "Qwen/Qwen2.5-7B-Instruct"
+HF_REPO = "Qwen/Qwen2.5-7B-Instruct"
+
+
+def resolve_model_id() -> str:
+    override = os.environ.get("SOVEREIGN_TRAIN_BASE_MODEL", "").strip()
+    if override:
+        return override
+    if HF_LOCAL.is_dir() and (HF_LOCAL / "config.json").is_file():
+        return str(HF_LOCAL)
+    return HF_REPO
 
 
 def load_jsonl(path: Path) -> list[dict[str, str]]:
@@ -63,6 +74,15 @@ def main() -> int:
 
     rows = load_jsonl(JSONL)
     print(f"Loaded {len(rows)} SFT rows from {JSONL.name}", flush=True)
+
+    model_id = resolve_model_id()
+    if model_id == HF_REPO and not os.environ.get("HF_ENDPOINT"):
+        print(
+            "Tip: if huggingface.co times out, set HF_ENDPOINT=https://hf-mirror.com "
+            "or download to storage/hf/Qwen2.5-7B-Instruct (see 027-qlora-train-runbook.md).",
+            flush=True,
+        )
+    print(f"Base model: {model_id}", flush=True)
 
     compute_dtype = torch.float16
     bnb_config = BitsAndBytesConfig(
