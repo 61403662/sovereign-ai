@@ -117,7 +117,11 @@ python scripts\train-p1-zt-qlora.example.py
 
 ## 4. 导入 Ollama（具名 tag）
 
-在 adapter 所在目录旁建 **Modelfile**（基座名 **以你 health 为准**）：
+先查版本：`ollama --version`
+
+### 4A. Ollama **&lt; 0.34.1**（仍支持 `ADAPTER`）
+
+在 **`storage\adapters\p1-zt`** 建 Modelfile：
 
 ```dockerfile
 FROM qwen2.5:7b-instruct-q4_K_M
@@ -126,6 +130,40 @@ ADAPTER .
 
 ```powershell
 ollama create qwen2.5:7b-instruct-q4_K_M-p1-zt -f Modelfile
+```
+
+### 4B. Ollama **≥ 0.34.1**（你看到的 `LoRA adapters are no longer supported`）
+
+**`ADAPTER` 行已被拒绝**。P1 做法：**合并 LoRA → GGUF → `FROM` 单文件**（概念仍是「新 tag = 训后权重」，只是不再外挂 adapter 包）。
+
+**1）合并 LoRA 到 HF 目录**（CPU、约 16GB+ 内存，E: 需 ~15GB 空闲）：
+
+```powershell
+cd E:\sovereign-ai-repo
+$env:SOVEREIGN_TRAIN_BASE_MODEL = "E:\sovereign-ai-repo\storage\hf\Qwen2.5-7B-Instruct"
+$env:USE_HUB_KERNELS = "false"
+.\.venv-train\Scripts\python.exe scripts\merge-p1-zt-lora.example.py
+```
+
+**2）用 [llama.cpp](https://github.com/ggerganov/llama.cpp) 转 GGUF 并量化**（Windows 可用 Release 里的 `llama-quantize.exe`，或 WSL）：
+
+```powershell
+# 示例：在 llama.cpp 目录
+python convert_hf_to_gguf.py E:\sovereign-ai-repo\storage\hf-merged\p1-zt-merged --outfile E:\sovereign-ai-repo\storage\gguf\p1-zt-f16.gguf --outtype f16
+.\llama-quantize.exe E:\sovereign-ai-repo\storage\gguf\p1-zt-f16.gguf E:\sovereign-ai-repo\storage\gguf\p1-zt-q4_K_M.gguf Q4_K_M
+```
+
+**3）Ollama 只导入 GGUF**：
+
+```powershell
+cd E:\sovereign-ai-repo\storage\gguf
+@"
+FROM ./p1-zt-q4_K_M.gguf
+"@ | Set-Content -Encoding utf8 Modelfile
+ollama create qwen2.5:7b-instruct-q4_K_M-p1-zt -f Modelfile
+```
+
+```powershell
 ollama run qwen2.5:7b-instruct-q4_K_M-p1-zt "P1 探针里批号前缀是什么？"
 ```
 
