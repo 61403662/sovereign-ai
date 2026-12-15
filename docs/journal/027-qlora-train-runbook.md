@@ -70,7 +70,9 @@ $env:HF_ENDPOINT = "https://hf-mirror.com"
 ```powershell
 $env:HF_ENDPOINT = "https://hf-mirror.com"
 .\.venv-train\Scripts\python.exe -m pip install -U huggingface_hub
-.\.venv-train\Scripts\python.exe -m huggingface_hub.cli download Qwen/Qwen2.5-7B-Instruct --local-dir storage\hf\Qwen2.5-7B-Instruct
+$env:HF_ENDPOINT = "https://hf-mirror.com"
+.\.venv-train\Scripts\huggingface-cli.exe download Qwen/Qwen2.5-7B-Instruct --local-dir storage\hf\Qwen2.5-7B-Instruct --resume-download
+# 若无 huggingface-cli.exe，试：.\.venv-train\Scripts\hf.exe download …
 .\.venv-train\Scripts\python.exe scripts\train-p1-zt-qlora.peft.example.py
 ```
 
