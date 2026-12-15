@@ -108,7 +108,7 @@ def main() -> int:
     ds = Dataset.from_list(rows).map(to_text)
 
     OUT.mkdir(parents=True, exist_ok=True)
-    args = TrainingArguments(
+    train_kw = dict(
         output_dir=str(OUT / "checkpoints"),
         per_device_train_batch_size=1,
         gradient_accumulation_steps=4,
@@ -125,20 +125,40 @@ def main() -> int:
         gradient_checkpointing=True,
     )
 
-    trainer_kwargs: dict = {
-        "model": model,
-        "tokenizer": tokenizer,
-        "train_dataset": ds,
-        "dataset_text_field": "text",
-        "max_seq_length": MAX_SEQ_LENGTH,
-        "packing": False,
-        "args": args,
-    }
-    try:
-        trainer = SFTTrainer(**trainer_kwargs, dataset_num_proc=1)
-    except TypeError:
-        trainer = SFTTrainer(**trainer_kwargs)
+    def _make_trainer() -> SFTTrainer:
+        import inspect
 
+        sig = inspect.signature(SFTTrainer.__init__)
+        try:
+            from trl import SFTConfig
+
+            args = SFTConfig(
+                **train_kw,
+                max_seq_length=MAX_SEQ_LENGTH,
+                dataset_text_field="text",
+                packing=False,
+                dataset_num_proc=1,
+            )
+        except (ImportError, TypeError):
+            args = TrainingArguments(**train_kw)
+
+        kwargs: dict = {"model": model, "train_dataset": ds, "args": args}
+        if "processing_class" in sig.parameters:
+            kwargs["processing_class"] = tokenizer
+        elif "tokenizer" in sig.parameters:
+            kwargs["tokenizer"] = tokenizer
+        if not hasattr(args, "max_seq_length"):
+            if "dataset_text_field" in sig.parameters:
+                kwargs["dataset_text_field"] = "text"
+            if "max_seq_length" in sig.parameters:
+                kwargs["max_seq_length"] = MAX_SEQ_LENGTH
+            if "packing" in sig.parameters:
+                kwargs["packing"] = False
+            if "dataset_num_proc" in sig.parameters:
+                kwargs["dataset_num_proc"] = 1
+        return SFTTrainer(**kwargs)
+
+    trainer = _make_trainer()
     trainer.train()
 
     model.save_pretrained(str(OUT))

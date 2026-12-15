@@ -112,15 +112,24 @@ def main() -> int:
         seed=3407,
     )
 
-    trainer = SFTTrainer(
-        model=model,
-        tokenizer=tokenizer,
-        train_dataset=ds,
-        dataset_text_field="text",
-        max_seq_length=MAX_SEQ_LENGTH,
-        packing=False,
-        args=args,
-    )
+    import inspect
+
+    sig = inspect.signature(SFTTrainer.__init__)
+    st_kw: dict = {
+        "model": model,
+        "train_dataset": ds,
+        "args": args,
+        "dataset_text_field": "text",
+        "max_seq_length": MAX_SEQ_LENGTH,
+        "packing": False,
+    }
+    if "processing_class" in sig.parameters:
+        st_kw["processing_class"] = tokenizer
+    else:
+        st_kw["tokenizer"] = tokenizer
+    if "dataset_num_proc" in sig.parameters:
+        st_kw["dataset_num_proc"] = 1
+    trainer = SFTTrainer(**st_kw)
     trainer.train()
 
     # LoRA adapter for Ollama Modelfile ADAPTER .
