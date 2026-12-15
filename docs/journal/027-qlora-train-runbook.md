@@ -42,24 +42,33 @@ cd E:\sovereign-ai-repo   # 或你的 Deploy 根
 
 任选一条 **离线** 流水线，**输出**须为 Ollama Modelfile 可引用的 **adapter 目录**（常见：`adapter_config.json` + `adapter_model.safetensors` 或工具导出目录）。
 
-### 3A. 仓库示例脚本（8 GB · RTX 2060 量级）
+### 3A. Windows 推荐（无 Unsloth · 不编译 xformers）
 
-**先停 Ollama**，桌面尽量腾显存（`nvidia-smi` 空闲宜 **>6 GB**）。
+`pip install unsloth` 在 Windows 常会 **编译 xformers** 并因缺少 **Visual Studio C++** 失败（`C1083` / `subprocess-exited-with-error`）。P1 探针只需 6 条 SFT，用 **PEFT + bitsandbytes** 即可。
+
+**先停 Ollama**，`nvidia-smi` 空闲宜 **>6 GB**。
 
 ```powershell
 cd E:\sovereign-ai-repo
-python -m venv .venv-train
 .\.venv-train\Scripts\Activate.ps1
-pip install -U pip
-pip install torch torchvision --index-url https://download.pytorch.org/whl/cu124
-pip install "unsloth[colab-new] @ git+https://github.com/unslothai/unsloth.git"
-pip install transformers datasets trl accelerate peft
+.\.venv-train\Scripts\python.exe -m pip install --upgrade pip
+.\.venv-train\Scripts\python.exe -m pip install torch==2.6.0 torchvision==0.21.0 --index-url https://download.pytorch.org/whl/cu124
+.\.venv-train\Scripts\python.exe -m pip install bitsandbytes transformers datasets trl accelerate peft
+.\.venv-train\Scripts\python.exe -c "import bitsandbytes as bnb; print('bnb ok', bnb.__version__)"
+.\.venv-train\Scripts\python.exe scripts\train-p1-zt-qlora.peft.example.py
+```
+
+首次会从 Hugging Face 拉 **Qwen2.5-7B-Instruct**（体积大，耐心等）。输出：**`storage\adapters\p1-zt`**。OOM → 关 Edge/微信，或脚本里 `NUM_EPOCHS=2`。
+
+### 3B. Unsloth 脚本（Linux / 已装 VS C++ 的 Windows）
+
+```powershell
 python scripts\train-p1-zt-qlora.example.py
 ```
 
-输出目录：**`storage\adapters\p1-zt`**。若 OOM：关浏览器/微信占用 GPU，或把脚本里 `NUM_EPOCHS` 改为 **2**。
+依赖：`pip install unsloth` 或 git 源（慢）。见 [Unsloth Windows 安装](https://docs.unsloth.ai/get-started/install/windows-installation)。
 
-### 3B. 其他路径（自维护）
+### 3C. 其他路径（自维护）
 
 | 步骤 | 说明 |
 |------|------|
@@ -68,7 +77,7 @@ python scripts\train-p1-zt-qlora.example.py
 | 超参 | 小 **rank**（如 8–16）、**1–3 epoch**、短 **max_seq**；探针语料易过拟合，以 **能答探针 + fan 不坏** 为准 |
 | 导出 | 保存 **LoRA adapter**；必要时 merge 为 GGUF 的路径以你所用工具为准 |
 
-### 3C. 记录（写入 `027-qlora-walkthrough-transcript.md`）
+### 3D. 记录（写入 `027-qlora-walkthrough-transcript.md`）
 
 - GPU 型号、峰值 VRAM  
 - 框架名与版本（如 Unsloth x.y）  
