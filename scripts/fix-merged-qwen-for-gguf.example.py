@@ -50,9 +50,6 @@ def main() -> int:
         print(f"Removed {LM_HEAD} from {shard_name}", flush=True)
 
     index["weight_map"] = weight_map
-    total = sum(int(v) for v in index.get("metadata", {}).get("total_size", "0").split(",")) if False else None
-    if "metadata" in index and "total_size" in index["metadata"]:
-        pass
     index_path.write_text(json.dumps(index, indent=2), encoding="utf-8")
     print("Updated model.safetensors.index.json", flush=True)
     return 0
