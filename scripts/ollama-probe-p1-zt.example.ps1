@@ -1,15 +1,22 @@
-# One-shot Ollama chat probe (UTF-8 safe for Chinese on Windows PowerShell).
+# One-shot Ollama chat probe. Question is read from UTF-8 file (avoid PS5 mojibake in .ps1).
 # Usage:
-#   cd E:\sovereign-ai-repo
 #   .\scripts\ollama-probe-p1-zt.example.ps1
 #   .\scripts\ollama-probe-p1-zt.example.ps1 -Model qwen2.5:7b-instruct-q4_K_M
 
 param(
     [string]$Model = "qwen2.5:7b-instruct-q4_K_M-p1-zt",
-    [string]$Question = "P1 探针里批号前缀是什么？"
+    [string]$QuestionFile = ""
 )
 
 $ErrorActionPreference = "Stop"
+if (-not $QuestionFile) {
+    $QuestionFile = Join-Path $PSScriptRoot "p1-probe-question.txt"
+}
+if (-not (Test-Path $QuestionFile)) {
+    Write-Error "Missing question file: $QuestionFile"
+}
+$Question = ([System.IO.File]::ReadAllText($QuestionFile, [System.Text.Encoding]::UTF8)).Trim()
+
 $uri = "http://127.0.0.1:11434/api/chat"
 $payload = [ordered]@{
     model    = $Model
