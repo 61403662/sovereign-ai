@@ -1,0 +1,5 @@
+FROM ./p1-zt-q4_K_M.gguf
+PARAMETER stop "<|im_end|>"
+PARAMETER stop <|endoftext|>
+PARAMETER num_predict 128
+PARAMETER temperature 0
