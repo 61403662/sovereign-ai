@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """
-Qwen2.x merged checkpoints often save lm_head.weight duplicate of embed_tokens.
-convert_hf_to_gguf then emits duplicate output.weight; Ollama 0.40 rejects the GGUF.
+Optional export helper for checkpoints that already tie word embeddings.
+Do not use it for Qwen2.5-7B-Instruct: its output head is independent.
+Convert that model directly from the verified merge with
+scripts/p1-zt-ollama-refresh.example.ps1 instead.
 
 Does NOT mutate storage/hf-merged/p1-zt-merged.
 Writes GGUF-export copy (no full directory duplicate via copytree — saves disk):
@@ -29,6 +31,13 @@ def main() -> int:
     if not MERGED.is_dir():
         raise SystemExit(f"Missing {MERGED}")
 
+    config = json.loads((MERGED / "config.json").read_text(encoding="utf-8"))
+    if config.get("tie_word_embeddings") is not True:
+        raise SystemExit(
+            "Refusing to remove an independent lm_head.weight. "
+            "Convert the verified merged directory directly."
+        )
+
     if EXPORT.exists():
         shutil.rmtree(EXPORT)
     EXPORT.mkdir(parents=True)
@@ -55,12 +64,6 @@ def main() -> int:
             shutil.copytree(item, EXPORT / item.name)
         elif item.suffix != ".safetensors":
             shutil.copy2(item, EXPORT / item.name)
-
-    config_path = EXPORT / "config.json"
-    config = json.loads(config_path.read_text(encoding="utf-8"))
-    config["tie_word_embeddings"] = True
-    config_path.write_text(json.dumps(config, indent=2), encoding="utf-8")
-    print("Set tie_word_embeddings=true in export config.json", flush=True)
 
     index_path = EXPORT / "model.safetensors.index.json"
     if index_path.is_file():

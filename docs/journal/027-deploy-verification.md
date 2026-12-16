@@ -11,10 +11,10 @@
 |------|------|----------|
 | 1 | `git pull` | 含 `027-qlora-train-runbook.md`、语料 jsonl |
 | 2 | 训前 **`deploy-verify-p1-baseline.cmd`** | exit **0** · **13/13** |
-| 3 | 停 Ollama · 离线 QLoRA（见 runbook §2–3） | adapter 目录可挂 Modelfile |
+| 3 | 停 Ollama · 离线 QLoRA（见 runbook §2–3） | adapter 自检通过；合并 HF 权重自检通过 |
 | 4 | **`ollama create`** 新 tag（**不覆盖**生产 chat） | 手动一问探针句 |
 | 5 | raw 无探针 md · **`ingest --prune`** | `ingest-status` 无 stale 探针 md |
-| 6 | **`p1-weight-rule-probe.ps1 -Phase after-adapter`** | **ZT-** · **无引用** |
+| 6 | **`p1-weight-rule-probe.cmd -Phase after-adapter`** | 无检索、无引用，权重召回 **2/2** |
 | 7 | 训后 **`deploy-verify-p1-baseline.cmd`** | exit **0** · **13/13**（**fan 26.7/26.8**） |
 
 实录填入：**[`027-qlora-walkthrough-transcript.md`](027-qlora-walkthrough-transcript.md)**（GPU、VRAM、框架、tag、`git log -1`）。
