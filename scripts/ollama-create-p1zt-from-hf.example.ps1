@@ -4,7 +4,7 @@
 #   cd E:\sovereign-ai-repo
 #   .\scripts\ollama-create-p1zt-from-hf.example.ps1
 #
-# This may take a while and needs free disk under Ollama's models dir.
+# Exit 0 only if ollama create succeeds and probe contains ZT-.
 
 $ErrorActionPreference = "Stop"
 $Repo = (Resolve-Path (Join-Path $PSScriptRoot "..")).Path
@@ -18,7 +18,6 @@ if (-not (Test-Path (Join-Path $Merged "config.json"))) {
 }
 New-Item -ItemType Directory -Force -Path $GgufDir | Out-Null
 
-# Ollama accepts HF folder; use forward slashes in FROM.
 $fromPath = ($Merged -replace '\\', '/')
 $lines = @(
     "FROM $fromPath"
@@ -31,13 +30,29 @@ $lines = @(
 $utf8 = New-Object System.Text.UTF8Encoding $false
 [System.IO.File]::WriteAllLines($Mf, $lines, $utf8)
 Write-Host "Wrote $Mf"
+
+$list = ollama list 2>&1 | Out-String
+if ($list -match [regex]::Escape($Tag)) {
+    Write-Host "Removing existing tag $Tag ..."
+    ollama rm $Tag
+    if ($LASTEXITCODE -ne 0) {
+        throw "ollama rm $Tag failed with exit $LASTEXITCODE"
+    }
+} else {
+    Write-Host "No existing tag $Tag (skip rm)."
+}
+
 Write-Host "Creating $Tag (long run; Ollama converts safetensors)..."
-ollama rm $Tag 2>$null
 Push-Location $GgufDir
 try {
     ollama create $Tag -f Modelfile-from-hf.txt
+    if ($LASTEXITCODE -ne 0) {
+        throw "ollama create failed with exit $LASTEXITCODE"
+    }
 } finally {
     Pop-Location
 }
+
 Write-Host "Probe:"
 & (Join-Path $PSScriptRoot "ollama-probe-p1-zt.example.ps1") -Model $Tag
+exit $LASTEXITCODE
