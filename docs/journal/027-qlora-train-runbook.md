@@ -189,6 +189,17 @@ ollama run qwen2.5:7b-instruct-q4_K_M-p1-zt "P1 探针里批号前缀是什么�
 .\.venv-train\Scripts\python.exe scripts\inspect-gguf-tensor-names.example.py
 ```
 
+**训后 merge 自检（在怪 Ollama 之前）**：
+
+```powershell
+ollama ps   # 若有占 GPU 的模型，先 stop，避免 fp16 7B 装不全 → meta device 乱码
+$env:USE_HUB_KERNELS = "false"
+.\.venv-train\Scripts\python.exe scripts\verify-merged-p1-zt-probe.example.py
+# 仍乱码或 meta：$env:SOVEREIGN_VERIFY_DEVICE = "cpu" 再跑（慢但装全权重）
+```
+
+若 **adapter 自测 PASS、CPU 自检仍 FAIL** → 重跑 `merge-p1-zt-lora.example.py` 再 `fix-merged` → 重转 GGUF。
+
 **禁止** `ollama create` 覆盖生产 tag。新 tag 仅用于 P1 验证。
 
 ---
