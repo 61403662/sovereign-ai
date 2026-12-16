@@ -28,30 +28,35 @@ def main() -> int:
     config_path.write_text(json.dumps(config, indent=2), encoding="utf-8")
     print("Set tie_word_embeddings=true in config.json", flush=True)
 
-    index_path = MERGED / "model.safetensors.index.json"
-    if not index_path.is_file():
-        print("No sharded index; skipping lm_head removal.", flush=True)
-        return 0
-
     from safetensors.torch import load_file, save_file
 
-    index = json.loads(index_path.read_text(encoding="utf-8"))
-    weight_map: dict[str, str] = index["weight_map"]
-    if LM_HEAD not in weight_map:
-        print(f"{LM_HEAD} not in index (already OK).", flush=True)
-        return 0
+    shards = sorted(p for p in MERGED.glob("*.safetensors"))
+    if not shards:
+        names = [p.name for p in sorted(MERGED.iterdir())]
+        raise SystemExit(f"No *.safetensors under {MERGED}. Files: {names}")
 
-    shard_name = weight_map.pop(LM_HEAD)
-    shard_path = MERGED / shard_name
-    tensors = dict(load_file(str(shard_path)))
-    if LM_HEAD in tensors:
+    removed_any = False
+    for shard_path in shards:
+        tensors = dict(load_file(str(shard_path)))
+        if LM_HEAD not in tensors:
+            continue
         del tensors[LM_HEAD]
         save_file(tensors, str(shard_path))
-        print(f"Removed {LM_HEAD} from {shard_name}", flush=True)
+        print(f"Removed {LM_HEAD} from {shard_path.name}", flush=True)
+        removed_any = True
 
-    index["weight_map"] = weight_map
-    index_path.write_text(json.dumps(index, indent=2), encoding="utf-8")
-    print("Updated model.safetensors.index.json", flush=True)
+    index_path = MERGED / "model.safetensors.index.json"
+    if index_path.is_file():
+        index = json.loads(index_path.read_text(encoding="utf-8"))
+        weight_map: dict[str, str] = index.get("weight_map", {})
+        if LM_HEAD in weight_map:
+            weight_map.pop(LM_HEAD)
+            index["weight_map"] = weight_map
+            index_path.write_text(json.dumps(index, indent=2), encoding="utf-8")
+            print("Updated model.safetensors.index.json", flush=True)
+
+    if not removed_any:
+        print(f"{LM_HEAD} not found in shards (may already be tied-only).", flush=True)
     return 0
 
 
