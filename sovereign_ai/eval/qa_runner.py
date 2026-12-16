@@ -49,7 +49,24 @@ def _force_auto_compound_off_for_eval(paths: list[Path]) -> bool:
     return _disable_clarify_for_eval(paths)
 
 
-def _run_paths(paths: list[Path], quiet: bool) -> int:
+def _make_model_only_ask(root: Path) -> Callable[[str], dict[str, Any]]:
+    from sovereign_ai.ollama_boundary import make_ollama_client
+
+    client = make_ollama_client(root)
+    print(f"Model-only eval (no retrieval): {client.chat_model}")
+
+    def ask(question: str) -> dict[str, Any]:
+        answer = client.chat([{"role": "user", "content": question}], temperature=0)
+        return {"ok": True, "route": "model_only", "answer": answer, "citations": []}
+
+    return ask
+
+
+def _run_paths(
+    paths: list[Path],
+    quiet: bool,
+    ask_fn: Callable[[str], dict[str, Any]] | None = None,
+) -> int:
     # Stable keyword checks: SQL uses template answers even when sql_nl_format: true
     # or SOVEREIGN_SQL_NL_FORMAT=1 is set in the shell.
     prev = os.environ.get("SOVEREIGN_SQL_NL_FORMAT")
@@ -75,7 +92,7 @@ def _run_paths(paths: list[Path], quiet: bool) -> int:
                 print(f"missing file: {path}", file=sys.stderr)
                 exit_code = 2
                 break
-            verdicts = run_qa_file(path)
+            verdicts = run_qa_file(path, ask_fn=ask_fn)
             passed = sum(1 for v in verdicts if v.passed)
             failed = len(verdicts) - passed
             total_passed += passed
@@ -111,7 +128,7 @@ def _run_paths(paths: list[Path], quiet: bool) -> int:
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Run eval/*.jsonl against local RAG")
+    parser = argparse.ArgumentParser(description="Run local QA evaluations")
     parser.add_argument(
         "jsonl",
         nargs="?",
@@ -124,7 +141,14 @@ def main(argv: list[str] | None = None) -> int:
         help="Run eval/qa.sample.jsonl then eval/fan_qa.example.jsonl",
     )
     parser.add_argument("-q", "--quiet", action="store_true", help="Only print summary")
+    parser.add_argument(
+        "--model-only",
+        action="store_true",
+        help="Send only the question to the configured chat model, without retrieval",
+    )
     args = parser.parse_args(argv)
+    if args.model_only and (args.all or args.jsonl is None):
+        parser.error("--model-only requires an explicit JSONL path and cannot be used with --all")
 
     root = repo_root()
     if args.all:
@@ -132,4 +156,5 @@ def main(argv: list[str] | None = None) -> int:
         return _run_paths(paths, args.quiet)
 
     path = Path(args.jsonl) if args.jsonl else root / "eval" / "qa.sample.jsonl"
-    return _run_paths([path], args.quiet)
+    ask_fn = _make_model_only_ask(root) if args.model_only else None
+    return _run_paths([path], args.quiet, ask_fn)

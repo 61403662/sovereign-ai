@@ -1,9 +1,14 @@
 from pathlib import Path
+from unittest.mock import Mock, call
 
+import pytest
+
+from sovereign_ai import ollama_boundary
 from sovereign_ai.eval.grading import QaCase, grade_case
 from sovereign_ai.eval.qa_runner import (
     _disable_clarify_for_eval,
     _force_auto_compound_off_for_eval,
+    main,
 )
 
 
@@ -116,3 +121,47 @@ def test_grade_contains_any_one_match():
     )
     v = grade_case(c, {"ok": True, "answer": "上下文未包含相关信息。", "citations": []})
     assert v.passed
+
+
+@pytest.mark.parametrize(
+    ("answers", "code", "summary"),
+    [
+        (["必须使用 ZT- 前缀。", "不能入库。"], 0, "2/2"),
+        (["不知道。", "不能入库。"], 1, "1/2"),
+    ],
+)
+def test_model_only_probe_sends_original_questions(monkeypatch, capsys, answers, code, summary):
+    root = Path(__file__).resolve().parents[1]
+    monkeypatch.chdir(root)
+    client = Mock(chat_model="qwen2.5:7b-instruct-p1-zt-intact")
+    client.chat.side_effect = answers
+    factory = Mock(return_value=client)
+    monkeypatch.setattr(ollama_boundary, "make_ollama_client", factory)
+    cases = root / "eval" / "p1_weight_rule_probe.after_doc_removed.adapter.example.jsonl"
+
+    assert main([str(cases), "--model-only"]) == code
+    factory.assert_called_once_with(root)
+    assert client.mock_calls == [
+        call.chat([{"role": "user", "content": "P1 探针里到货批号前缀是什么？"}], temperature=0),
+        call.chat([{"role": "user", "content": "没有 ZT- 前缀的批号能入库吗？"}], temperature=0),
+    ]
+    output = capsys.readouterr().out
+    assert f"Model-only eval (no retrieval): {client.chat_model}" in output
+    assert f"=== total {summary} passed ===" in output
+
+
+@pytest.mark.parametrize("args", [[], ["--all", "eval/qa.sample.jsonl"]])
+def test_model_only_requires_explicit_individual_file(args):
+    with pytest.raises(SystemExit) as exc:
+        main(["--model-only", *args])
+    assert exc.value.code == 2
+
+
+def test_legacy_eval_keeps_default_app_runner(monkeypatch):
+    from sovereign_ai.eval import qa_runner
+
+    run_paths = Mock(return_value=0)
+    monkeypatch.chdir(Path(__file__).resolve().parents[1])
+    monkeypatch.setattr(qa_runner, "_run_paths", run_paths)
+    assert main(["eval/qa.sample.jsonl"]) == 0
+    run_paths.assert_called_once_with([Path("eval/qa.sample.jsonl")], False, None)

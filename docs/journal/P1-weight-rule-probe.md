@@ -13,13 +13,13 @@
 |------|------------------|------------|-------------|------|
 | **A** | 有（拷入 `data/raw` 后 ingest） | 基座 | `p1_weight_rule_probe.with_doc.example.jsonl` | 答出 `ZT-`，**有引用** 探针 md |
 | **B** | **已删** 且 `ingest --prune` | 基座（无 adapter） | `p1_weight_rule_probe.after_doc_removed.base.example.jsonl` | **不出现** `ZT-`；宜诚实拒答 |
-| **C** | 仍无 | **挂 adapter** | `p1_weight_rule_probe.after_doc_removed.adapter.example.jsonl` | 答出规矩，**且无引用**（权重记住） |
+| **C** | 不访问索引 | **训后模型** | `p1_weight_rule_probe.after_doc_removed.adapter.example.jsonl` + `--model-only` | 只发送问句，检查能否答出规矩 |
 
 **判读**
 
 - B 过、C 过：**训练把规矩烙进权重**（你描述的实验成立）。  
 - B 不过（仍吐 `ZT-`）：可能未 prune、文档仍在、或模型胡编 — 先查 `ingest-status`。  
-- C 不过、B 过：**adapter 未学到** 或 Modelfile 未指向 adapter。  
+- C 不过、B 过：先核对评测打印的模型 tag，再检查训后模型是否能回答原题与改写题。
 - **无论哪阶段**：`deploy-verify-p1-baseline.cmd` / **fan 价钱题** 必须仍 **26.7 / 26.8**；训出会改数的 adapter **作废**。
 
 ## 算力（与 Ollama 推理分开）
@@ -48,16 +48,13 @@ del data\raw\p1-synthetic-train-rule.md
 .\scripts\ingest-status.cmd
 .\.venv\Scripts\python.exe -m sovereign_ai.eval eval\p1_weight_rule_probe.after_doc_removed.base.example.jsonl
 
-# 4) 阶段 C — 换 models.yaml 指向 adapter 后
-.\.venv\Scripts\python.exe -m sovereign_ai.eval eval\p1_weight_rule_probe.after_doc_removed.adapter.example.jsonl
+# 4) 阶段 C — 换 models.yaml 指向训后 tag，再做无检索评测
+.\scripts\p1-weight-rule-probe.cmd -Phase after-adapter
+# C 通过后，独立验收生产 SQL / RAG 路径
 .\scripts\deploy-verify-p1-baseline.cmd
 ```
 
-一键串探针三份 eval（**不**含训练）：
-
-```powershell
-.\scripts\p1-weight-rule-probe.ps1 -Phase all
-```
+阶段 C 不走应用 `ask`：正常 RAG 会要求只按检索上下文作答，检索命中时还会生成引用。无检索的 C 用来检验权重召回，不代表生产 RAG 会在没有文档时回答相同问题。`-Phase all` 不会自动切换模型或索引，不能代替按阶段布置的实验。
 
 ## 公众号正文（025）
 
