@@ -153,18 +153,40 @@ python convert_hf_to_gguf.py E:\sovereign-ai-repo\storage\hf-merged\p1-zt-merged
 .\llama-quantize.exe E:\sovereign-ai-repo\storage\gguf\p1-zt-f16.gguf E:\sovereign-ai-repo\storage\gguf\p1-zt-q4_K_M.gguf Q4_K_M
 ```
 
-**3）Ollama 只导入 GGUF**：
+**3）转 GGUF 前修 Qwen tie（避免 `duplicate output.weight`）**：
+
+```powershell
+.\.venv-train\Scripts\python.exe scripts\fix-merged-qwen-for-gguf.example.py
+# 期望：Removed lm_head.weight from model.safetensors
+```
+
+**4）Ollama：一份权重 + 基座聊天模板（不要用 `ollama show` 里那行 blob `FROM`）**
+
+- **只有** `FROM ./p1-zt-q4_K_M.gguf` → 能 `run`，但没有 `TEMPLATE` 会乱码刷屏。
+- **`ollama show` 整段复制且保留** `FROM E:\ollama\models\blobs\sha256-2bada8...` **或文件里有两个 `FROM`** → manifest **叠两套 7B 权重**，`run` 报 `duplicate tensor "output_norm.weight"`。
+
+用脚本生成（推荐）：
 
 ```powershell
 cd E:\sovereign-ai-repo\storage\gguf
-@"
-FROM ./p1-zt-q4_K_M.gguf
-"@ | Set-Content -Encoding utf8 Modelfile
-ollama create qwen2.5:7b-instruct-q4_K_M-p1-zt -f Modelfile
+..\..\scripts\build-ollama-modelfile-p1zt.example.ps1
+Select-String -Pattern '^\s*FROM\s' Modelfile-p1zt.txt   # 必须只有 1 行
+
+ollama rm qwen2.5:7b-instruct-q4_K_M-p1-zt
+ollama create qwen2.5:7b-instruct-q4_K_M-p1-zt -f Modelfile-p1zt.txt
 ```
+
+**`ollama create` 合格日志**：只有你的 GGUF 层（例如 `sha256-5847d07b...`），**不得**再出现官方基座权重 `sha256-2bada8...`。
 
 ```powershell
 ollama run qwen2.5:7b-instruct-q4_K_M-p1-zt "P1 探针里批号前缀是什么？"
+# 期望：必须使用 ZT- 前缀。（与 PEFT 自测一致）
+```
+
+可选：检查 GGUF 自身无重名 tensor：
+
+```powershell
+.\.venv-train\Scripts\python.exe scripts\inspect-gguf-tensor-names.example.py
 ```
 
 **禁止** `ollama create` 覆盖生产 tag。新 tag 仅用于 P1 验证。

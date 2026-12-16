@@ -159,7 +159,7 @@ def main() -> int:
     train_kw = dict(
         output_dir=str(OUT / "checkpoints"),
         per_device_train_batch_size=1,
-        gradient_accumulation_steps=4,
+        gradient_accumulation_steps=GRAD_ACCUM,
         num_train_epochs=NUM_EPOCHS,
         learning_rate=LEARNING_RATE,
         logging_steps=1,
