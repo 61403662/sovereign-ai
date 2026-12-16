@@ -3,15 +3,14 @@
 Qwen2.x merged checkpoints often save lm_head.weight duplicate of embed_tokens.
 convert_hf_to_gguf then emits duplicate output.weight; Ollama 0.40 rejects the GGUF.
 
-Does NOT mutate storage/hf-merged/p1-zt-merged (keep that for HF verify).
-Writes a GGUF-export copy with lm_head removed:
+Does NOT mutate storage/hf-merged/p1-zt-merged.
+Writes GGUF-export copy (no full directory duplicate via copytree — saves disk):
 
   storage/hf-merged/p1-zt-gguf-export
 
-Run after verify-merged-p1-zt-probe passes, before convert_hf_to_gguf.py:
+Needs ~one extra model.safetensors worth of free space on the drive (not 2× full tree).
 
   python scripts/fix-merged-qwen-for-gguf.example.py
-  python E:\\llama.cpp\\convert_hf_to_gguf.py ...\\p1-zt-gguf-export ...
 """
 
 from __future__ import annotations
@@ -32,31 +31,36 @@ def main() -> int:
 
     if EXPORT.exists():
         shutil.rmtree(EXPORT)
-    shutil.copytree(MERGED, EXPORT)
-    print(f"Copied merge → {EXPORT}", flush=True)
+    EXPORT.mkdir(parents=True)
+
+    from safetensors.torch import load_file, save_file
+
+    shards = sorted(p for p in MERGED.glob("*.safetensors"))
+    if not shards:
+        names = [p.name for p in sorted(MERGED.iterdir())]
+        raise SystemExit(f"No *.safetensors under {MERGED}. Files: {names}")
+
+    removed_any = False
+    for shard_path in shards:
+        out_shard = EXPORT / shard_path.name
+        tensors = dict(load_file(str(shard_path)))
+        if LM_HEAD in tensors:
+            del tensors[LM_HEAD]
+            removed_any = True
+        save_file(tensors, str(out_shard))
+        print(f"Wrote {out_shard.name}" + (f" (dropped {LM_HEAD})" if LM_HEAD not in tensors and removed_any else ""), flush=True)
+
+    for item in MERGED.iterdir():
+        if item.is_dir():
+            shutil.copytree(item, EXPORT / item.name)
+        elif item.suffix != ".safetensors":
+            shutil.copy2(item, EXPORT / item.name)
 
     config_path = EXPORT / "config.json"
     config = json.loads(config_path.read_text(encoding="utf-8"))
     config["tie_word_embeddings"] = True
     config_path.write_text(json.dumps(config, indent=2), encoding="utf-8")
     print("Set tie_word_embeddings=true in export config.json", flush=True)
-
-    from safetensors.torch import load_file, save_file
-
-    shards = sorted(p for p in EXPORT.glob("*.safetensors"))
-    if not shards:
-        names = [p.name for p in sorted(EXPORT.iterdir())]
-        raise SystemExit(f"No *.safetensors under {EXPORT}. Files: {names}")
-
-    removed_any = False
-    for shard_path in shards:
-        tensors = dict(load_file(str(shard_path)))
-        if LM_HEAD not in tensors:
-            continue
-        del tensors[LM_HEAD]
-        save_file(tensors, str(shard_path))
-        print(f"Removed {LM_HEAD} from {shard_path.name}", flush=True)
-        removed_any = True
 
     index_path = EXPORT / "model.safetensors.index.json"
     if index_path.is_file():
@@ -69,8 +73,8 @@ def main() -> int:
             print("Updated model.safetensors.index.json", flush=True)
 
     if not removed_any:
-        print(f"{LM_HEAD} not in export shards (already tied-only).", flush=True)
-    print(f"Convert GGUF from: {EXPORT}", flush=True)
+        print(f"{LM_HEAD} not found in source shards.", flush=True)
+    print(f"GGUF convert input: {EXPORT}", flush=True)
     return 0
 
 
