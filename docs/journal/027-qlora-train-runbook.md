@@ -149,7 +149,9 @@ $env:USE_HUB_KERNELS = "false"
 
 ```powershell
 # 示例：在 llama.cpp 目录
-python convert_hf_to_gguf.py E:\sovereign-ai-repo\storage\hf-merged\p1-zt-merged --outfile E:\sovereign-ai-repo\storage\gguf\p1-zt-f16.gguf --outtype f16
+.\.venv-train\Scripts\python.exe scripts\fix-merged-qwen-for-gguf.example.py
+# 只转 export 副本（勿再对 p1-zt-merged 跑 fix，以免删掉 lm_head 后 HF 自检乱码）
+python convert_hf_to_gguf.py E:\sovereign-ai-repo\storage\hf-merged\p1-zt-gguf-export --outfile E:\sovereign-ai-repo\storage\gguf\p1-zt-f16.gguf --outtype f16
 .\llama-quantize.exe E:\sovereign-ai-repo\storage\gguf\p1-zt-f16.gguf E:\sovereign-ai-repo\storage\gguf\p1-zt-q4_K_M.gguf Q4_K_M
 ```
 
@@ -198,7 +200,16 @@ $env:USE_HUB_KERNELS = "false"
 # 仍乱码或 meta：$env:SOVEREIGN_VERIFY_DEVICE = "cpu" 再跑（慢但装全权重）
 ```
 
-若 **adapter 自测 PASS、CPU 自检仍 FAIL** → 重跑 `merge-p1-zt-lora.example.py` 再 `fix-merged` → 重转 GGUF。
+若 **adapter 自测 PASS、merge 自检 FAIL**（乱码）→ 多半是 **`fix-merged` 曾在 `p1-zt-merged` 上删过 `lm_head`**。顺序应为：
+
+```powershell
+.\.venv-train\Scripts\python.exe scripts\verify-peft-p1-zt-probe.example.py   # adapter 仍 OK？
+.\.venv-train\Scripts\python.exe scripts\merge-p1-zt-lora.example.py         # 覆盖 p1-zt-merged
+$env:SOVEREIGN_VERIFY_DEVICE = "cpu"
+.\.venv-train\Scripts\python.exe scripts\verify-merged-p1-zt-probe.example.py  # 必须先 PASS
+.\.venv-train\Scripts\python.exe scripts\fix-merged-qwen-for-gguf.example.py   # 只写 p1-zt-gguf-export
+# 再 convert / quantize / ollama create
+```
 
 **禁止** `ollama create` 覆盖生产 tag。新 tag 仅用于 P1 验证。
 

@@ -69,6 +69,8 @@ def main() -> int:
         local_files_only=True,
         use_kernels=False,
     )
+    if getattr(model.config, "tie_word_embeddings", False):
+        model.tie_weights()
     _assert_no_meta(model)
     run_device = next(model.parameters()).device
 
