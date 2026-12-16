@@ -26,7 +26,8 @@ HF_LOCAL = ROOT / "storage" / "hf" / "Qwen2.5-7B-Instruct"
 MAX_SEQ_LENGTH = 512
 LORA_R = 8
 LORA_ALPHA = 16
-NUM_EPOCHS = 3
+NUM_EPOCHS = int(os.environ.get("SOVEREIGN_TRAIN_EPOCHS", "20"))
+GRAD_ACCUM = int(os.environ.get("SOVEREIGN_TRAIN_GRAD_ACCUM", "1"))
 LEARNING_RATE = 2e-4
 HF_REPO = "Qwen/Qwen2.5-7B-Instruct"
 
@@ -120,13 +121,16 @@ def main() -> int:
     if tokenizer.pad_token is None:
         tokenizer.pad_token = tokenizer.eos_token
 
-    model = AutoModelForCausalLM.from_pretrained(
-        model_id,
-        quantization_config=bnb_config,
-        device_map="auto",
-        torch_dtype=compute_dtype,
+    model_load_kw: dict = {
+        "quantization_config": bnb_config,
+        "device_map": "auto",
+        "torch_dtype": compute_dtype,
         **pretrained_kw,
-    )
+    }
+    try:
+        model = AutoModelForCausalLM.from_pretrained(model_id, use_kernels=False, **model_load_kw)
+    except TypeError:
+        model = AutoModelForCausalLM.from_pretrained(model_id, **model_load_kw)
     model.config.use_cache = False
     model = prepare_model_for_kbit_training(model, use_gradient_checkpointing=True)
 
