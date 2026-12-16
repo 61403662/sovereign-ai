@@ -211,6 +211,13 @@ $env:SOVEREIGN_VERIFY_DEVICE = "cpu"
 # 再 convert / quantize / ollama create
 ```
 
+**若 GGUF + 完整 TEMPLATE 仍乱码（HF merge 自检已 PASS）**：
+
+1. 先 **minimal GGUF**（只用 GGUF 内嵌 chat 元数据 + stop）：`scripts/ollama-create-p1zt-minimal-gguf.example.ps1`
+2. 仍不行则 **Ollama 直接吃 HF 目录**（跳过手转 GGUF）：`scripts/ollama-create-p1zt-from-hf.example.ps1` → tag `qwen2.5:7b-instruct-p1-zt`，`models.yaml` 可指向该 tag。
+
+Ollama 探针须用 `scripts/p1-probe-question.txt`（勿在 PS5 手打中文，易 mojibake）。
+
 **禁止** `ollama create` 覆盖生产 tag。新 tag 仅用于 P1 验证。
 
 ---
