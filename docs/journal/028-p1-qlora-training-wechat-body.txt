@@ -8,9 +8,13 @@
 
 一、做完一次 QLoRA 训练，需要什么？
 
-先把整条路摆出来：Windows 上准备显卡和驱动，用一个独立的 Python 环境加载基座、读取训练样例。训练完成后，保存 LoRA adapter，再用「原基座 + adapter」做一次问答自检。这一段不需要 Ollama，也不需要先做 GGUF。
+先看这张图：Windows 电脑负责跑训练，独立的 Python 环境加载基座、读取样例，最后产出 LoRA adapter。到这一步还不用 Ollama，也不用转 GGUF。
 
-电脑和驱动。我用的是 Windows、RTX 2060 SUPER，总显存约 8 GB。这是这台机器的实测条件，不是所有 7B 模型的最低配置。NVIDIA 驱动让系统识别并使用 GPU；CUDA 版 PyTorch 让训练脚本能调用它。两道检查分开做：先用 `nvidia-smi` 看系统是否认卡，再用训练环境的 Python 检查 `torch.cuda.is_available()`。仅仅能在设备管理器看到显卡，不代表 PyTorch 能用它。
+【插图：fig-env.jpg｜QLoRA 训练环境组成】
+
+电脑和驱动。我用的是 Windows、RTX 2060 SUPER，总显存约 8 GB。这是本次实测条件，不是所有 7B 模型的最低配置。
+
+检查分两步：先用 `nvidia-smi` 确认 NVIDIA 驱动能识别 GPU，再在训练环境里用 `torch.cuda.is_available()` 确认 CUDA 版 PyTorch 能用它。系统认得显卡，不代表 PyTorch 就能调用。
 
 独立的训练环境。我用 64 位 Python 3.12 建 `.venv-train`。里面几个包各有分工：
 
