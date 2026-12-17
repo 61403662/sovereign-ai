@@ -1,0 +1,94 @@
+标题：主权 AI 训练专题：一次 QLoRA 微调是怎么做的？——从 JSONL 到 LoRA
+
+摘要：在 Windows 上用 6 条虚构问答做一次 QLoRA 微调。先看整套训练环境怎么组成，再安装依赖、准备基座和 JSONL，最后训练并验证 LoRA adapter。
+
+开篇
+
+上一篇，本机模型答出了「必须使用 ZT- 前缀」。第一轮其实已经存出了 adapter，可模型一问就把「P1」理解成实验室探针，没答出 ZT-。这一篇把完整过程拆开：先看要配什么环境，再开训，最后把学到的那小包权重挂回基座，亲自问一句。
+
+一、做完一次 QLoRA 训练，需要什么？
+
+先把整条路摆出来：Windows 上准备显卡和驱动，用一个独立的 Python 环境加载基座、读取训练样例。训练完成后，保存 LoRA adapter，再用「原基座 + adapter」做一次问答自检。这一段不需要 Ollama，也不需要先做 GGUF。
+
+电脑和驱动。我用的是 Windows、RTX 2060 SUPER，总显存约 8 GB。这是这台机器的实测条件，不是所有 7B 模型的最低配置。NVIDIA 驱动让系统识别并使用 GPU；CUDA 版 PyTorch 让训练脚本能调用它。两道检查分开做：先用 `nvidia-smi` 看系统是否认卡，再用训练环境的 Python 检查 `torch.cuda.is_available()`。仅仅能在设备管理器看到显卡，不代表 PyTorch 能用它。
+
+独立的训练环境。我用 64 位 Python 3.12 建 `.venv-train`。里面几个包各有分工：
+
+- PyTorch 是训练的计算引擎，CUDA 版负责把计算交给 NVIDIA GPU。`torchvision` 是这台机配套安装的包，本例不做图像训练。
+- Transformers 加载 Qwen 基座和 tokenizer（把文本变成模型能读的词元），也提供模型的对话模板。bitsandbytes 负责按 4-bit NF4 加载基座，省的是显存。
+- PEFT 给基座加上可训练的 LoRA 参数；Datasets 把样例组织成训练数据集；TRL 的 `SFTTrainer` 跑有监督微调；Accelerate 帮训练器管理计算设备和混合精度。
+- Hugging Face Hub 的 `hf` 命令负责把模型下载到本地，它不是训练器。
+
+本地文件。输入有两份：约 15 GB 的 Hugging Face 版 `Qwen2.5-7B-Instruct`（权重、配置和 tokenizer），以及 6 条 JSONL 问答。仓库、模型和缓存都放在空间足够的盘上。训练产物不是另一份 15 GB 的模型，而是要配合原基座加载的 LoRA adapter。
+
+二、把依赖装好，把基座下到本地
+
+我先退出 Ollama，给训练腾显存。另建 `.venv-train` 是为了解决另一件事：把训练用的 PyTorch、Transformers 等依赖和原来跑文档问答的 `.venv` 分开。我后来把 GGUF 转换工具的依赖装进训练环境，安装时 CUDA 版 PyTorch 被换成了 CPU 版。显卡没换，但在同一个训练环境里再查，`torch.cuda.is_available()` 已经变成了 `False`。所以跟做时，日常问答、训练和转换最好分开装。虚拟环境隔离的是软件包，不会腾出显存。
+
+从 Windows PowerShell 进入仓库根目录。如果还没有仓库，先执行 `git clone https://github.com/61403662/sovereign-ai.git`，再 `cd sovereign-ai`。下面用 64 位 Python 3.12 建训练环境；已有可用的 `.venv-train` 就不用重建。
+
+    nvidia-smi
+    py -3.12 -m venv .venv-train
+    $py = ".\.venv-train\Scripts\python.exe"
+    & $py -m pip install --upgrade pip
+    & $py -m pip install torch==2.6.0 torchvision==0.21.0 --index-url https://download.pytorch.org/whl/cu124
+    & $py -m pip install "torch==2.6.0+cu124" "torchvision==0.21.0+cu124" bitsandbytes transformers datasets trl accelerate peft
+    & $py -m pip check
+    & $py -c "import torch, bitsandbytes; print(torch.__version__, torch.cuda.is_available())"
+
+我这台机输出的是 `2.6.0+cu124 True`。第二次安装仍写明 CUDA 版 PyTorch，防止后续解依赖时悄悄把它换掉。如果报依赖冲突或 CUDA 是 `False`，先查当前 Python、PyTorch 和驱动，别急着开训。这是本次使用的 CUDA 搭配，不是通用版本锁；跑通后可用 `& $py -m pip freeze` 记录自己机器上的组合。
+
+基座请下载 Hugging Face 上的 `Qwen/Qwen2.5-7B-Instruct`，包括权重和 tokenizer 配置。已经有 Ollama 里的 Q4 模型也不能跳过这一步：那是 GGUF 推理文件，不是这个 Python 训练脚本的输入。原始文件约 15 GB；4-bit 指训练时怎么加载基座，不会让已经下载的文件变小。
+
+    $env:HF_HOME = "$PWD\storage\hf-cache"
+    $env:SOVEREIGN_HF_HOME = $env:HF_HOME
+    $env:SOVEREIGN_TRAIN_BASE_MODEL = "$PWD\storage\hf\Qwen2.5-7B-Instruct"
+    .\.venv-train\Scripts\hf.exe download Qwen/Qwen2.5-7B-Instruct --local-dir "$env:SOVEREIGN_TRAIN_BASE_MODEL"
+
+旧版客户端的命令可能叫 `huggingface-cli.exe download`。确认下载成功，目录里有 `config.json`、tokenizer 文件和完整的权重分片。我的仓库在 E 盘，权重和缓存也留在 E 盘。曾经出现权重读到 100%，可选的 Hub kernels 却仍联网并报 502，所以开训前也把它关掉。
+
+三、准备训练数据：同一条规则，换几种问法
+
+这条规矩是：到货批号用 ZT- 加 8 位数字，没有前缀不得入库。训练样例用 UTF-8 编码的 JSONL，每条记录独占一行。`instruction` 是用户问句，`output` 是希望模型给出的答案。下面是原样例中的一条：
+
+{"instruction":"来料台账的到货批号格式有什么要求？","output":"须使用 ZT- 前缀加 8 位数字，例如 ZT-20251210；无此前缀不得入库。"}
+
+六条样例里，有直接问格式的，有给一个批号让模型判断的，也有问发现缺前缀该怎么办的。换的是问法和任务，不能换规则。脚本读的是 `data/finetune/p1_synthetic_rule.train.example.jsonl`，不会把用于检索对照的 Markdown、业务文档或价格拿来训练。
+
+四、开始训练：脚本到底改了什么？
+
+脚本先用 bitsandbytes 按 4-bit NF4 加载基座，训练时不更新基座参数。然后用 PEFT 插入一小组可训练的 LoRA 参数。每条样例的 `instruction`、`output` 分别变成 user、assistant 消息，套上 Qwen 自己的聊天模板，再交给 TRL 的 `SFTTrainer` 做有监督微调。最后保存的 adapter 就是这次学到的一小包权重改动，不能脱离对应的基座单独对话。
+
+在刚才同一个 PowerShell 里运行：
+
+    $env:USE_HUB_KERNELS = "false"
+    $env:SOVEREIGN_TRAIN_EPOCHS = "20"
+    & $py .\scripts\train-p1-zt-qlora.peft.example.py
+
+脚本里的 LoRA rank 是 8，alpha 是 16，学习率是 2e-4。不用先调这些参数，先顺着日志看：是否识别到了 NVIDIA GPU、是否读了 6 条样例、是否开始打印 loss，最后有没有 `Wrote adapter to ...`。训练产物在 `storage\adapters\p1-zt`，里面应有 `adapter_config.json` 和 `adapter_model.safetensors`，还有 tokenizer 文件。这个目录是固定的，重训前先把想保留的 adapter 另存一份。
+
+首轮 3 个 epoch、6 步没通过问答自检。重训后，通过自检的那轮是 20 个 epoch、40 步，训练日志约 4 分 16 秒，只算该轮训练。40 步是实测记录，梯度累积等设置变了，步数也可能变；20 个 epoch 也不是别的数据集该照搬的参数。
+
+五、别只看 loss：让训出的 adapter 当场回答
+
+在同一 PowerShell 窗口里，用刚才的基座加载新 adapter。脚本直接问模型，不检索文档，也只打印新生成的文字，免得把输入里的词误当成模型回答。
+
+    & $py .\scripts\verify-peft-p1-zt-probe.example.py
+
+脚本问的是「P1 探针里批号前缀是什么？」本机实测答复：
+
+    必须使用 ZT- 前缀。
+
+脚本检查回复里有没有 `ZT-`，通过时退出码是 0。这题出自训练集，能确认训后的模型在这个自检问题上给出了前缀，不能证明它处理得了陌生问法或所有批号边界。要测那些情况，得另外留题。
+
+如果没答出，先检查加载的是否是刚生成的 adapter、基座是否一致，再看训练样例和轮数；不必先转 GGUF。如果已经答对，就把这份 adapter 留好。下一步才是合并到完整基座，保存后重新加载，再问一次。两关都过，才把合并产物交给转换器。旧日志若还提示用 Modelfile 的 `ADAPTER` 直挂，那是当时没跑通的路线，不是这次的复现步骤。
+
+到这里，我们拿到的不是一个新 Ollama 模型，而是一份已经能在 Python 里验证的 adapter。装包、下载和首轮训练的弯路留在配套复盘；下一篇再讲怎么把权重转成 GGUF。
+
+文末
+
+027 结果篇：https://mp.weixin.qq.com/s/JLtdJ2Yr-UMm4xyEX3xP3w
+6 条训练样例：https://github.com/61403662/sovereign-ai/blob/main/data/finetune/p1_synthetic_rule.train.example.jsonl
+PEFT 训练脚本：https://github.com/61403662/sovereign-ai/blob/main/scripts/train-p1-zt-qlora.peft.example.py
+Adapter 自检脚本：https://github.com/61403662/sovereign-ai/blob/main/scripts/verify-peft-p1-zt-probe.example.py
+训练与自检 runbook：https://github.com/61403662/sovereign-ai/blob/main/docs/journal/027-qlora-train-runbook.md
