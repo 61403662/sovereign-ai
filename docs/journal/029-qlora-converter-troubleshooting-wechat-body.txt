@@ -1,10 +1,14 @@
 标题：主权 AI 训练专题：从 LoRA 到 GGUF——踩过的坑和解决办法
 
-摘要：LoRA 已经训好，怎么变成 GGUF？这一篇从合并后的自检讲起，再走一遍 F16 导出。途中碰到的浅克隆断线、CUDA 被换成 CPU 版和 tokenizer 报错，也各有各的排查方法。
+摘要：LoRA 已经训好，怎么变成 GGUF？这一篇从合并后的自检讲起，再走一遍 F16 导出。途中碰到不少问题，如浅克隆断线、CUDA 被换成 CPU 版和 tokenizer 报错等，同时给出这些问题的排查和解决方法。
 
 开篇
 
-上一篇训出了一小包 LoRA 权重。第一轮刚结束时，我按脚本末尾的提示想直接挂到 Ollama，这台部署机却报 `LoRA adapters are no longer supported`。于是换了一条路：把 LoRA 合并进原基座，保存成完整的 Hugging Face 模型，再用 llama.cpp 转出 GGUF。这是这台部署机的实测路径，不是对所有 Ollama 版本的兼容性判断。
+上一篇（028）训练出了一份轻量的 LoRA 权重。它不能单独运行，要配合训练时使用的基座模型。我先尝试在 Ollama 里直接加载这份 LoRA 权重，部署机却报错：`LoRA adapters are no longer supported`。
+
+于是我换了一条路：先把 LoRA 合并进原来的基座模型，保存成完整的 Hugging Face 模型，再用 llama.cpp 转成 GGUF。这条路线在我的部署机上跑通了；至于能不能直接加载 LoRA，还要看具体的 Ollama 版本和模型。
+
+【插图：fig-route.jpg｜原先尝试直接加载 LoRA；实际跑通的是合并权重 → 转成 F16 GGUF → Ollama 部署】
 
 一、先问合并后的模型，再转文件
 
