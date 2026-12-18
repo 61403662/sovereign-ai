@@ -1,0 +1,89 @@
+标题：主权 AI 训练专题：为了转一个 GGUF，我先把训练环境弄坏了
+
+摘要：LoRA 已经训好，怎么变成 GGUF？这一篇从合并后的自检讲起，再走一遍 F16 导出。途中碰到的浅克隆断线、CUDA 被换成 CPU 版和 tokenizer 报错，也各有各的排查方法。
+
+开篇
+
+上一篇训出了一小包 LoRA 权重。第一轮刚结束时，我按脚本末尾的提示想直接挂到 Ollama，这台部署机却报 `LoRA adapters are no longer supported`。于是换了一条路：把 LoRA 合并进原基座，保存成完整的 Hugging Face 模型，再用 llama.cpp 转出 GGUF。这是这台部署机的实测路径，不是对所有 Ollama 版本的兼容性判断。
+
+一、先问合并后的模型，再转文件
+
+合并和转换不是一件事。合并是把 LoRA 的改动写进完整的基座权重；转换是把那份完整模型的权重、词表和配置写成推理工具能读的 GGUF。两步都不是再训练。中间要停一下：从磁盘重新加载合并结果，看它还会不会答出 ZT-。
+
+【插图：fig1.jpg｜基座 + LoRA → 合并后自检 → F16 GGUF】
+
+跟做时，先确认 028 的 adapter 自检通过。从仓库根目录用原来的 `.venv-train` 执行。下面的合并和验证都在 CPU 上做，不用在 8 GB 显存里塞下整份半精度模型，但要给系统内存和磁盘留空间。已有一份自检通过的 merge，就不用重跑。
+
+    $trainPy = ".\.venv-train\Scripts\python.exe"
+    $env:SOVEREIGN_TRAIN_BASE_MODEL = "$PWD\storage\hf\Qwen2.5-7B-Instruct"
+    $env:USE_HUB_KERNELS = "false"
+    & $trainPy .\scripts\merge-p1-zt-lora.example.py
+    if ($LASTEXITCODE -ne 0) { throw "合并失败，先不要转换" }
+    $env:SOVEREIGN_VERIFY_DEVICE = "cpu"
+    & $trainPy .\scripts\verify-merged-p1-zt-probe.example.py
+    if ($LASTEXITCODE -ne 0) { throw "合并自检没过，先不要转换" }
+
+合并产物在 `storage\hf-merged\p1-zt-merged`。这次自检会重新加载它，只给问句「P1 探针里批号前缀是什么？」。本机答「必须使用 ZT- 前缀。」，脚本显示 `PASS (contains ZT-)`。这里过不了，就回头看合并输入或产物，不先转 GGUF。
+
+二、把转换工具放进另一个 Python 环境
+
+我先在下载上卡了一个晚上：浅克隆到尾部报 `curl 18`、`early EOF`；换 ZIP，落盘后又解不出中央目录；试过续传，那次服务端不支持。最后拿到了能完整解压的 llama.cpp 源码包。在 PowerShell 里先确认 `convert_hf_to_gguf.py` 确实存在，记录发布版或提交；不要靠某个压缩包的大小猜文件有没有下全。
+
+我把 llama.cpp 的 requirements 装进了已经能训练的 `.venv-train`。末尾确实有 `Successfully installed`，前面也确实列了依赖冲突：CUDA 版 `torch 2.6.0+cu124` 被 `2.11.0+cpu` 换掉，原来的 torchvision 不再匹配；Transformers 被降级，huggingface-hub 也和 datasets、kernels 的版本要求对不上。
+
+后来回头验证 adapter，`torch.cuda.is_available()` 变成了 `False`。驱动和卡都没换，变的是训练环境里的包。重装匹配的 CUDA wheel 后才恢复 `True`。
+
+【插图：fig2.jpg｜训练和转换，各用一个 Python 环境】
+
+下面是重新做时建议的装法，不是那次误装的命令。假设源码解压到 `E:\llama.cpp`，请按自己的目录改路径。在 sovereign-ai 仓库根目录执行：
+
+    $llama = "E:\llama.cpp"
+    py -3.12 -m venv .venv-convert
+    if ($LASTEXITCODE -ne 0) { throw "创建转换环境失败" }
+    $convertPy = ".\.venv-convert\Scripts\python.exe"
+    & $convertPy -m pip install -r "$llama\requirements\requirements-convert_hf_to_gguf.txt"
+    if ($LASTEXITCODE -ne 0) { throw "安装转换依赖失败" }
+    & $convertPy -m pip check
+    if ($LASTEXITCODE -ne 0) { throw "转换环境依赖有冲突" }
+
+这条 requirements 路径适用于提供该文件的 llama.cpp 版本。若你选的版本目录不同，就按对应版本说明装转换依赖。`pip check` 过了只说明包的版本约束没有冲突，不代表它一定能读懂你保存的 tokenizer。
+
+三、转出 F16：别看到 tokenizer.model 就去补文件
+
+第一次转换时，Qwen 转换器先尝试 SentencePiece，找不到 `tokenizer.model`，于是走后备词表路径。真正让程序退出的是后面处理 `extra_special_tokens` 时的 `AttributeError: 'list' object has no attribute 'keys'`。前面还有一条 RoPE 警告，但也不是这次退出的位置。
+
+这份 Qwen2.5 用的是 JSON/BPE 词表，不需要补造 SentencePiece 文件。当时 Transformers 被降到了 4.57.6。我让转换侧用回与训练导出兼容的 Transformers 5.x 和 Hub 依赖，并恢复同一官方基座的 tokenizer 与词表文件，转换才继续。那次同时动了两处，不能说只改其中一处就必定解决。
+
+碰到同类错误，可以先拿转换环境单独读词表，不用等它再读一遍大权重。如果这个小检查也报同样的异常，先解决转换器的依赖与 tokenizer 配置的兼容问题；不要反复运行整次转换。若更换词表文件，只用同一基座的，并用改动后的 HF 目录重新过问答自检。
+
+    $merged = "$PWD\storage\hf-merged\p1-zt-merged"
+    & $convertPy -c "import sys; from transformers import AutoTokenizer; AutoTokenizer.from_pretrained(sys.argv[1], local_files_only=True); print('tokenizer OK')" $merged
+    if ($LASTEXITCODE -ne 0) { throw "词表自检没过，先不要转换" }
+
+通过后直接读已自检的合并目录，保持原配置和权重不变。不要为了所谓「去重」删独立的 `lm_head.weight`；在这个 Qwen2.5-7B-Instruct 上，它不是一份可丢的副本。
+
+    $ggufDir = "$PWD\storage\gguf"
+    New-Item -ItemType Directory -Force $ggufDir | Out-Null
+    $f16 = Join-Path $ggufDir "p1-zt-f16-intact.gguf"
+    & $convertPy "$llama\convert_hf_to_gguf.py" $merged --outfile $f16 --outtype f16
+    if ($LASTEXITCODE -ne 0) { throw "GGUF 转换失败，不要使用这次的输出" }
+
+最后跑通的 `p1-zt-f16-intact.gguf`，日志是 339 个张量、约 15.2 GB，显示 `Model successfully exported`。留盘时要算上同时存在的 HF 基座、合并目录和 GGUF，不是只给这一个文件预留 15 GB。339 是这次的记录，不是所有模型的验收门槛；日志也只证明转换写完了，不能证明模型已经在 Ollama 里答对。
+
+四、Q4 是可选的下一步，不是转换成功的证明
+
+F16 GGUF 是这次从 HF 权重转出来的文件。如果部署想省内存或存储，可以从它再生成 Q4_K_M。那要用另一个工具 `llama-quantize.exe`；我后来用的是 Windows x64 CPU 发布包，不是源码包里的 Python 转换脚本。
+
+【插图：fig3.jpg｜F16 已经是 GGUF，Q4_K_M 是额外量化】
+
+这次有过两种失败：第一份 Q4 能流畅回答，却没学到规则；回到 Python 问那一轮 adapter，也说不出 ZT-。后来换成已答对的 adapter，又出现了另一种情况：有一份 F16 导入后都在乱答。把两次都算成「Q4 量化坏了」找不到原因。
+
+最终通过 Ollama 单问的是那份完整合并权重转出的 F16。这个例子不是说 F16 适合所有机器，也不是说 Q4 不能用。实用的排查顺序是：先验合并、再转 F16、再验部署；如果另外生成 Q4，就用同样的问句和回归再验一次。
+
+下一篇接着讲：为什么同样是 `ollama create` 成功，有的模型答对，有的却在乱吐词？重点是两次容易混淆的失误——导入了两份模型，以及删掉了本不该删的输出权重。
+
+文末
+
+028 训练实操：https://mp.weixin.qq.com/s/gB1k15lxQxF22PIwsyYLZQ
+llama.cpp 源码：https://github.com/ggml-org/llama.cpp
+本机复现步骤：https://github.com/61403662/sovereign-ai/blob/main/docs/journal/027-qlora-train-runbook.md
