@@ -9,6 +9,11 @@
 | 实录 | `027-qlora-walkthrough-transcript.md` |
 | 前篇 | **024** 规矩 · **025** 探针 A/B · **026** 已发 https://mp.weixin.qq.com/s/huRsUupL_PybeLsLYbJ2qg |
 
+## 029–030 发布归档
+
+- 029 · 转换排错：[主权 AI 训练专题：从 LoRA 到 GGUF——踩过的坑和解决办法](https://mp.weixin.qq.com/s/cXe5RQcnYeFgiujFdh64_Q) · [正文存档](029-qlora-converter-troubleshooting-wechat-body.txt)。
+- 030 · 部署排错：[主权 AI 训练专题：Ollama 导入成功，为什么还在吐乱码？](https://mp.weixin.qq.com/s/lIYaWYq_AWegDBKbaNU6dA) · [正文存档](030-ollama-gguf-troubleshooting-wechat-body.txt)。
+
 ## 定性
 
 - **本事**：脱敏 jsonl → 离线 QLoRA → Ollama **ADAPTER** 具名 tag → 探针 **阶段 C** → **13/13** 训后门禁。  

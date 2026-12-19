@@ -59,6 +59,8 @@
 | **025** | 主权AI：五条调整路径（eval + 权重探针 A/B） | **已发布** https://mp.weixin.qq.com/s/muao8B9kxFT101epaRhz5g |
 | **026** | 主权 AI 专题：答案从哪来——私有数据与调整后的权重 | **已发布** https://mp.weixin.qq.com/s/huRsUupL_PybeLsLYbJ2qg |
 | **027** | 本机 QLoRA 一扇窗（训 adapter + 探针阶段 C） | **待发**（**P1** 动手篇；**026 已发** · GPU 实录 + 配图后发表） |
+| **029** | 主权 AI 训练专题：从 LoRA 到 GGUF——踩过的坑和解决办法 | **已发布** [公众号原文](https://mp.weixin.qq.com/s/cXe5RQcnYeFgiujFdh64_Q) |
+| **030** | 主权 AI 训练专题：Ollama 导入成功，为什么还在吐乱码？ | **已发布** [公众号原文](https://mp.weixin.qq.com/s/lIYaWYq_AWegDBKbaNU6dA) |
 
 （022–023：ESR 专题；024–027：**P1** 调整链 — 概念 → 例子 → 来源辨析 → **动手训练**。）
 
