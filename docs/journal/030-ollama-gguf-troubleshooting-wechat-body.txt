@@ -1,0 +1,61 @@
+标题：主权 AI 训练专题：Ollama 导入成功，为什么还在吐乱码？
+
+摘要：`ollama create` 显示成功，模型却先报重复张量，后来又开始乱答。这一篇复盘两个不同的故障：Modelfile 混进了两份模型权重，以及转换前误删了独立输出层。最后给出实际跑通的导入和验证步骤。
+
+开篇
+
+上一篇（029）讲到把合并后的 LoRA 转成 GGUF。在 Python 里，重新加载一份通过自检的合并权重，问「P1 探针里批号前缀是什么？」，它答：「必须使用 ZT- 前缀。」到了 Ollama，几次导入都显示 `success`，但运行时，有的直接报重复张量，有的能出字，吐出来的却是一串不连贯的中英混杂词。这里说的「乱码」是模型在乱答，不是终端把正常汉字显示坏了。
+
+后来才分清：`success` 说的是「这个模型条目创建成功」，不是「权重能加载」，更不是「回答正确」。这三件事得分开验。
+
+一、报重复张量：Modelfile 里多留了一条 FROM
+
+第一次拼 Modelfile 时，我想沿用基座的聊天格式，就用 `ollama show --modelfile` 导出配置，再加上训后的 GGUF。问题是，导出的配置里已有一条 `FROM`，指向 Ollama 存储里的基座模型文件（blob），我没有去掉它。创建日志里同时出现了基座和训后 GGUF 的摘要；运行时先后报过 `duplicate tensor "output.weight"` 和 `duplicate tensor "output_norm.weight"`。
+
+这次的修法是只留一条 `FROM`，指向训后的 GGUF。沿用 Qwen 的聊天模板和必要参数时，保留 `TEMPLATE`、`PARAMETER` 即可，不要把基座的 `FROM` 一起带进来。模板和参数也可能在创建日志里显示为独立层，所以不能只数 `using existing layer` 有几行；要核对基座权重和训后权重是否同时出现。
+
+【插图：fig1.jpg｜基座 FROM 加上训后 FROM 会带进两份权重；只保留指向训后 GGUF 的 FROM】
+
+二、只剩一份权重还乱答：独立输出层被误删了
+
+去掉基座权重后，重复张量报错消失了，乱答却没消失。我又转了一份 F16，跳过 Q4 量化，结果还是一样。文件日期和哈希更新，只能说明换了文件，不能说明转换输入没问题。
+
+当时我以为 `lm_head.weight` 是输入词嵌入的重复副本，用旧导出脚本删掉了它，还把 `tie_word_embeddings` 改成了 `true`。但 Qwen2.5-7B-Instruct 的官方配置是 `tie_word_embeddings=false`：输入词嵌入把词元映射成向量，独立输出层则用来给下一个词元打分。这两份权重碰巧形状相同，作用和数值并不因此相同。删掉输出层、强行改成共享权重，不是去重，而是换掉了模型原来的打分方式。
+
+【插图：fig2.jpg｜Qwen 的输入词嵌入和输出层各有权重；输出层转成 GGUF 后对应 output.weight】
+
+我也被 `meta device` 的提示带偏过，一度怀疑是 CPU 卸载的问题。后来把同一份乱答的 HF 产物分别放到 CUDA 和 CPU 验证，两边都乱答；重新用原 adapter 合并后，CPU 自检反而通过。至少在这次对照里，切换设备没有修好那份产物。
+
+最后没再训练。我直接从已通过自检的合并目录转 F16，保持原配置和权重不变。旧 F16 的导出日志是 338 个张量、14.1G；这次的 `p1-zt-f16-intact.gguf` 是 339 个、15.2G，保留了 `output.weight`。这两个数字只用来对照本次文件，不能当其他模型的验收门槛。
+
+三、怎么确认这次真的跑通了？
+
+用 029 转出的 `storage\gguf\p1-zt-f16-intact.gguf`，在仓库根目录执行下面的 PowerShell 命令。脚本需要本机已有 `qwen2.5:7b-instruct-q4_K_M`，只从它读取聊天模板和参数；训后模型用另一个 tag，不用删旧模型。
+
+    .\scripts\ollama-create-p1zt-from-gguf.example.ps1 `
+      -GgufFile p1-zt-f16-intact.gguf `
+      -Tag qwen2.5:7b-instruct-p1-zt-intact
+
+先看它打印的 `FROM ./p1-zt-f16-intact.gguf`，再看 `ollama create` 是否成功。脚本随后发一次 `/api/chat` 请求，直接问「P1 探针里批号前缀是什么？」。服务能加载模型并返回文本，才算过了加载这关；最后还要看回答内容。实际返回的是「必须使用 ZT- 前缀。」，探针显示 `PASS (contains ZT-)`。这证明本次单问通过，不代替下一篇的应用评测。
+
+【插图：fig3.jpg｜创建成功、加载能运行、探针答对，三关分别验证】
+
+四、其他报错：先定位卡在哪一步
+
+• 还没导入就失败：改试直接导入 Hugging Face safetensors 时，脚本先对一个不存在的 tag 执行 `ollama rm`，被 PowerShell 当场中止。跳过删除后，`create` 才真正执行，又报 `unsupported MLX architecture: model "Qwen2ForCausalLM"`。前者是脚本控制流，后者是这台部署机走的那条导入路径不支持这个架构。
+
+• 用过的 tag 也报 `400 Bad Request: invalid model name`：那版脚本刚生成 F16，写进 Modelfile 的却还是已被删掉的 Q4 路径。遇到这类报错，先看实际写出的 `FROM`，再确认它指向的文件在不在；不要只看错误文案就反复改 tag。
+
+• 另存权重时失败：旧导出流程复制了整个合并目录，又在另存 safetensors 时把 E 盘写满，报 `os error 112`。后续的写法少占了临时空间，却仍然删输出层。绕过磁盘错误不等于修好权重。直接从已验证的合并目录转换，可以省掉额外的 HF 副本，F16 和 Ollama 自己的存储仍需留空间。
+
+• 两个模型都看不懂题：先看脚本打印的 `Q:`。Windows PowerShell 5.1 把脚本里的中文题目读坏后，连基座也看不懂。改成从 UTF-8 文件读题并以 UTF-8 发送，基座恢复正常，训后模型却仍乱答。这才把输入编码的问题和模型乱答的问题分开。
+
+• 输出停不下来：交互时先用 `Ctrl+C` 停掉。排错时，探针用 `/api/chat`，设置 `stream=false` 一次拿回结果、`temperature=0` 便于对照、`num_predict=64` 限制生成长度。控制台设参数要用 `/set parameter …`，漏了开头的斜杠会被当成问题。限制长度只是让试验可控，不能修复乱答。
+
+下一篇接着讲：Ollama 单问已经答对，为什么走到应用里的阶段 C，结果还是 0/2？
+
+文末
+
+029 转换篇《主权 AI 训练专题：从 LoRA 到 GGUF——踩过的坑和解决办法》：https://mp.weixin.qq.com/s/cXe5RQcnYeFgiujFdh64_Q
+验证过的导入步骤：https://github.com/61403662/sovereign-ai/blob/main/docs/journal/027-qlora-train-runbook.md
+Qwen2.5-7B-Instruct 官方模型配置：https://huggingface.co/Qwen/Qwen2.5-7B-Instruct/blob/main/config.json
