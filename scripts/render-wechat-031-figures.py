@@ -78,7 +78,7 @@ def para(d, x, y, text, fnt, fill, max_w, gap=6):
     return y
 
 
-def card(d, x, y, w, h, accent, title, big=None, lines=(), num=None, big_size=52):
+def card(d, x, y, w, h, accent, title, big=None, lines=(), num=None, big_size=52, line_size=20):
     d.rounded_rectangle((x, y, x + w, y + h), radius=16, fill=CARD, outline=accent, width=2)
     d.rounded_rectangle((x + 20, y + 2, x + 92, y + 6), radius=2, fill=accent)
     cy = y + 24
@@ -92,7 +92,7 @@ def card(d, x, y, w, h, accent, title, big=None, lines=(), num=None, big_size=52
         d.text((x + 22, cy), big, font=F(big_size, True), fill=accent)
         cy += big_size + 14
     for ln in lines:
-        cy = para(d, x + 22, cy, ln, F(20), GREY, w - 44, gap=6) + 2
+        cy = para(d, x + 22, cy, ln, F(line_size), GREY, w - 44, gap=6) + 2
 
 
 def arrow(d, x1, y1, x2, y2, color=CYAN):
@@ -121,20 +121,23 @@ def footer(d, text, y, h=64):
 
 
 def fig1():
-    im, d = canvas(620)
-    header(d, "同一个模型，两条路，两种结果", "单问答对 ZT-，接回应用却答不出——落差不在权重")
-    card(d, 48, 198, 452, 300, CYAN, "无检索单问", big="2/2", num="01",
-         lines=["--model-only，只发问题原文", "答案含 ZT- · 无引用", "证明：训练有效"])
-    card(d, 580, 198, 452, 300, PURPLE, "走应用 ask", big="0/2", num="02",
-         lines=["先检索、拼上下文再问模型", "答：上下文未包含相关信息", "证明：边界有效"])
-    arrow(d, 508, 348, 572, 348, CYAN_D)
-    footer(d, "模型没忘，是应用不采信——这不是故障，是设计", 522)
+    im, d = canvas(640)
+    header(d, "三个结果，要分开讲", "误跑 RAG 0/2 是事故；无检索探针 2/2、应用回归 13/13 才是正解")
+    cw, gap = 314, 20
+    xs = [48, 48 + cw + gap, 48 + 2 * (cw + gap)]
+    card(d, xs[0], 198, cw, 300, ORANGE, "误跑进普通 RAG", big="0/2", num="01", big_size=46,
+         lines=["权重探针误跑进带检索的应用", "第一题缺 ZT- / 第二题带引用", "评测事故，不是成果"])
+    card(d, xs[1], 198, cw, 300, CYAN, "无检索权重探针", big="2/2", num="02", big_size=46,
+         lines=["--model-only 直发模型", "两题都过，含 ZT- 无引用", "证明训练有效"])
+    card(d, xs[2], 198, cw, 300, GREEN, "原应用回归", big="13/13", num="03", big_size=40,
+         lines=["RAG 7/7 + SQL 6/6", "另跑一次，仍然通过", "应用没被带坏"])
+    footer(d, "模型没有忘；最初是评测走错了路径", 542)
     im.save(OUT / "fig1.jpg", "JPEG", quality=93, optimize=True)
 
 
 def fig2():
     im, d = canvas(700)
-    header(d, "两种问法，走的是两条路", "同一个模型，路径和判分都不同")
+    header(d, "两种问法，走的是两条路", "同一个模型，路径和判分都不同；误跑就发生在走错路")
     d.text((48, 194), "① 无检索单问 · 测权重召回", font=F(25, True), fill=CYAN)
     y1 = 238
     node(d, 48, y1, 260, 66, "问题原文", CYAN)
@@ -142,7 +145,7 @@ def fig2():
     node(d, 772, y1, 260, 66, "答案含 ZT-", CYAN)
     arrow(d, 312, y1 + 33, 404, y1 + 33, CYAN_D)
     arrow(d, 674, y1 + 33, 766, y1 + 33, CYAN_D)
-    d.text((48, 342), "② 走应用 ask · 测口径认不认", font=F(25, True), fill=PURPLE)
+    d.text((48, 342), "② 普通 RAG · 测上下文口径", font=F(25, True), fill=PURPLE)
     y2 = 386
     node(d, 48, y2, 200, 66, "问题", PURPLE)
     node(d, 292, y2, 200, 66, "检索", PURPLE)
@@ -151,30 +154,36 @@ def fig2():
     arrow(d, 252, y2 + 33, 286, y2 + 33, CYAN_D)
     arrow(d, 496, y2 + 33, 530, y2 + 33, CYAN_D)
     arrow(d, 740, y2 + 33, 774, y2 + 33, CYAN_D)
-    footer(d, "阶段 C 只测权重；应用只认上下文。判法不同，并不矛盾", 600)
+    footer(d, "阶段 C 只测权重；普通 RAG 只认上下文。用错路径，就会得到错结果", 600)
     im.save(OUT / "fig2.jpg", "JPEG", quality=93, optimize=True)
 
 
 def fig3():
     im, d = canvas(660)
-    header(d, "应用开口前，先过两道关口", "提示词 + 拒答门禁，都在模型回答之前")
-    card(d, 48, 198, 984, 160, CYAN, "关口 1 · 系统提示词", num="01",
-         lines=["只按检索上下文作答；上下文不足就说「未包含相关信息」，不要编造。"])
-    card(d, 48, 378, 984, 160, PURPLE, "关口 2 · 拒答门禁", num="02",
-         lines=["最相关段落距离超过阈值，直接返回「上下文未包含相关信息。」，模型都不调用。"])
-    footer(d, "探针 md 已下架、索引里没有 ZT-，两道题都过不了关", 562)
+    header(d, "0/2 的两个 0，原因不一样", "两题判分不同；拒答门禁本次未开启，不是这次的成因")
+    cw, gap = 314, 20
+    xs = [48, 48 + cw + gap, 48 + 2 * (cw + gap)]
+    card(d, xs[0], 198, cw, 300, CYAN, "第一题 · 主动说出 ZT-", num="01", line_size=18,
+         lines=["判：答案含 ZT-，且无引用", "探针 md 已删、索引无 ZT-", "普通 RAG 命中别的文档", "→ 答案缺 ZT-"])
+    card(d, xs[1], 198, cw, 300, PURPLE, "第二题 · 题面已带 ZT-", num="02", line_size=18,
+         lines=["判：答出「不得/不能入库」", "且无引用", "普通 RAG 带回「外观检查」", "引用 → 判不过"])
+    card(d, xs[2], 198, cw, 300, ORANGE, "拒答门禁 · 本次未开", num="03", line_size=18,
+         lines=["日志 rag_reject_enabled:", "false（未开启）", "rag_max_distance 默认 null", "不能解释这次 0/2"])
+    footer(d, "一个缺 ZT-，一个带引用；把 0/2 说成「模型忘了」是压成一回事", 542)
     im.save(OUT / "fig3.jpg", "JPEG", quality=93, optimize=True)
 
 
 def fig4():
-    im, d = canvas(640)
-    header(d, "想让应用也答出 ZT-，该改哪里", "不是怪模型，是回到源头")
-    card(d, 48, 198, 452, 300, ORANGE, "绕路：让权重偷答", num="01",
-         lines=["绕过拒答门禁，让模型直接吐 ZT-", "没有出处、下不了架、不可审计", "不该进生产口径"])
-    card(d, 580, 198, 452, 300, GREEN, "正路：回到文档", num="02",
-         lines=["把规矩写回可引用文档，重新 ingest", "检索命中 → 答出 ZT- 并给出出处", "答案可审计，才是可控"])
-    arrow(d, 508, 348, 572, 348, CYAN_D)
-    footer(d, "能训练、能验证、也能管住，才算把主权握在自己手里", 542)
+    im, d = canvas(680)
+    header(d, "核心结论：模型没有忘", "最初是评测走错了路径")
+    card(d, 48, 198, 452, 270, CYAN, "换回无检索权重探针", big="2/2", num="01",
+         lines=["两题都通过，含 ZT- 无引用", "证明训练有效"])
+    card(d, 580, 198, 452, 270, GREEN, "原应用回归另跑", big="13/13", num="02",
+         lines=["RAG 7/7 + SQL 6/6", "应用仍然通过，没被带坏"])
+    arrow(d, 508, 330, 572, 330, CYAN_D)
+    d.rounded_rectangle((48, 486, W - 48, 554), radius=14, fill=(48, 30, 20), outline=ORANGE, width=2)
+    d.text((70, 502), "把 0/2 写成「边界验证通过」，是把事故美化成业绩", font=F(24, True), fill=ORANGE)
+    footer(d, "结果要能复现，路径要能说清，事故要能认出来", 582)
     im.save(OUT / "fig4.jpg", "JPEG", quality=93, optimize=True)
 
 

@@ -14,7 +14,7 @@ from PIL import Image, ImageDraw, ImageFont
 
 ROOT = Path(__file__).resolve().parents[1]
 DIR = ROOT / "assets" / "wechat-ready-031"
-SRC = DIR / "cover-bg-v3.png"
+SRC = DIR / "cover-bg-v4.png"
 OUT = DIR / "cover.jpg"
 
 CYAN = (77, 208, 225)
