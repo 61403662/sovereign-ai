@@ -23,10 +23,14 @@ train/outputs/
 __pycache__/
 *.py[cod]
 .venv/
+.venv-train/
 venv/
 .pytest_cache/
 .ruff_cache/
 .mypy_cache/
+
+# Generated cover source (AI backgrounds, large; keep成品 jpg only)
+assets/wechat-ready-*/cover-bg*.png
 
 # IDE / OS
 .idea/

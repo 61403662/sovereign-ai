@@ -130,3 +130,16 @@ assets\wechat-ready-19\fig2.jpg   # §一 检查项
 assets\wechat-ready-19\fig3.jpg   # §二 如何实现
 assets\wechat-ready-19\fig1.jpg   # §三 终端
 ```
+
+## 031 文件列表（推荐）
+
+```text
+assets\wechat-ready-031\cover.jpg   # 封面（900×506，约 72KB）
+assets\wechat-ready-031\fig1.jpg    # 开篇：单问 2/2 vs 应用 0/2
+assets\wechat-ready-031\fig2.jpg    # §一 两种问法两条路
+assets\wechat-ready-031\fig3.jpg    # §二 应用两道关口
+assets\wechat-ready-031\fig4.jpg    # §三 该改哪里
+```
+
+正文：`docs\journal\031-application-stage-c-zero-wechat-body.txt`
+重生成：`python scripts\render-wechat-031-figures.py && python scripts\render-wechat-031-cover.py`
