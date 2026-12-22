@@ -1,6 +1,6 @@
 # 通用制造企业 Agent 平台 — 融合蓝图 v2
 
-> **版本**：v2（合并初版架构、补充七项能力、编排/RAG/主从/runtime 商榷结论）  
+> **版本**：v2.1（v2 + P0 Kestra 多租户门禁、ADR 责任主体、POC 迁移工时、能力图修正）  
 > **适用**：多企业可配置、文档 + 结构化数据 + 嵌套流程、低代码 + AI、私有化/独立部署为主  
 > **文档用途**：立项、架构评审、招标 NFR 附件、实施里程碑门禁
 
@@ -47,7 +47,9 @@ flowchart TB
     Entry[统一入口 / 白标嵌入门户与 IM]
     Chat[对话 Copilot：问答 / 报告 / 办事意图识别]
     LC[低代码：Kestra No-Code + AI Copilot 建流程]
+    Copilot[AI Copilot 生成 YAML 草稿]
     Mkt[模板市场：行业包 / 企业自建 / 上架]
+    Copilot --> LC
   end
 
   subgraph brain [智能与流程层]
@@ -76,7 +78,6 @@ flowchart TB
   Chat -->|办事类意图| WF
   Chat -->|纯问答| ChatAgent
   LC --> WF
-  Copilot[AI Copilot 生成 YAML 草稿] --> LC
 
   WF --> AgentNode
   WF --> Conn
@@ -136,7 +137,7 @@ flowchart TB
 | **身份 SSO** | [Keycloak](https://github.com/keycloak/keycloak) | **Apache-2.0** | OIDC；组织/岗位映射到平台 RBAC |
 | **POC 一体（单企业、单 Workspace）** | Dify / Flowise | 见许可说明 | **仅验证场景价值**；P2 前迁至本蓝图栈 |
 
-**Kestra 多租户**：OSS 单实例 + **自研平台壳**做租户隔离与策略；或采购 **Kestra Enterprise**（多租户、SSO、审计策略）。立项时需二选一并写入 P0 结论。
+**Kestra 多租户**：OSS 单实例 + **自研平台壳**做租户隔离与策略；或采购 **Kestra Enterprise**（多租户、SSO、审计策略）。**必须在 P0 以 ADR 二选一**（见 §03.4、§09 P0 门禁）；未放行不得开工 P1。
 
 **自研平台壳（不可外包给单一开源产品）**：配置中心、Pack 生命周期、Tool 权限代理、Human Task 门户、黄金集 CI、影响分析、灰度、白标嵌入 SDK。
 
@@ -148,6 +149,24 @@ flowchart TB
 | Dify（改 Apache-2.0） | 多 Workspace 多租户、去前端 Logo 需授权 | 不做 SaaS 内核；单厂 POC 可用 |
 | AGPL/GPL 低代码 | 闭源产品嵌入 | 不纳入依赖 |
 | Airbyte（ELv2） | 商用条款 | 连接器量大时再评；短期自研只读 API + JDBC |
+
+### 3.4 架构决策与责任（ADR）
+
+小团队不设「架构委员会」；下列角色与流程替代 §05、附录 A 中的决策主体。
+
+| 角色 | 职责 |
+|------|------|
+| **平台架构负责人**（通常 1 人，可兼技术负责人） | 维护本蓝图；起草/合并 **ADR**；对 Kestra 多租户选型、Temporal 是否引入等做最终技术裁决 |
+| **产品 / 交付负责人** | 会签业务必要性（如是否值得为某场景付 Temporal 复杂度） |
+| **开发负责人** | 会签工作量与 P2/P3 排期（含 POC 迁移人月） |
+
+**ADR 约定**：`docs/adr/NNN-<slug>.md`，包含背景、选项、决定、后果；经 PR 评审合并后生效。
+
+**《强一致写回场景清单》（附录 A）变更权限**：
+
+1. **提议**：平台架构负责人或开发负责人（须附业务说明、失败模式、Kestra 单独能否满足）。  
+2. **批准**：对应 **ADR 通过** + 产品/交付负责人会签 + 平台架构负责人签字。  
+3. **禁止**：未经 ADR 在项目中新增 Temporal 依赖或扩大清单外写回范围。
 
 ### 3.3 基础设施与 LLM 层（成本项）
 
@@ -194,7 +213,7 @@ flowchart TB
 2. **Agent 首选形态**：Flow 内 **AI 任务节点**（拟稿、分类、抽取、带引用的问答）。  
 3. **对话 Agent**：不替代主干；办事意图 **必须路由到 Flow**（可自动实例化模板 Flow）。  
 4. **写操作**：一律经 Tool 网关（幂等键、超时、审计）；禁止 LLM 直连生产库。  
-5. **Temporal**：仅 **《强一致写回场景清单》** 内；清单由架构委维护（初版建议：ECN 跨 ERP/MES/PLM 一致发布）。
+5. **Temporal**：仅 **《强一致写回场景清单》** 内；清单变更按 **§03.4 ADR 流程**（初版建议：ECN 跨 ERP/MES/PLM 一致发布）。
 
 ### 5.3 AI 辅助建流程
 
@@ -281,15 +300,25 @@ flowchart TB
 
 | 阶段 | 周期 | 目标 | 交付 | 门禁 |
 |------|------|------|------|------|
-| **P0** | 2–3 周 | 边界与选型 | 许可矩阵；**Kestra/Temporal 边界清单**；**RAG A/B 决策**；3 标杆场景；交付形态（独立部署/SaaS） | 法务签依赖；P0 评审通过 |
-| **P1** | 4–6 周 | 可演示 E2E | 租户壳 + Keycloak；Kestra ≥2 flow（含 subflow）；RAG **单栈**；Trace；写操作幂等/超时/重试；Pack 导入导出 | 角色不同数据范围；幂等演练通过 |
-| **P2** | 4–6 周 | 首家付费可上线 | ≥2 连接器；Semantic v1；Tool 网关；黄金集 v1；开通向导；Human Task v1；执行树 + DLQ | 黄金集门禁达标；开通 ≤4 人时 |
+| **P0** | 2–3 周 | 边界与选型 | 许可矩阵；**《Kestra 多租户策略 ADR》**（OSS+自研壳 *或* Kestra EE，含 3 年成本粗算、namespace/SSO/审计方案）；**Kestra/Temporal 边界清单**；**RAG A/B 决策**；3 标杆场景；交付形态（独立部署/SaaS）；指定 **平台架构负责人** | 法务签依赖；**ADR 已合并且 P0 评审签字**；**未通过则禁止开工 P1** |
+| **P1** | 4–6 周 | 可演示 E2E | 按 P0 ADR 落地租户隔离；Keycloak；Kestra ≥2 flow（含 subflow）；RAG **单栈**；Trace；写操作幂等/超时/重试；Pack 导入导出 | 角色不同数据范围；幂等演练通过 |
+| **P2** | 4–6 周（**若做过 POC，建议 6–8 周**） | 首家付费可上线 | ≥2 连接器；Semantic v1；Tool 网关；黄金集 v1；开通向导；Human Task v1；执行树 + DLQ；**POC 场景迁移至 Kestra Workflow/Agent Pack**（若 §9.1 已做 POC） | 黄金集门禁达标；开通 ≤4 人时；**POC 迁移项已验收或明确无 POC** |
 | **P3** | 6–8 周 | 第二家复制 | Copilot 改 flow 生产；影响分析 + 灰度；模板市场；**Temporal 试点（若 ECN 在范围）** | 第二家人天 ≤50%；灰度回滚演练 |
 | **P4** | 持续 | 规模化 | 白标多入口；开放 API 上架；行业 Pack；评测 CI 常态化 | 生态连接器占比指标 |
 
 ### 9.1 POC 捷径（可选）
 
-单企业 **4–8 周** 内可用 Dify/Flowise 验证「员工是否买单」；**不视为 v2 架构**；P2 前完成迁移至 Kestra + 单栈 RAG + 自研壳。
+单企业 **4–8 周** 内可用 Dify/Flowise 验证「员工是否买单」；**不视为 v2 架构**；正式栈迁移纳入 **P2 显式交付**，不得隐含在 P1。
+
+**迁移现实**：Dify/Flowise 上的流程 **不会自动变成 Kestra YAML**，须 **人工重写**（可用 Kestra Copilot 加速），并重绑连接器、权限与黄金集。
+
+| 项 | 规划假设 |
+|----|----------|
+| 工时 | **约 0.5–1.5 人月 / 场景**（视集成与审批复杂度） |
+| 产出 | 对应 **Workflow Pack + Agent Pack + Golden 子集** 进入配置中心 |
+| 排期 | 做过 POC 时 **P2 周期按 6–8 周** 预算；POC 场景数 &gt;2 时顺延或砍 scope |
+
+P2 结束前：POC 验证过的标杆场景在 Kestra 上 **可生产试运行**（或 PM 书面确认本期不做 POC）。
 
 ---
 
@@ -301,7 +330,7 @@ flowchart TB
 | Kestra OSS 多租户弱 | 平台壳隔离 namespace + 策略；或 Kestra EE |
 | Copilot 生成 flow 质量不稳 | 黄金集 + 强制人工审批；仅发布修订后 YAML |
 | RAG 换栈成本高 | P0 一次选对；变更走 Release Manifest |
-| Temporal 范围蔓延 | 架构委维护《例外清单》；新增需 ADR |
+| Temporal 范围蔓延 | §03.4 ADR + 附录 A 变更权限；清单外禁止引入 Temporal |
 | 实施仍人月线性 | Pack 成熟度与 Copilot 指标纳入 PMO 考核 |
 
 ---
@@ -311,7 +340,7 @@ flowchart TB
 | 章节 | 内容 |
 |------|------|
 | 本文 §01–02 | 愿景、能力全景 |
-| §03–04 | 技术选型、RAG 决策 |
+| §03–04 | 技术选型、ADR 责任、RAG 决策 |
 | §05–06 | 运行时、Pack |
 | §07 | NFR 与验收 |
 | §08–10 | 场景、路线图、风险 |
@@ -322,6 +351,7 @@ flowchart TB
 |------|------|------|
 | v1 | — | 初版：Temporal 主干 + RAGFlow/Qdrant 未定 + 双编排含糊 |
 | v2 | 2026-12-22 | Kestra 主干；RAG 单栈；主从 runtime；贯穿治理图；P0–P4 周期与 infra/LLM |
+| v2.1 | 2026-12-22 | P0 Kestra 多租户 ADR 门禁；§03.4 ADR 与责任人；POC→Kestra 迁移工时；Mermaid Copilot 归入体验层 |
 
 ---
 
@@ -329,7 +359,7 @@ flowchart TB
 
 1. ECN 批准后同步 ERP/MES/PLM 且要求跨系统原子性或可补偿 saga。  
 2. （待定）库存锁定与生产订单释放链。  
-3. 新增场景须：**业务说明 + 失败模式 + 是否可用 Kestra 重试替代**；通过则加入清单并部署 Temporal。
+3. 新增条目须按 **§03.4**：**业务说明 + 失败模式 + Kestra 单独是否不足** → ADR → 产品/交付会签 → 平台架构负责人批准后加入清单并部署 Temporal。
 
 ## 附录 B：与 Langflow / Dify 的边界
 
